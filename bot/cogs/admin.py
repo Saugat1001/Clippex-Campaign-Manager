@@ -88,7 +88,7 @@ class AdminCog(commands.Cog):
             view = PaginationView(get_page, count, per_page=10)
             await interaction.followup.send(embed=embed, view=view)
 
-    @app_commands.command(name="user", description="View a clipper's accepted stats.")
+    @app_commands.command(name="user", description="View a clipper's stats and all submitted links.")
     async def user_stats(self, interaction: discord.Interaction, member: discord.Member):
         await interaction.response.defer(ephemeral=True)
         async with db.pool.acquire() as conn:
@@ -96,6 +96,12 @@ class AdminCog(commands.Cog):
                 SELECT platform, count(*) as c, sum(current_views) as total_views FROM submissions
                 WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted'
                 GROUP BY platform
+            """, interaction.guild_id, member.id)
+            
+            links_data = await conn.fetch("""
+                SELECT url, status, platform, created_at FROM submissions
+                WHERE guild_id = $1 AND user_id = $2
+                ORDER BY created_at DESC
             """, interaction.guild_id, member.id)
             
             total = sum(r['c'] for r in counts)
@@ -107,7 +113,21 @@ class AdminCog(commands.Cog):
             embed.add_field(name="Total Views", value=f"{total_views:,}", inline=True)
             embed.add_field(name="Breakdown", value=stats_str, inline=False)
             
-            await interaction.followup.send(embed=embed)
+            if links_data:
+                import io
+                lines = [f"All Submissions for {member.display_name}"]
+                lines.append("=" * 50)
+                for row in links_data:
+                    date_str = row['created_at'].strftime("%Y-%m-%d %H:%M:%S")
+                    lines.append(f"[{date_str}] {row['platform'].upper()} - {row['status'].upper()}")
+                    lines.append(row['url'])
+                    lines.append("")
+                    
+                file_data = io.BytesIO("\n".join(lines).encode('utf-8'))
+                file = discord.File(fp=file_data, filename=f"{member.name}_links.txt")
+                await interaction.followup.send(embed=embed, file=file)
+            else:
+                await interaction.followup.send(embed=embed)
 
     @app_commands.command(name="users", description="List all users and their submission stats.")
     async def users_list(self, interaction: discord.Interaction):
