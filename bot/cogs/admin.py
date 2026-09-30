@@ -109,6 +109,51 @@ class AdminCog(commands.Cog):
             
             await interaction.followup.send(embed=embed)
 
+    @app_commands.command(name="users", description="List all users and their submission stats.")
+    async def users_list(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            count = await conn.fetchval("""
+                SELECT COUNT(DISTINCT user_id) 
+                FROM submissions 
+                WHERE guild_id = $1
+            """, interaction.guild_id)
+            
+            if count == 0:
+                await interaction.followup.send("No users have submitted clips yet.")
+                return
+
+            async def get_page(page: int):
+                offset = (page - 1) * 10
+                rows = await conn.fetch("""
+                    SELECT 
+                        user_id,
+                        MAX(user_name) as display_name,
+                        COUNT(*) as total,
+                        COUNT(CASE WHEN status = 'accepted' THEN 1 END) as accepted,
+                        COUNT(CASE WHEN status = 'rejected' THEN 1 END) as rejected,
+                        COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending
+                    FROM submissions
+                    WHERE guild_id = $1
+                    GROUP BY user_id
+                    ORDER BY accepted DESC, total DESC
+                    LIMIT 10 OFFSET $2
+                """, interaction.guild_id, offset)
+                
+                embed = discord.Embed(title="User Submission Leaderboard", description=f"Total Users: {count}", color=discord.Color.blurple())
+                for r in rows:
+                    embed.add_field(
+                        name=f"{r['display_name']} (<@{r['user_id']}>)", 
+                        value=f"Total: **{r['total']}** | Accepted: **{r['accepted']}** | Rejected: **{r['rejected']}** | Pending: **{r['pending']}**", 
+                        inline=False
+                    )
+                return embed
+
+            embed = await get_page(1)
+            view = PaginationView(get_page, count, per_page=10)
+            await interaction.followup.send(embed=embed, view=view)
+
     @app_commands.command(name="export", description="Export submissions to CSV/XLSX/PDF.")
     @app_commands.choices(
         format=[
