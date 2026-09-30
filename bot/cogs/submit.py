@@ -59,7 +59,7 @@ async def process_submission(interaction: discord.Interaction, url: str, setting
     admin_channel = interaction.guild.get_channel(settings['admin_channel_id'])
     if admin_channel:
         embed = discord.Embed(title="New Clip Submission", color=discord.Color.blurple())
-        embed.add_field(name="Clipper", value=interaction.user.mention, inline=True)
+        embed.add_field(name="Clipper", value=f"{interaction.user.display_name}\n({interaction.user.mention})", inline=True)
         embed.add_field(name="Platform", value=platform.title(), inline=True)
         embed.add_field(name="Submission ID", value=sub_id, inline=True)
         embed.add_field(name="Link", value=url, inline=False)
