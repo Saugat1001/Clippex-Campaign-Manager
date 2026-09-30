@@ -1,0 +1,53 @@
+import discord
+from discord import app_commands
+from discord.ext import commands
+from bot.db import db
+
+class SetupCog(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @app_commands.command(name="setup", description="Configure Clippex Campaign Manager for this server.")
+    @app_commands.default_permissions(manage_guild=True)
+    async def setup_cmd(self, interaction: discord.Interaction, 
+                    admin_channel: discord.TextChannel,
+                    stats_channel: discord.TextChannel,
+                    clipper_role: discord.Role,
+                    backup_channel: discord.TextChannel = None,
+                    admin_role: discord.Role = None):
+        
+        # Check permissions for bot in channels
+        missing = []
+        for ch in [admin_channel, stats_channel, backup_channel]:
+            if ch:
+                perms = ch.permissions_for(interaction.guild.me)
+                if not perms.view_channel or not perms.send_messages or not perms.embed_links:
+                    missing.append(ch.mention)
+        
+        if missing:
+            await interaction.response.send_message(
+                f"I am missing permissions (View Channel, Send Messages, Embed Links) in: {', '.join(missing)}",
+                ephemeral=True
+            )
+            return
+
+        async with db.pool.acquire() as conn:
+            await conn.execute("""
+                INSERT INTO guild_settings (guild_id, admin_channel_id, stats_channel_id, backup_channel_id, clipper_role_id, admin_role_id)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                ON CONFLICT (guild_id) DO UPDATE SET
+                    admin_channel_id = EXCLUDED.admin_channel_id,
+                    stats_channel_id = EXCLUDED.stats_channel_id,
+                    backup_channel_id = EXCLUDED.backup_channel_id,
+                    clipper_role_id = EXCLUDED.clipper_role_id,
+                    admin_role_id = EXCLUDED.admin_role_id,
+                    updated_at = now()
+            """, interaction.guild_id, admin_channel.id, stats_channel.id, 
+                 backup_channel.id if backup_channel else None, 
+                 clipper_role.id, 
+                 admin_role.id if admin_role else None)
+            
+        await interaction.response.send_message("Server setup complete!", ephemeral=True)
+
+async def setup(bot):
+    await bot.add_cog(SetupCog(bot))
