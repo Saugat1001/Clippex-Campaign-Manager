@@ -65,7 +65,7 @@ class AdminCog(commands.Cog):
 
             async def get_page(page: int):
                 offset = (page - 1) * 10
-                rows = await conn.fetch(f"""
+                rows = await db.pool.fetch(f"""
                     SELECT id, user_name, platform, status, url, created_at, current_views, views_status
                     FROM submissions
                     WHERE {where_clause}
@@ -126,7 +126,7 @@ class AdminCog(commands.Cog):
 
             async def get_page(page: int):
                 offset = (page - 1) * 10
-                rows = await conn.fetch("""
+                rows = await db.pool.fetch("""
                     SELECT 
                         user_id,
                         MAX(user_name) as display_name,
