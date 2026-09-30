@@ -141,11 +141,25 @@ class AdminCog(commands.Cog):
                     LIMIT 10 OFFSET $2
                 """, interaction.guild_id, offset)
                 
-                embed = discord.Embed(title="User Submission Leaderboard", description=f"Total Users: {count}", color=discord.Color.blurple())
-                for r in rows:
+                embed = discord.Embed(
+                    title="🏆 User Submission Leaderboard", 
+                    description=f"Total Active Clippers: **{count}**", 
+                    color=discord.Color.gold()
+                )
+                
+                for i, r in enumerate(rows):
+                    rank = offset + i + 1
+                    medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"`#{rank}`"
+                    
+                    val = (
+                        f"<@{r['user_id']}>\n"
+                        f"✅ **{r['accepted']}** Accepted  |  ❌ **{r['rejected']}** Rejected  |  ⏳ **{r['pending']}** Pending\n"
+                        f"📊 **{r['total']}** Total Submissions"
+                    )
+                    
                     embed.add_field(
-                        name=f"{r['display_name']} (<@{r['user_id']}>)", 
-                        value=f"Total: **{r['total']}** | Accepted: **{r['accepted']}** | Rejected: **{r['rejected']}** | Pending: **{r['pending']}**", 
+                        name=f"{medal}  {r['display_name']}", 
+                        value=val, 
                         inline=False
                     )
                 return embed
