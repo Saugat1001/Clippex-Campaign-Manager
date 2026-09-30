@@ -1,0 +1,1001 @@
+2026-09-30T03:26:22.249127816Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:26:22.249134070Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:26:22.249139253Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:22.249144181Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:26:22.249150148Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:26:22.255134425Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:22.255140808Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:26:22.255146535Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:26:22.255152770Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:26:22.255158026Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:26:22.255163111Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:26:22.255169217Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:26:22.255174844Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:22.255180507Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:26:22.255185612Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:26:22.255202244Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:24.478348116Z [err]  2026-09-30 03:26:24,231 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:26:24.478353475Z [err]  2026-09-30 03:26:24,231 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:26:24.478358602Z [err]  [2026-09-30 03:26:24] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:26:24.478363096Z [err]  2026-09-30 03:26:24,232 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:26:24.478367703Z [err]  [2026-09-30 03:26:24] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:26:24.478372648Z [err]  2026-09-30 03:26:24,232 [INFO] discord.client: logging in using static token
+2026-09-30T03:26:25.420056350Z [err]  2026-09-30 03:26:24,636 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:26.319573351Z [err]  2026-09-30 03:26:25,637 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:28.608762101Z [err]  2026-09-30 03:26:27,639 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:32.419070167Z [err]  2026-09-30 03:26:31,643 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:39.653638499Z [err]  2026-09-30 03:26:39,646 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:39.653647159Z [err]  Traceback (most recent call last):
+2026-09-30T03:26:39.653651683Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:26:39.653655792Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:26:39.653660635Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:26:39.653665428Z [err]      run()
+2026-09-30T03:26:39.653669212Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:26:39.653673449Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:26:39.653678030Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:26:39.653685984Z [err]      asyncio.run(runner())
+2026-09-30T03:26:39.653691676Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:26:39.653700214Z [err]      return runner.run(main)
+2026-09-30T03:26:39.653705446Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.653711385Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:26:39.653716687Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:26:39.653721764Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.653726342Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:26:39.653730860Z [err]      return future.result()
+2026-09-30T03:26:39.657276296Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.657280462Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:26:39.657284277Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:26:39.657288976Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:26:39.657292954Z [err]      await self.login(token)
+2026-09-30T03:26:39.657296984Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:26:39.657301477Z [err]      await self.setup_hook()
+2026-09-30T03:26:39.657306517Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:26:39.657312154Z [err]      await db.connect()
+2026-09-30T03:26:39.657316702Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:26:39.657320940Z [err]      raise e
+2026-09-30T03:26:39.657325018Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:26:39.657328998Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:26:39.657340687Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.657347297Z [err]  ^^^^
+2026-09-30T03:26:39.657351641Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:26:39.660301821Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.660874273Z [err]      await self._initialize()
+2026-09-30T03:26:39.660931113Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:26:39.660941229Z [err]      await first_ch.connect()
+2026-09-30T03:26:39.660951082Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:26:39.660959213Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:26:39.660967011Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.660978598Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:26:39.660987282Z [err]      con = await self._connect(
+2026-09-30T03:26:39.660997750Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.661006307Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:26:39.661014275Z [err]      return await connect_utils._connect(
+2026-09-30T03:26:39.661022285Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.661030370Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:26:39.661037308Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:26:39.661874204Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:26:39.661881603Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:26:39.661887683Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.661893246Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:26:39.661899466Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:26:39.661905471Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.661911084Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:26:39.661917030Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:26:39.661923313Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.661929174Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:26:39.661934626Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:26:39.661941139Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:26:39.661948364Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:26:39.661954879Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:26:39.661961026Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:26:39.661966930Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:39.664724753Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:26:39.664733083Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:26:39.664739513Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:42.414439934Z [err]  2026-09-30 03:26:42,182 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:26:42.414444890Z [err]  2026-09-30 03:26:42,182 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:26:42.414449621Z [err]  [2026-09-30 03:26:42] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:26:42.414454505Z [err]  2026-09-30 03:26:42,183 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:26:42.414458910Z [err]  [2026-09-30 03:26:42] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:26:42.414463634Z [err]  2026-09-30 03:26:42,183 [INFO] discord.client: logging in using static token
+2026-09-30T03:26:42.574198053Z [err]  2026-09-30 03:26:42,568 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:43.577883286Z [err]  2026-09-30 03:26:43,569 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:45.586233831Z [err]  2026-09-30 03:26:45,572 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:49.656454580Z [err]  2026-09-30 03:26:49,574 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:57.651710032Z [err]  2026-09-30 03:26:57,583 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:26:57.651713644Z [err]  Traceback (most recent call last):
+2026-09-30T03:26:57.651717722Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:26:57.651721449Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:26:57.651725156Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:26:57.651729196Z [err]      run()
+2026-09-30T03:26:57.651733239Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:26:57.651736897Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:26:57.651740844Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:26:57.651744422Z [err]      asyncio.run(runner())
+2026-09-30T03:26:57.651748409Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:26:57.651752255Z [err]      return runner.run(main)
+2026-09-30T03:26:57.651756280Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.651760152Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:26:57.651763932Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:26:57.651767864Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.651771510Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:26:57.653857202Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:26:57.653870313Z [err]      return future.result()
+2026-09-30T03:26:57.653875566Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.653881439Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:26:57.653887465Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:26:57.653892782Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:26:57.653899814Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.653900944Z [err]      await self.login(token)
+2026-09-30T03:26:57.653908387Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:26:57.653912923Z [err]  ^^^^
+2026-09-30T03:26:57.653916713Z [err]      await self.setup_hook()
+2026-09-30T03:26:57.653923931Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:26:57.653925656Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:26:57.653931711Z [err]      await db.connect()
+2026-09-30T03:26:57.653935715Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:26:57.653941447Z [err]      raise e
+2026-09-30T03:26:57.653945687Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:26:57.655422842Z [err]      await self._initialize()
+2026-09-30T03:26:57.655427126Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:26:57.655431696Z [err]      await first_ch.connect()
+2026-09-30T03:26:57.655447241Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:26:57.655451987Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:26:57.655456779Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.655461160Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:26:57.655465581Z [err]      con = await self._connect(
+2026-09-30T03:26:57.655470012Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.655474811Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:26:57.655480093Z [err]      return await connect_utils._connect(
+2026-09-30T03:26:57.655485347Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.655490809Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:26:57.659214048Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:26:57.659222627Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.659230972Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:26:57.659236214Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:26:57.659241264Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.659247065Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:26:57.659252043Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:26:57.659256926Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.659262592Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:26:57.659267310Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:26:57.661684263Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.661692031Z [err]  ^^^^^^^^^
+2026-09-30T03:26:57.661696705Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:26:57.661703684Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:26:57.661708179Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:26:57.661715287Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:26:57.661719931Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:26:57.661724325Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:26:57.661729232Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:26:57.661734404Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:26:57.661738750Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:26:57.661744121Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:34:55.666718698Z [err]  2026-09-30 03:34:50,677 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:34:55.666729793Z [err]  2026-09-30 03:34:54,681 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:34:55.666746648Z [err]  2026-09-30 03:34:47,367 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:34:55.666752447Z [err]  2026-09-30 03:34:47,367 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:34:55.666757676Z [err]  [2026-09-30 03:34:47] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:34:55.666763681Z [err]  2026-09-30 03:34:47,368 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:34:55.666768858Z [err]  [2026-09-30 03:34:47] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:34:55.666775145Z [err]  2026-09-30 03:34:47,368 [INFO] discord.client: logging in using static token
+2026-09-30T03:34:55.666781421Z [err]  2026-09-30 03:34:47,673 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:34:55.666787674Z [err]  2026-09-30 03:34:48,674 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:02.879725825Z [err]  2026-09-30 03:35:02,683 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:02.879731301Z [err]  Traceback (most recent call last):
+2026-09-30T03:35:02.879735814Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:35:02.879739829Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:35:02.879743888Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:35:02.879752357Z [err]      run()
+2026-09-30T03:35:02.879757011Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:35:02.879761203Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:35:02.879766949Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:35:02.879772458Z [err]      asyncio.run(runner())
+2026-09-30T03:35:02.879777955Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:35:02.879782833Z [err]      return runner.run(main)
+2026-09-30T03:35:02.879788765Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.879794615Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:35:02.879802208Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:35:02.879808079Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.879813717Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:35:02.883438816Z [err]      return future.result()
+2026-09-30T03:35:02.883452310Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.883460961Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:35:02.883466049Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:35:02.883470338Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:35:02.883475392Z [err]      await self.login(token)
+2026-09-30T03:35:02.883480939Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:35:02.883485790Z [err]      await self.setup_hook()
+2026-09-30T03:35:02.883490729Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:35:02.883497430Z [err]      await db.connect()
+2026-09-30T03:35:02.883507737Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:35:02.883512529Z [err]      raise e
+2026-09-30T03:35:02.883517099Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:35:02.883521524Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:35:02.883526268Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.883530997Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:35:02.883536133Z [err]      await self._initialize()
+2026-09-30T03:35:02.883540712Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:35:02.887624522Z [err]      await first_ch.connect()
+2026-09-30T03:35:02.887627900Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:35:02.887631906Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:35:02.887636148Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:35:02.887640183Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.887644429Z [err]  ^^^^^^^^
+2026-09-30T03:35:02.887648864Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:35:02.887653869Z [err]      con = await self._connect(
+2026-09-30T03:35:02.887657793Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.887661989Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:35:02.887665996Z [err]      return await connect_utils._connect(
+2026-09-30T03:35:02.887669821Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.887673877Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:35:02.895522128Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.895528078Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:35:02.895536822Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:35:02.895542749Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.895548205Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:35:02.895553486Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:35:02.895558033Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.895563955Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:35:02.895568432Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:35:02.900919903Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.900936115Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:35:02.900948400Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:35:02.900957365Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:35:02.900970118Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:35:02.900976649Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:35:02.900982618Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:35:02.900988973Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:02.900994927Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:35:02.901001916Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:35:02.901007381Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:05.730377511Z [err]  2026-09-30 03:35:05,589 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:35:05.730383221Z [err]  2026-09-30 03:35:05,589 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:35:05.730388053Z [err]  [2026-09-30 03:35:05] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:05.730393408Z [err]  2026-09-30 03:35:05,590 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:05.730398341Z [err]  [2026-09-30 03:35:05] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:35:05.730403411Z [err]  2026-09-30 03:35:05,590 [INFO] discord.client: logging in using static token
+2026-09-30T03:35:05.985504910Z [err]  2026-09-30 03:35:05,981 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:07.000173593Z [err]  2026-09-30 03:35:06,982 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:08.993356456Z [err]  2026-09-30 03:35:08,985 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:12.993542721Z [err]  2026-09-30 03:35:12,989 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:21.243127663Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:35:21.243133651Z [err]      return runner.run(main)
+2026-09-30T03:35:21.243142087Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.243149110Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:35:21.243154471Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:35:21.243159639Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.243164377Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:35:21.243275156Z [err]  2026-09-30 03:35:20,997 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:21.243280481Z [err]  Traceback (most recent call last):
+2026-09-30T03:35:21.243286615Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:35:21.243292396Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:35:21.243297468Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:35:21.243303066Z [err]      run()
+2026-09-30T03:35:21.243313852Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:35:21.243318962Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:35:21.243323812Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:35:21.243329551Z [err]      asyncio.run(runner())
+2026-09-30T03:35:21.244745107Z [err]      await self._initialize()
+2026-09-30T03:35:21.244756167Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:35:21.244899512Z [err]      return future.result()
+2026-09-30T03:35:21.244949049Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.244956800Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:35:21.244964004Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:35:21.244978235Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:35:21.244985545Z [err]      await self.login(token)
+2026-09-30T03:35:21.244992524Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:35:21.244999129Z [err]      await self.setup_hook()
+2026-09-30T03:35:21.245005599Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:35:21.245012268Z [err]      await db.connect()
+2026-09-30T03:35:21.245019312Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:35:21.245025868Z [err]      raise e
+2026-09-30T03:35:21.245032760Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:35:21.245039207Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:35:21.245046112Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.245053104Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:35:21.247103592Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.247116179Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:35:21.247118119Z [err]      await first_ch.connect()
+2026-09-30T03:35:21.247126168Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:35:21.247127382Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:35:21.247145084Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:35:21.247152023Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.247158233Z [err]  ^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.247164955Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:35:21.247184185Z [err]      con = await self._connect(
+2026-09-30T03:35:21.247199446Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.247210813Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:35:21.247220080Z [err]      return await connect_utils._connect(
+2026-09-30T03:35:21.249212376Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.249224330Z [err]  ^^^^^^
+2026-09-30T03:35:21.249231468Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:35:21.249237301Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:35:21.249243597Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.249256953Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:35:21.249263017Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:35:21.249268990Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.249275270Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:35:21.252444123Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:35:21.252449285Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.252454085Z [err]  ^^^^^^
+2026-09-30T03:35:21.252458154Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:35:21.252462773Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:35:21.252467230Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:35:21.252471526Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:35:21.252475745Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:35:21.252479864Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:35:21.252484585Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:21.252488905Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:35:21.252494543Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:35:21.252500404Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:23.414181187Z [err]  2026-09-30 03:35:23,401 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:35:23.414195513Z [err]  2026-09-30 03:35:23,401 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:35:23.414204422Z [err]  [2026-09-30 03:35:23] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:23.414211458Z [err]  2026-09-30 03:35:23,402 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:23.414218536Z [err]  [2026-09-30 03:35:23] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:35:23.414226906Z [err]  2026-09-30 03:35:23,403 [INFO] discord.client: logging in using static token
+2026-09-30T03:35:24.518257615Z [err]  2026-09-30 03:35:23,841 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:25.361845685Z [err]  2026-09-30 03:35:24,843 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:27.410945606Z [err]  2026-09-30 03:35:26,845 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:31.395216368Z [err]  2026-09-30 03:35:30,849 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:38.917803227Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.917816861Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:35:38.917829357Z [err]      return future.result()
+2026-09-30T03:35:38.917832551Z [err]  2026-09-30 03:35:38,857 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:38.917839062Z [err]  Traceback (most recent call last):
+2026-09-30T03:35:38.917842270Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.917845203Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:35:38.917851441Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:35:38.917851931Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:35:38.917857682Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:35:38.917860053Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:35:38.917863310Z [err]      run()
+2026-09-30T03:35:38.917868539Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:35:38.917870113Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:35:38.917874713Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:35:38.917879368Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:35:38.917883253Z [err]      asyncio.run(runner())
+2026-09-30T03:35:38.917887262Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:35:38.917891943Z [err]      return runner.run(main)
+2026-09-30T03:35:38.917897977Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.917902272Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:35:38.917906449Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:35:38.919778918Z [err]      await self.login(token)
+2026-09-30T03:35:38.919785939Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:35:38.919790543Z [err]      await self.setup_hook()
+2026-09-30T03:35:38.919795627Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:35:38.919800606Z [err]      await db.connect()
+2026-09-30T03:35:38.919805167Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:35:38.919810550Z [err]      raise e
+2026-09-30T03:35:38.919816622Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:35:38.919821936Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:35:38.919827756Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.919833131Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:35:38.919838862Z [err]      await self._initialize()
+2026-09-30T03:35:38.919844150Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:35:38.919850720Z [err]      await first_ch.connect()
+2026-09-30T03:35:38.919856632Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:35:38.919862072Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:35:38.919868764Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.919874551Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:35:38.919879528Z [err]      con = await self._connect(
+2026-09-30T03:35:38.922820877Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.922833851Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:35:38.922841598Z [err]      return await connect_utils._connect(
+2026-09-30T03:35:38.922848837Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.922854681Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:35:38.922861007Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:35:38.922867284Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.922872859Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:35:38.922880246Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:35:38.922886256Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.922892700Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:35:38.922898427Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:35:38.922904673Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.924607272Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:35:38.924616841Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:35:38.924622965Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.924628884Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:35:38.924635218Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:35:38.924642186Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:35:38.924647913Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:35:38.924653776Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:35:38.924660697Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:35:38.924666809Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:38.924672564Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:35:38.924679800Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:35:38.924685495Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:41.752539465Z [err]  2026-09-30 03:35:41,174 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:35:41.752545627Z [err]  2026-09-30 03:35:41,174 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:35:41.752769450Z [err]  [2026-09-30 03:35:41] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:41.752774439Z [err]  2026-09-30 03:35:41,175 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:41.752779329Z [err]  [2026-09-30 03:35:41] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:35:41.752783893Z [err]  2026-09-30 03:35:41,175 [INFO] discord.client: logging in using static token
+2026-09-30T03:35:41.752788551Z [err]  2026-09-30 03:35:41,508 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:42.871348792Z [err]  2026-09-30 03:35:42,509 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:44.792032949Z [err]  2026-09-30 03:35:44,511 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:48.723208924Z [err]  2026-09-30 03:35:48,516 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:56.957699904Z [err]      run()
+2026-09-30T03:35:56.957705554Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:35:56.957710171Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:35:56.957720500Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:35:56.957726874Z [err]      asyncio.run(runner())
+2026-09-30T03:35:56.957733778Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:35:56.957740271Z [err]      return runner.run(main)
+2026-09-30T03:35:56.957747044Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.957753182Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:35:56.957770577Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:35:56.957790156Z [err]  2026-09-30 03:35:56,524 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:56.957797301Z [err]  Traceback (most recent call last):
+2026-09-30T03:35:56.957806210Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:35:56.957816960Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:35:56.957824341Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:35:56.958768890Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.958776119Z [err]  ^^^^^^^^^
+2026-09-30T03:35:56.958781338Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:35:56.958785893Z [err]      return future.result()
+2026-09-30T03:35:56.958790055Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.958796660Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:35:56.958801900Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:35:56.958809738Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:35:56.958814843Z [err]      await self.login(token)
+2026-09-30T03:35:56.958820829Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:35:56.958827049Z [err]      await self.setup_hook()
+2026-09-30T03:35:56.958831664Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:35:56.958835820Z [err]      await db.connect()
+2026-09-30T03:35:56.958840826Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:35:56.958845911Z [err]      raise e
+2026-09-30T03:35:56.958850916Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:35:56.958856036Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:35:56.960813599Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.960823553Z [err]  ^^^
+2026-09-30T03:35:56.960830580Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:35:56.960837193Z [err]      await self._initialize()
+2026-09-30T03:35:56.960844225Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:35:56.960851954Z [err]      await first_ch.connect()
+2026-09-30T03:35:56.960858024Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:35:56.960863445Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:35:56.960869140Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.960875780Z [err]  ^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.960882824Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:35:56.960889303Z [err]      con = await self._connect(
+2026-09-30T03:35:56.962587028Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.962595966Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:35:56.962601541Z [err]      return await connect_utils._connect(
+2026-09-30T03:35:56.962605657Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.962609626Z [err]  ^^^^^^
+2026-09-30T03:35:56.962613665Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:35:56.962617742Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:35:56.962621825Z [err]                              ^^^^^^^^^^^
+2026-09-30T03:35:56.964562774Z [err]  ^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.964578068Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:35:56.964587950Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:35:56.964596814Z [err]                      ^^^^^^^^^^^^^
+2026-09-30T03:35:56.964606611Z [err]  ^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.964614877Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:35:56.964622032Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:35:56.964630926Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.964638528Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:35:56.964646760Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:35:56.966723216Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.966736558Z [err]  ^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.966743911Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:35:56.966752270Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:35:56.966759792Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:35:56.966767537Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:35:56.966785234Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:35:56.966791417Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:35:56.966797556Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:35:56.966803205Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:35:56.966808415Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:35:56.966813546Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:35:59.168585838Z [err]  2026-09-30 03:35:59,164 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:35:59.168596200Z [err]  2026-09-30 03:35:59,164 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:35:59.168601823Z [err]  [2026-09-30 03:35:59] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:59.168606689Z [err]  2026-09-30 03:35:59,165 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:35:59.168611791Z [err]  [2026-09-30 03:35:59] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:35:59.168617928Z [err]  2026-09-30 03:35:59,165 [INFO] discord.client: logging in using static token
+2026-09-30T03:35:59.927195341Z [err]  2026-09-30 03:35:59,620 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:01.120063441Z [err]  2026-09-30 03:36:00,621 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:02.860524775Z [err]  2026-09-30 03:36:02,623 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:07.028076360Z [err]  2026-09-30 03:36:06,627 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:15.341531422Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:36:15.341540571Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.341546688Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:36:15.341561015Z [err]  2026-09-30 03:36:14,629 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:15.341565537Z [err]  Traceback (most recent call last):
+2026-09-30T03:36:15.341570981Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:36:15.341576086Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:36:15.341582296Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:36:15.341588310Z [err]      run()
+2026-09-30T03:36:15.341594726Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:36:15.341601022Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:36:15.341607939Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:36:15.341613578Z [err]      asyncio.run(runner())
+2026-09-30T03:36:15.341619348Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:36:15.341626158Z [err]      return runner.run(main)
+2026-09-30T03:36:15.341632035Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.341637265Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:36:15.345583077Z [err]      return future.result()
+2026-09-30T03:36:15.345588530Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.345594012Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:36:15.345601446Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:36:15.345608709Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:36:15.345614877Z [err]      await self.login(token)
+2026-09-30T03:36:15.345621280Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:36:15.345628029Z [err]      await self.setup_hook()
+2026-09-30T03:36:15.345634282Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:36:15.345640503Z [err]      await db.connect()
+2026-09-30T03:36:15.345645803Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:36:15.345651341Z [err]      raise e
+2026-09-30T03:36:15.345657750Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:36:15.345662276Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:36:15.345666625Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.345671172Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:36:15.345675265Z [err]      await self._initialize()
+2026-09-30T03:36:15.345678960Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:36:15.345682930Z [err]      await first_ch.connect()
+2026-09-30T03:36:15.347321108Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:36:15.347327495Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:36:15.347333233Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.347340966Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:36:15.347347063Z [err]      con = await self._connect(
+2026-09-30T03:36:15.347352224Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.347403617Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:36:15.347408450Z [err]      return await connect_utils._connect(
+2026-09-30T03:36:15.347425183Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.347430109Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:36:15.350221012Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:36:15.350232291Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.350239935Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:36:15.350247207Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:36:15.350252787Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.350259920Z [err]  ^
+2026-09-30T03:36:15.350268872Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:36:15.350283834Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:36:15.350289544Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.350295331Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:36:15.350300584Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:36:15.352596748Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.352605821Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:36:15.352611668Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:36:15.352617963Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:36:15.352619057Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:36:15.352624026Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:36:15.352629541Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:15.352633848Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:36:15.352637778Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:36:15.352643202Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:36:15.352648485Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:17.321890041Z [err]  2026-09-30 03:36:16,954 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:36:17.321896243Z [err]  2026-09-30 03:36:16,954 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:36:17.321901635Z [err]  [2026-09-30 03:36:16] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:17.321908337Z [err]  2026-09-30 03:36:16,956 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:17.321913878Z [err]  [2026-09-30 03:36:16] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:36:17.321919472Z [err]  2026-09-30 03:36:16,956 [INFO] discord.client: logging in using static token
+2026-09-30T03:36:17.321925030Z [err]  2026-09-30 03:36:17,250 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:18.295507146Z [err]  2026-09-30 03:36:18,252 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:20.467278241Z [err]  2026-09-30 03:36:20,254 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:24.689972294Z [err]  2026-09-30 03:36:24,257 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:32.501265309Z [err]      await self._initialize()
+2026-09-30T03:36:32.501277071Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:36:32.501284636Z [err]      await first_ch.connect()
+2026-09-30T03:36:32.501290691Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:36:32.501299390Z [err]      return future.result()
+2026-09-30T03:36:32.501304897Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.501309796Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:36:32.501320820Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:36:32.501327920Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:36:32.501333068Z [err]      await self.login(token)
+2026-09-30T03:36:32.501337847Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:36:32.501342597Z [err]      await self.setup_hook()
+2026-09-30T03:36:32.501347617Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:36:32.501358837Z [err]      await db.connect()
+2026-09-30T03:36:32.501365097Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:36:32.501371804Z [err]      raise e
+2026-09-30T03:36:32.501377998Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:36:32.501384557Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:36:32.501391025Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.501397193Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:36:32.501478849Z [err]  2026-09-30 03:36:32,266 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:32.501482632Z [err]  Traceback (most recent call last):
+2026-09-30T03:36:32.501486593Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:36:32.501490612Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:36:32.501494865Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:36:32.501499140Z [err]      run()
+2026-09-30T03:36:32.501503212Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:36:32.501507277Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:36:32.501511123Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:36:32.501516176Z [err]      asyncio.run(runner())
+2026-09-30T03:36:32.501520895Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:36:32.501524802Z [err]      return runner.run(main)
+2026-09-30T03:36:32.501528909Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.501533751Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:36:32.501538677Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:36:32.501543031Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.501547244Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:36:32.503185450Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:36:32.503198933Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.503207146Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:36:32.503214669Z [err]      con = await self._connect(
+2026-09-30T03:36:32.503222012Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.503229581Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:36:32.503236180Z [err]      return await connect_utils._connect(
+2026-09-30T03:36:32.503243073Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.503265192Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:36:32.503274916Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:36:32.503282633Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.507727020Z [err]  
+2026-09-30T03:36:32.507746829Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:36:32.507755328Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:36:32.507762474Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.507772051Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:36:32.507794933Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:36:32.507808531Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.507825126Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:36:32.507842332Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:36:32.507863056Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.507873925Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:36:32.507883419Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:36:32.507891820Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:36:32.507897188Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:36:32.507906223Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:36:32.507913776Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:36:32.507923639Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:32.507935974Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:36:32.507945368Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:36:32.507967321Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:34.748294116Z [err]  2026-09-30 03:36:34,335 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:36:34.748298525Z [err]  2026-09-30 03:36:34,336 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:36:34.748303245Z [err]  [2026-09-30 03:36:34] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:34.748308257Z [err]  2026-09-30 03:36:34,337 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:34.748313706Z [err]  [2026-09-30 03:36:34] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:36:34.748318868Z [err]  2026-09-30 03:36:34,337 [INFO] discord.client: logging in using static token
+2026-09-30T03:36:34.748324207Z [err]  2026-09-30 03:36:34,672 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:35.736191205Z [err]  2026-09-30 03:36:35,673 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:37.917616948Z [err]  2026-09-30 03:36:37,674 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:41.837041143Z [err]  2026-09-30 03:36:41,677 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:50.091738697Z [err]  2026-09-30 03:36:49,678 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:50.091739056Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.091749615Z [err]  Traceback (most recent call last):
+2026-09-30T03:36:50.091752600Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:36:50.091758510Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:36:50.091762027Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:36:50.091766747Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:36:50.091770422Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.091774366Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:36:50.091779982Z [err]      run()
+2026-09-30T03:36:50.091784903Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:36:50.091791246Z [err]      asyncio.run(runner())
+2026-09-30T03:36:50.091798933Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:36:50.091801219Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:36:50.091806837Z [err]      return runner.run(main)
+2026-09-30T03:36:50.091811161Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:36:50.092232709Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:36:50.092237448Z [err]      return future.result()
+2026-09-30T03:36:50.092242699Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.092247666Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:36:50.092252304Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:36:50.092257095Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:36:50.092261962Z [err]      await self.login(token)
+2026-09-30T03:36:50.092268424Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:36:50.092273546Z [err]      await self.setup_hook()
+2026-09-30T03:36:50.092278861Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:36:50.092283819Z [err]      await db.connect()
+2026-09-30T03:36:50.092288569Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:36:50.092293257Z [err]      raise e
+2026-09-30T03:36:50.092298279Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:36:50.092303462Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:36:50.092316125Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.092328165Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:36:50.092334509Z [err]      await self._initialize()
+2026-09-30T03:36:50.092339139Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:36:50.092343868Z [err]      await first_ch.connect()
+2026-09-30T03:36:50.095887177Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:36:50.095896843Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:36:50.095903192Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.095909334Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:36:50.095915341Z [err]      con = await self._connect(
+2026-09-30T03:36:50.095921772Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.095929041Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:36:50.095934814Z [err]      return await connect_utils._connect(
+2026-09-30T03:36:50.095941043Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.095955617Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:36:50.095962553Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:36:50.095968935Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.095975469Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:36:50.095981496Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:36:50.108254291Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.108269281Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:36:50.108276812Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:36:50.108283937Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.108291365Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:36:50.108296980Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:36:50.108302280Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.108307541Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:36:50.108312492Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:36:50.108318354Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:36:50.108330839Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:36:50.108340776Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:36:50.108346508Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:36:50.108352001Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:50.108357724Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:36:50.110400249Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:36:50.110408769Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:52.079201753Z [err]      asyncio.run(runner())
+2026-09-30T03:36:52.079208163Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:36:52.079214153Z [err]      return runner.run(main)
+2026-09-30T03:36:52.079216278Z [err]  [2026-09-30 03:36:51] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:52.079226153Z [err]      run()
+2026-09-30T03:36:52.079227936Z [err]  2026-09-30 03:36:51,926 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:52.079236421Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:36:52.079236922Z [err]  [2026-09-30 03:36:51] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:36:52.079244122Z [err]  2026-09-30 03:36:51,926 [INFO] discord.client: logging in using static token
+2026-09-30T03:36:52.079245467Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:36:52.079252002Z [err]  Traceback (most recent call last):
+2026-09-30T03:36:52.079252801Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:36:52.079268989Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:36:52.079280541Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:36:52.079292780Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:36:52.079297911Z [err]  2026-09-30 03:36:51,925 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:36:52.079304276Z [err]  2026-09-30 03:36:51,925 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:36:52.080689747Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:36:52.080707423Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:36:52.080716720Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:36:52.080721305Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:52.080725414Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:36:52.080731936Z [err]      return future.result()
+2026-09-30T03:36:52.080737362Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:36:52.080744560Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:36:52.080750071Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:36:52.080754376Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:36:52.080758985Z [err]      await self.login(token)
+2026-09-30T03:36:52.080762919Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 679, in login
+2026-09-30T03:36:52.080766688Z [err]      data = await self.http.static_login(token)
+2026-09-30T03:36:52.082344140Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:52.082349873Z [err]  ^^^^^^^^
+2026-09-30T03:36:52.082354718Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/http.py", line 844, in static_login
+2026-09-30T03:36:52.082455101Z [err]      data = await self.request(Route('GET', '/users/@me'))
+2026-09-30T03:36:52.082463618Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:36:52.082469625Z [err]  ^^^^^^
+2026-09-30T03:36:52.082474730Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/http.py", line 776, in request
+2026-09-30T03:36:52.082479354Z [err]      raise DiscordServerError(response, data)
+2026-09-30T03:36:52.082485013Z [err]  discord.errors.DiscordServerError: 503 Service Unavailable (error code: 0): upstream connect error or disconnect/reset before headers. retried and the latest reset reason: remote connection failure, transport failure reason: immediate connect error: No such file or directory
+2026-09-30T03:36:54.137313525Z [err]  2026-09-30 03:36:54,129 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:36:54.137327835Z [err]  2026-09-30 03:36:54,129 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:36:54.137335055Z [err]  [2026-09-30 03:36:54] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:54.137342069Z [err]  2026-09-30 03:36:54,131 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:36:54.137349412Z [err]  [2026-09-30 03:36:54] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:36:54.137359164Z [err]  2026-09-30 03:36:54,131 [INFO] discord.client: logging in using static token
+2026-09-30T03:36:55.015849656Z [err]  2026-09-30 03:36:54,516 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:55.906896864Z [err]  2026-09-30 03:36:55,517 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:36:57.984845931Z [err]  2026-09-30 03:36:57,519 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:02.198567419Z [err]  2026-09-30 03:37:01,522 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:09.551253244Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:37:09.551257358Z [err]      return runner.run(main)
+2026-09-30T03:37:09.551266203Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:37:09.551268164Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.551277321Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:37:09.551283368Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:37:09.551289219Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.551296552Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:37:09.551302694Z [err]      return future.result()
+2026-09-30T03:37:09.551307601Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.551312910Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:37:09.551316000Z [err]  2026-09-30 03:37:09,529 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:09.551322974Z [err]  Traceback (most recent call last):
+2026-09-30T03:37:09.551329689Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:37:09.551336833Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:37:09.551344041Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:37:09.551351648Z [err]      run()
+2026-09-30T03:37:09.551360316Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:37:09.551367929Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:37:09.551374871Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:37:09.551381502Z [err]      asyncio.run(runner())
+2026-09-30T03:37:09.551388827Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:37:09.553087226Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.553093932Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:37:09.553121635Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:37:09.553126791Z [err]      await self.login(token)
+2026-09-30T03:37:09.553136091Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:37:09.553138918Z [err]      await db.connect()
+2026-09-30T03:37:09.553144249Z [err]      await self.setup_hook()
+2026-09-30T03:37:09.553150085Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:37:09.553159231Z [err]      raise e
+2026-09-30T03:37:09.553166852Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:37:09.553174468Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:37:09.553182205Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.553188814Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:37:09.553196713Z [err]      await self._initialize()
+2026-09-30T03:37:09.553204160Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:37:09.553211943Z [err]      await first_ch.connect()
+2026-09-30T03:37:09.553218277Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:37:09.553226105Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:37:09.556509763Z [err]      con = await self._connect(
+2026-09-30T03:37:09.556515401Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.556524821Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:37:09.556530904Z [err]      return await connect_utils._connect(
+2026-09-30T03:37:09.556536332Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.556541899Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:37:09.556547045Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:37:09.556553581Z [err]                              ^^^^^^^
+2026-09-30T03:37:09.556559111Z [err]  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.556564785Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:37:09.559284337Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:37:09.559297774Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.559307688Z [err]  
+2026-09-30T03:37:09.559315239Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:37:09.559321626Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:37:09.559328743Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.559335892Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:37:09.559342480Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:37:09.559349778Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.559357250Z [err]  
+2026-09-30T03:37:09.559363730Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:37:09.562654244Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:37:09.562661237Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:37:09.562665747Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:37:09.562671893Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:37:09.562676477Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:37:09.562680629Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:09.562684720Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:37:09.562689357Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:37:09.562693831Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:12.424724922Z [err]  2026-09-30 03:37:11,913 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:37:12.424743121Z [err]  2026-09-30 03:37:11,913 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:37:12.424749006Z [err]  [2026-09-30 03:37:11] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:37:12.424754409Z [err]  2026-09-30 03:37:11,915 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:37:12.424760084Z [err]  [2026-09-30 03:37:11] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:37:12.424765538Z [err]  2026-09-30 03:37:11,915 [INFO] discord.client: logging in using static token
+2026-09-30T03:37:12.424771156Z [err]  2026-09-30 03:37:12,300 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:13.352724017Z [err]  2026-09-30 03:37:13,302 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:15.490940366Z [err]  2026-09-30 03:37:15,305 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:19.666409151Z [err]  2026-09-30 03:37:19,309 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:27.717975685Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:37:27.717986913Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:37:27.717993772Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.718001543Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:37:27.718056538Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:37:27.718057349Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:37:27.718066157Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:37:27.718068172Z [err]      return runner.run(main)
+2026-09-30T03:37:27.718075054Z [err]      asyncio.run(runner())
+2026-09-30T03:37:27.718076677Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:37:27.718077853Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.718080073Z [err]  2026-09-30 03:37:27,317 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:27.718085009Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:37:27.718089947Z [err]  Traceback (most recent call last):
+2026-09-30T03:37:27.718092965Z [err]      run()
+2026-09-30T03:37:27.718098956Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:37:27.718099533Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:37:27.720120938Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:37:27.720131850Z [err]      raise e
+2026-09-30T03:37:27.720140030Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:37:27.720148790Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:37:27.720156074Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:37:27.720157886Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.720168286Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:37:27.720169675Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:37:27.720179046Z [err]      await self._initialize()
+2026-09-30T03:37:27.720181788Z [err]      await self.login(token)
+2026-09-30T03:37:27.720190138Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:37:27.720191916Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:37:27.720199205Z [err]      return future.result()
+2026-09-30T03:37:27.720207406Z [err]      await self.setup_hook()
+2026-09-30T03:37:27.720212443Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.720220610Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:37:27.720223982Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:37:27.720238045Z [err]      await db.connect()
+2026-09-30T03:37:27.722461218Z [err]      con = await self._connect(
+2026-09-30T03:37:27.722470311Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.722477374Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:37:27.722484461Z [err]      return await connect_utils._connect(
+2026-09-30T03:37:27.722491590Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.722499770Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:37:27.722507776Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:37:27.722723142Z [err]      await first_ch.connect()
+2026-09-30T03:37:27.722727601Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:37:27.722732160Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:37:27.722739460Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.722745954Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:37:27.724563926Z [err]                              ^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.724568412Z [err]  ^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.724572809Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:37:27.724576958Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:37:27.724581178Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.724585020Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:37:27.724590902Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:37:27.724596474Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.724608016Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:37:27.724620321Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:37:27.725833644Z [err]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.725970479Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:37:27.725978587Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:37:27.725985108Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:37:27.725991878Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:37:27.725999191Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:37:27.726007776Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:37:27.726015875Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:27.726021157Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:37:27.726026529Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:37:27.726032421Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:29.818311635Z [err]  2026-09-30 03:37:29,442 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:37:29.818317612Z [err]  2026-09-30 03:37:29,442 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:37:29.819675061Z [err]  [2026-09-30 03:37:29] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:37:29.819688533Z [err]  2026-09-30 03:37:29,443 [INFO] discord.client: logging in using static token
+2026-09-30T03:37:29.819703115Z [err]  [2026-09-30 03:37:29] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:37:29.819717430Z [err]  2026-09-30 03:37:29,443 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:37:29.834558710Z [err]  2026-09-30 03:37:29,826 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:30.830645489Z [err]  2026-09-30 03:37:30,828 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:32.850627633Z [err]  2026-09-30 03:37:32,830 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:37.097026765Z [err]  2026-09-30 03:37:36,835 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:45.532975466Z [err]  2026-09-30 03:37:44,843 [ERROR] bot.db: Database connection error: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address
+2026-09-30T03:37:45.532978187Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:37:45.532984469Z [err]      return runner.run(main)
+2026-09-30T03:37:45.532992524Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:37:45.532998280Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.532998361Z [err]  Traceback (most recent call last):
+2026-09-30T03:37:45.532998777Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.533001885Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:37:45.533005722Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:37:45.533008109Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:37:45.533011035Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:37:45.533013854Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:37:45.533015332Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:37:45.533015560Z [err]      asyncio.run(runner())
+2026-09-30T03:37:45.533018453Z [err]      run()
+2026-09-30T03:37:45.533028752Z [err]      return future.result()
+2026-09-30T03:37:45.533030414Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:37:45.533038410Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:37:45.538759879Z [err]    File "/app/bot/db.py", line 20, in connect
+2026-09-30T03:37:45.538774713Z [err]      self.pool = await asyncpg.create_pool(
+2026-09-30T03:37:45.538781047Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.538786128Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 439, in _async__init__
+2026-09-30T03:37:45.538791865Z [err]      await self._initialize()
+2026-09-30T03:37:45.538877504Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.538883324Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:37:45.538889877Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:37:45.538895069Z [err]      await self.login(token)
+2026-09-30T03:37:45.538895746Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:37:45.538912843Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:37:45.538933916Z [err]      await self.setup_hook()
+2026-09-30T03:37:45.538944745Z [err]    File "/app/bot/main.py", line 19, in setup_hook
+2026-09-30T03:37:45.538952858Z [err]      await db.connect()
+2026-09-30T03:37:45.538959778Z [err]    File "/app/bot/db.py", line 33, in connect
+2026-09-30T03:37:45.538966683Z [err]      raise e
+2026-09-30T03:37:45.541440219Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connection.py", line 2443, in connect
+2026-09-30T03:37:45.541451922Z [err]      return await connect_utils._connect(
+2026-09-30T03:37:45.541460522Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.541467801Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 1209, in _connect
+2026-09-30T03:37:45.541476086Z [err]      addrs, params, config = _parse_connect_arguments(**kwargs)
+2026-09-30T03:37:45.541594891Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 466, in _initialize
+2026-09-30T03:37:45.541601159Z [err]      await first_ch.connect()
+2026-09-30T03:37:45.541608050Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 153, in connect
+2026-09-30T03:37:45.541613567Z [err]      self._con = await self._pool._get_new_connection()
+2026-09-30T03:37:45.541619957Z [err]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.541625748Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/pool.py", line 538, in _get_new_connection
+2026-09-30T03:37:45.541630609Z [err]      con = await self._connect(
+2026-09-30T03:37:45.541635307Z [err]            ^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.542973608Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.542980463Z [err]  ^^^
+2026-09-30T03:37:45.542985888Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 893, in _parse_connect_arguments
+2026-09-30T03:37:45.543056310Z [err]      addrs, params = _parse_connect_dsn_and_args(
+2026-09-30T03:37:45.543064157Z [err]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.543069905Z [err]    File "/usr/local/lib/python3.12/site-packages/asyncpg/connect_utils.py", line 289, in _parse_connect_dsn_and_args
+2026-09-30T03:37:45.543076515Z [err]      parsed = urllib.parse.urlparse(dsn)
+2026-09-30T03:37:45.543081193Z [err]               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.543085982Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 395, in urlparse
+2026-09-30T03:37:45.543090725Z [err]      splitresult = urlsplit(url, scheme, allow_fragments)
+2026-09-30T03:37:45.543095524Z [err]                    ^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.546232557Z [err]  ^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.546237712Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+2026-09-30T03:37:45.546242659Z [err]      _check_bracketed_netloc(netloc)
+2026-09-30T03:37:45.546247029Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+2026-09-30T03:37:45.546251943Z [err]      _check_bracketed_host(hostname)
+2026-09-30T03:37:45.546256108Z [err]    File "/usr/local/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+2026-09-30T03:37:45.546260194Z [err]      ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+2026-09-30T03:37:45.546264439Z [err]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:37:45.546268941Z [err]    File "/usr/local/lib/python3.12/ipaddress.py", line 54, in ip_address
+2026-09-30T03:37:45.546273266Z [err]      raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+2026-09-30T03:37:45.546280434Z [err]  ValueError: 'aws-0-ap-northeast-2.pooler.supabase.com' does not appear to be an IPv4 or IPv6 address

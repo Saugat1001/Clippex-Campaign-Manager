@@ -1,0 +1,285 @@
+2026-09-30T03:52:09.911578230Z [inf]  Starting Container
+2026-09-30T03:52:10.832863617Z [err]  2026-09-30 03:52:09,923 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:10.832871607Z [err]  [2026-09-30 03:52:09] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:10.832876657Z [err]  2026-09-30 03:52:09,923 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:10.832885047Z [err]  2026-09-30 03:52:09,922 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:10.832896577Z [err]  2026-09-30 03:52:09,922 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:10.832903517Z [err]  [2026-09-30 03:52:09] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:12.318201348Z [err]  2026-09-30 03:52:12,296 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:13.848956455Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:13.848983804Z [err]  2026-09-30 03:52:13,814 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:13.848987504Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:13.848990964Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:13.848994494Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:13.848998434Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:13.849001704Z [err]      run()
+2026-09-30T03:52:13.849005484Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:13.849010404Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:13.849013834Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:13.849017264Z [err]      asyncio.run(runner())
+2026-09-30T03:52:13.849021734Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:13.849025544Z [err]      return runner.run(main)
+2026-09-30T03:52:13.849029314Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:13.849033373Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:13.849037263Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:13.849040833Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:13.849441117Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:13.849445227Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:13.849459997Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:13.849501837Z [err]      return future.result()
+2026-09-30T03:52:13.849504226Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:13.849507236Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:13.849509936Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:13.849512387Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:13.849514877Z [err]      await self.login(token)
+2026-09-30T03:52:13.849517637Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:13.849520227Z [err]      await self.setup_hook()
+2026-09-30T03:52:13.849523167Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:15.138322688Z [err]  2026-09-30 03:52:15,121 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:15.138327008Z [err]  2026-09-30 03:52:15,121 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:15.138330948Z [err]  [2026-09-30 03:52:15] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:15.138335548Z [err]  2026-09-30 03:52:15,122 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:15.138339188Z [err]  [2026-09-30 03:52:15] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:15.138343078Z [err]  2026-09-30 03:52:15,122 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:16.447282305Z [err]  2026-09-30 03:52:16,441 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:18.026958231Z [err]  2026-09-30 03:52:18,008 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:18.026962091Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:18.026965511Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:18.026968641Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:18.026972051Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:18.026975331Z [err]      run()
+2026-09-30T03:52:18.026978471Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:18.026981691Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:18.026987711Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:18.026991181Z [err]      asyncio.run(runner())
+2026-09-30T03:52:18.026994941Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:18.026998631Z [err]      return runner.run(main)
+2026-09-30T03:52:18.027002121Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:18.027005451Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:18.027008741Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:18.027011931Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:18.027016741Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:18.027020191Z [err]      return future.result()
+2026-09-30T03:52:18.028338492Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:18.028348182Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:18.028350682Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:18.028357272Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:18.028362082Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:18.028366241Z [err]      await self.login(token)
+2026-09-30T03:52:18.028370201Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:18.028374511Z [err]      await self.setup_hook()
+2026-09-30T03:52:18.028378561Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:18.028382291Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:18.028386161Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:19.521508682Z [err]  2026-09-30 03:52:19,486 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:19.521513432Z [err]  2026-09-30 03:52:19,486 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:19.521517512Z [err]  [2026-09-30 03:52:19] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:19.521522532Z [err]  2026-09-30 03:52:19,487 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:19.521530212Z [err]  [2026-09-30 03:52:19] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:19.521534052Z [err]  2026-09-30 03:52:19,487 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:20.913188988Z [err]  2026-09-30 03:52:20,736 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:22.385922199Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:22.385931489Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:22.385938939Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:22.385943709Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:22.385945129Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:22.385952709Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:22.385957609Z [err]      run()
+2026-09-30T03:52:22.385963939Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:22.385969658Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:22.385976198Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:22.385982188Z [err]  2026-09-30 03:52:22,370 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:22.385982558Z [err]      asyncio.run(runner())
+2026-09-30T03:52:22.385988428Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:22.385988438Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:22.385993458Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:22.385994128Z [err]      return runner.run(main)
+2026-09-30T03:52:22.385998068Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:22.386236634Z [err]      return future.result()
+2026-09-30T03:52:22.386242584Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:22.386247874Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:22.386250634Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:22.386253444Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:22.386256814Z [err]      await self.login(token)
+2026-09-30T03:52:22.386259904Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:22.386262434Z [err]      await self.setup_hook()
+2026-09-30T03:52:22.386264784Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:22.386267534Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:22.386270484Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:22.386273134Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:24.140025988Z [err]  2026-09-30 03:52:24,137 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:24.140029508Z [err]  2026-09-30 03:52:24,137 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:24.140032668Z [err]  [2026-09-30 03:52:24] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:24.140036118Z [err]  2026-09-30 03:52:24,138 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:24.140038478Z [err]  [2026-09-30 03:52:24] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:24.140041038Z [err]  2026-09-30 03:52:24,138 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:25.263682949Z [err]  2026-09-30 03:52:25,261 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:26.808322443Z [err]  2026-09-30 03:52:26,805 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:26.808328523Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:26.808333573Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:26.808346693Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:26.808350153Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:26.808356533Z [err]      run()
+2026-09-30T03:52:26.808359933Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:26.808362403Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:26.808365353Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:26.808368082Z [err]      asyncio.run(runner())
+2026-09-30T03:52:26.808370852Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:26.808373682Z [err]      return runner.run(main)
+2026-09-30T03:52:26.808376462Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:26.808378992Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:26.808381652Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:26.808384432Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:26.808387162Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:26.808389872Z [err]      return future.result()
+2026-09-30T03:52:26.809232390Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:26.809232410Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:26.809236440Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:26.809239180Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:26.809241599Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:26.809245589Z [err]      await self.login(token)
+2026-09-30T03:52:26.809248519Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:26.809251029Z [err]      await self.setup_hook()
+2026-09-30T03:52:26.809253699Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:26.809256259Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:26.809258909Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:28.152489274Z [err]  2026-09-30 03:52:28,142 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:28.152501474Z [err]  2026-09-30 03:52:28,142 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:28.152507014Z [err]  [2026-09-30 03:52:28] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:28.152511284Z [err]  2026-09-30 03:52:28,143 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:28.152515524Z [err]  [2026-09-30 03:52:28] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:28.152519414Z [err]  2026-09-30 03:52:28,143 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:29.420997335Z [err]  2026-09-30 03:52:29,418 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:31.125403679Z [err]      return runner.run(main)
+2026-09-30T03:52:31.125428069Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:31.125433259Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:31.125437819Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:31.125443299Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:31.125447939Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:31.125574437Z [err]  2026-09-30 03:52:30,992 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:31.125578657Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:31.125581967Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:31.125589176Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:31.125593066Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:31.125596456Z [err]      run()
+2026-09-30T03:52:31.125599736Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:31.125603976Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:31.125607736Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:31.125611236Z [err]      asyncio.run(runner())
+2026-09-30T03:52:31.125614706Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:31.125997691Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:31.126002701Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:31.126006431Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:31.126010141Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:31.126025121Z [err]      return future.result()
+2026-09-30T03:52:31.126027921Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:31.126030681Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:31.126033231Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:31.126035711Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:31.126038151Z [err]      await self.login(token)
+2026-09-30T03:52:31.126041721Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:31.126045071Z [err]      await self.setup_hook()
+2026-09-30T03:52:32.678171400Z [err]  2026-09-30 03:52:32,676 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:32.678175210Z [err]  2026-09-30 03:52:32,676 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:32.678179109Z [err]  [2026-09-30 03:52:32] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:32.678183519Z [err]  2026-09-30 03:52:32,677 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:32.678187119Z [err]  [2026-09-30 03:52:32] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:32.678190469Z [err]  2026-09-30 03:52:32,677 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:34.093695992Z [err]  2026-09-30 03:52:34,002 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:35.527771652Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:35.527778692Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:35.527787842Z [err]      asyncio.run(runner())
+2026-09-30T03:52:35.527797812Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:35.527801602Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:35.527808352Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:35.527814162Z [err]      return future.result()
+2026-09-30T03:52:35.530318356Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:35.530320956Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:35.530323216Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:35.530325696Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:35.530327936Z [err]      await self.login(token)
+2026-09-30T03:52:35.530330316Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:35.530332486Z [err]      await self.setup_hook()
+2026-09-30T03:52:35.530334616Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:35.530337046Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:35.530339356Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:35.530341486Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:36.823782846Z [err]  2026-09-30 03:52:36,812 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:36.823786206Z [err]  2026-09-30 03:52:36,812 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:36.823789426Z [err]  [2026-09-30 03:52:36] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:36.823791916Z [err]  2026-09-30 03:52:36,813 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:36.823794876Z [err]  [2026-09-30 03:52:36] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:36.823797886Z [err]  2026-09-30 03:52:36,813 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:38.059397265Z [err]  2026-09-30 03:52:38,014 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:39.553843432Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:39.553850042Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:39.553851112Z [err]  2026-09-30 03:52:39,549 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:39.553853952Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:39.553854912Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:39.553856672Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:39.553858162Z [err]      return future.result()
+2026-09-30T03:52:39.553859282Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:39.553862492Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:39.553865382Z [err]      run()
+2026-09-30T03:52:39.553868762Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:39.553871362Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:39.553873702Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:39.553876292Z [err]      asyncio.run(runner())
+2026-09-30T03:52:39.553878542Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:39.553880922Z [err]      return runner.run(main)
+2026-09-30T03:52:39.553883682Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:39.553886082Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:39.554582501Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:39.554588351Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:39.554591951Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:39.554595571Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:39.554599951Z [err]      await self.login(token)
+2026-09-30T03:52:39.554603321Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:39.554606711Z [err]      await self.setup_hook()
+2026-09-30T03:52:39.554609871Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:39.554613171Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:39.554616591Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:39.554620311Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:40.917687657Z [err]  2026-09-30 03:52:40,889 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:40.917691267Z [err]  2026-09-30 03:52:40,889 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:40.917694077Z [err]  [2026-09-30 03:52:40] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:40.917697367Z [err]  2026-09-30 03:52:40,890 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:40.917700647Z [err]  [2026-09-30 03:52:40] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:40.917703697Z [err]  2026-09-30 03:52:40,890 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:42.176373300Z [err]  2026-09-30 03:52:42,173 [INFO] bot.db: Connected to database successfully.
+2026-09-30T03:52:43.832952194Z [err]  2026-09-30 03:52:43,820 [INFO] bot.db: Database connection closed.
+2026-09-30T03:52:43.832957264Z [err]  Traceback (most recent call last):
+2026-09-30T03:52:43.832964854Z [err]    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-09-30T03:52:43.832967524Z [err]    File "<frozen runpy>", line 88, in _run_code
+2026-09-30T03:52:43.832969824Z [err]    File "/app/bot/main.py", line 67, in <module>
+2026-09-30T03:52:43.832972674Z [err]      run()
+2026-09-30T03:52:43.832975514Z [err]    File "/app/bot/main.py", line 64, in run
+2026-09-30T03:52:43.832978214Z [err]      bot.run(DISCORD_TOKEN)
+2026-09-30T03:52:43.832980724Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 933, in run
+2026-09-30T03:52:43.832983784Z [err]      asyncio.run(runner())
+2026-09-30T03:52:43.832986324Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+2026-09-30T03:52:43.832988964Z [err]      return runner.run(main)
+2026-09-30T03:52:43.832991554Z [err]             ^^^^^^^^^^^^^^^^
+2026-09-30T03:52:43.832994474Z [err]    File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+2026-09-30T03:52:43.832997024Z [err]      return self._loop.run_until_complete(task)
+2026-09-30T03:52:43.832999394Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:43.833002544Z [err]    File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+2026-09-30T03:52:43.833005044Z [err]      return future.result()
+2026-09-30T03:52:43.834264556Z [err]             ^^^^^^^^^^^^^^^
+2026-09-30T03:52:43.834269776Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 922, in runner
+2026-09-30T03:52:43.834273056Z [err]      await self.start(token, reconnect=reconnect)
+2026-09-30T03:52:43.834277166Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 850, in start
+2026-09-30T03:52:43.834279956Z [err]      await self.login(token)
+2026-09-30T03:52:43.834282686Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/client.py", line 693, in login
+2026-09-30T03:52:43.834285355Z [err]      await self.setup_hook()
+2026-09-30T03:52:43.834287995Z [err]    File "/app/bot/main.py", line 33, in setup_hook
+2026-09-30T03:52:43.834290605Z [err]      guild = discord.Object(id=int(DEV_GUILD_ID))
+2026-09-30T03:52:43.834293135Z [err]                                ^^^^^^^^^^^^^^^^^
+2026-09-30T03:52:43.834295865Z [err]  ValueError: invalid literal for int() with base 10: 'PXzF+9vtpp6ahj^Gz-AknoIJ@nAxn'
+2026-09-30T03:52:45.127509271Z [err]  2026-09-30 03:52:45,026 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-09-30T03:52:45.127512141Z [err]  2026-09-30 03:52:45,026 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-09-30T03:52:45.127514671Z [err]  [2026-09-30 03:52:45] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:45.127517110Z [err]  2026-09-30 03:52:45,027 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-09-30T03:52:45.127519890Z [err]  [2026-09-30 03:52:45] [INFO    ] discord.client: logging in using static token
+2026-09-30T03:52:45.127522410Z [err]  2026-09-30 03:52:45,027 [INFO] discord.client: logging in using static token
+2026-09-30T03:52:46.258300064Z [err]  2026-09-30 03:52:46,244 [INFO] bot.db: Connected to database successfully.
