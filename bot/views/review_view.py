@@ -76,7 +76,7 @@ class RejectModal(discord.ui.Modal, title="Reject Clip"):
         
         try:
             clipper = await interaction.client.fetch_user(sub['user_id'])
-            await clipper.send(f"❌ Your clip submission ({sub['url']}) was rejected. Reason: {self.reason.value}")
+            await clipper.send(f"❌ Your clip submission ({sub['url']}) in **{interaction.guild.name}** was rejected. Reason: {self.reason.value}")
         except discord.Forbidden:
             await interaction.channel.send(f"Notice: Could not DM <@{sub['user_id']}> about their rejection.")
         except discord.NotFound:
@@ -141,7 +141,7 @@ class AcceptButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:ac
         
         try:
             clipper = await interaction.client.fetch_user(sub['user_id'])
-            await clipper.send(f"✅ Your clip submission ({sub['url']}) was accepted! (Views at accept: {views_text})")
+            await clipper.send(f"✅ Your clip submission ({sub['url']}) in **{interaction.guild.name}** was accepted! (Views at accept: {views_text})")
         except discord.Forbidden:
             pass
         except discord.NotFound:
