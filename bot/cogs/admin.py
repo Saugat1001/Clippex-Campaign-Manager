@@ -322,6 +322,16 @@ class ConfirmDeleteView(discord.ui.View):
                 f'{{"deleted_user_id": {self.member.id}, "deleted_user_name": "{self.member.name}", "count": {self.count}}}')
         
         self.stop()
+        
+        try:
+            await self.member.send(
+                f"📢 All **{self.count}** of your clip submissions in **{interaction.guild.name}** have been removed by an admin."
+            )
+        except discord.Forbidden:
+            pass
+        except discord.NotFound:
+            pass
+        
         await interaction.edit_original_response(
             content=f"✅ Successfully deleted **{self.count}** submissions from **{self.member.display_name}**.",
             view=None
