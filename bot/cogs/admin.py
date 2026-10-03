@@ -245,8 +245,15 @@ class AdminCog(commands.Cog):
             
         job_cog = self.bot.get_cog('ViewsJobCog')
         if job_cog:
+            async def run_and_notify():
+                try:
+                    await job_cog._process_batch()
+                    await interaction.user.send(f"✅ The manual view update for {count} clips has finished!")
+                except Exception:
+                    pass
+            
             import asyncio
-            asyncio.create_task(job_cog._process_batch())
+            asyncio.create_task(run_and_notify())
             
         await interaction.followup.send(
             f"✅ Forced an update for {count} accepted clips! The background worker has started fetching them.\n"
