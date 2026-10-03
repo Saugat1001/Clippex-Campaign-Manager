@@ -1,0 +1,14 @@
+{
+  "name": "tiktok-views-scraper",
+  "version": "1.0.0",
+  "description": "TikTok video view counter using stealth Puppeteer",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "puppeteer": "^24.4.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  }
+}

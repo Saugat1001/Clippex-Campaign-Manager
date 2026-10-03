@@ -21,7 +21,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Install node dependencies for the Instagram module
+# Install node dependencies for the modules
 RUN cd instagram-views && npm install
+RUN cd tiktok-scraper && npm install
 
 CMD ["python", "-m", "bot.main"]
