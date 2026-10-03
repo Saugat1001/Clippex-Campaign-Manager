@@ -23,6 +23,14 @@ async def check_clipper(interaction: discord.Interaction) -> bool:
             await interaction.followup.send(msg, ephemeral=True)
         return False
     
+    if not settings.get('submissions_enabled', True):
+        msg = "🔒 Submissions are currently **disabled** for this server."
+        if not interaction.response.is_done():
+            await interaction.response.send_message(msg, ephemeral=True)
+        else:
+            await interaction.followup.send(msg, ephemeral=True)
+        return False
+    
     if settings['clipper_role_id'] not in [r.id for r in interaction.user.roles]:
         msg = "You do not have the Clipper role."
         if not interaction.response.is_done():

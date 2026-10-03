@@ -299,6 +299,57 @@ class AdminCog(commands.Cog):
             ephemeral=True
         )
 
+    @app_commands.command(name="feedback", description="Send a feedback note to a clipper about their submission.")
+    @app_commands.describe(submission_id="The submission ID", message="Your feedback message")
+    async def feedback(self, interaction: discord.Interaction, submission_id: int, message: str):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            sub = await conn.fetchrow(
+                "SELECT user_id, url, platform FROM submissions WHERE id = $1 AND guild_id = $2",
+                submission_id, interaction.guild_id
+            )
+        
+        if not sub:
+            await interaction.followup.send("❌ Submission not found in this server.", ephemeral=True)
+            return
+        
+        try:
+            clipper = await interaction.client.fetch_user(sub['user_id'])
+            await clipper.send(
+                f"💬 **Feedback** from an admin in **{interaction.guild.name}** on your {sub['platform'].title()} clip:\n"
+                f"> {message}\n\n"
+                f"Clip: {sub['url']}"
+            )
+            await interaction.followup.send(f"✅ Feedback sent to <@{sub['user_id']}> for submission #{submission_id}.", ephemeral=True)
+        except discord.Forbidden:
+            await interaction.followup.send(f"❌ Could not DM <@{sub['user_id']}>. They may have DMs disabled.", ephemeral=True)
+
+    @app_commands.command(name="toggle_submissions", description="Enable or disable clip submissions for this server.")
+    async def toggle_submissions(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            current = await conn.fetchval(
+                "SELECT submissions_enabled FROM guild_settings WHERE guild_id = $1",
+                interaction.guild_id
+            )
+            
+            if current is None:
+                await interaction.followup.send("❌ Server is not set up yet. Run `/setup` first.", ephemeral=True)
+                return
+            
+            new_state = not current
+            await conn.execute(
+                "UPDATE guild_settings SET submissions_enabled = $1 WHERE guild_id = $2",
+                new_state, interaction.guild_id
+            )
+        
+        status = "✅ **Enabled**" if new_state else "🔒 **Disabled**"
+        await interaction.followup.send(
+            f"Submissions are now {status} for this server.",
+            ephemeral=True
+        )
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
         super().__init__(timeout=30)
