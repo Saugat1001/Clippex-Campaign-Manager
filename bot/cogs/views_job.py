@@ -66,6 +66,9 @@ class ViewsJobCog(commands.Cog):
                 WHERE id = $2
             """, res.views, sub_id)
             
+            from bot.services.views.updater import check_and_announce_milestones
+            await check_and_announce_milestones(self.bot, conn, row, res.views)
+            
         except ViewUnavailable as e:
             log.warning(f"ViewUnavailable for {url}: {e}")
             new_fail_count = fail_count + 1
@@ -148,6 +151,9 @@ class ViewsJobCog(commands.Cog):
                     SET current_views = $1, views_updated_at = now(), views_status = 'ok', views_fail_count = 0
                     WHERE id = $2
                 """, views, row['id'])
+                
+                from bot.services.views.updater import check_and_announce_milestones
+                await check_and_announce_milestones(self.bot, conn, row, views)
                 
             for vid in video_ids:
                 if vid not in found_ids:

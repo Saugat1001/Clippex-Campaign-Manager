@@ -123,7 +123,7 @@ class AcceptButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:ac
             sub = await conn.fetchrow("SELECT user_id, url, platform FROM submissions WHERE id = $1", self.sub_id)
 
         from bot.services.views.updater import fetch_views_on_accept
-        views_text = await fetch_views_on_accept(self.sub_id, sub['url'], sub['platform'])
+        views_text = await fetch_views_on_accept(interaction.client, self.sub_id, sub['url'], sub['platform'])
 
         msg = interaction.message
         embed = msg.embeds[0]
