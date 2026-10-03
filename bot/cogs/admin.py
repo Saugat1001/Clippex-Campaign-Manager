@@ -247,10 +247,24 @@ class AdminCog(commands.Cog):
         if job_cog:
             async def run_and_notify():
                 try:
-                    await job_cog._process_batch()
+                    # Loop until all clips for this guild that we just marked have been processed.
+                    # The job processes 25 at a time to prevent memory spikes.
+                    while True:
+                        async with db.pool.acquire() as conn:
+                            pending = await conn.fetchval(
+                                "SELECT COUNT(*) FROM submissions WHERE views_updated_at IS NULL AND guild_id = $1 AND status = 'accepted'", 
+                                interaction.guild_id
+                            )
+                        if pending == 0:
+                            break
+                        await job_cog._process_batch()
+                        
                     await interaction.user.send(f"✅ The manual view update for {count} clips has finished!")
-                except Exception:
-                    pass
+                except Exception as e:
+                    try:
+                        await interaction.user.send(f"⚠️ The manual view update stopped due to an error: {e}")
+                    except:
+                        pass
             
             import asyncio
             asyncio.create_task(run_and_notify())
