@@ -229,5 +229,30 @@ class AdminCog(commands.Cog):
         file = discord.File(fp=file_data, filename=filename)
         await interaction.followup.send(file=file)
 
+    @app_commands.command(name="force_update_views", description="Force all accepted clips to update their view counts immediately.")
+    async def force_update_views(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            # Mark all accepted clips as needing an update
+            res = await conn.execute("""
+                UPDATE submissions 
+                SET views_updated_at = NULL 
+                WHERE guild_id = $1 AND status = 'accepted'
+            """, interaction.guild_id)
+            
+            count = res.split(" ")[-1]
+            
+        job_cog = self.bot.get_cog('ViewsJobCog')
+        if job_cog:
+            import asyncio
+            asyncio.create_task(job_cog._process_batch())
+            
+        await interaction.followup.send(
+            f"✅ Forced an update for {count} accepted clips! The background worker has started fetching them.\n"
+            f"*(Note: Since each fetch takes a few seconds, it may take a few minutes to complete all of them depending on how many clips there are.)*", 
+            ephemeral=True
+        )
+
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))
