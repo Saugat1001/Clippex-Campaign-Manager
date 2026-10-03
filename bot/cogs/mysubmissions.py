@@ -180,5 +180,48 @@ class MySubmissionsCog(commands.Cog):
             view = MySubmissionsPaginationView(get_page, count, pending_subs)
             await interaction.followup.send(embed=embed, view=view)
 
+    @app_commands.command(name="leaderboard", description="View the top clippers by total views!")
+    async def leaderboard(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+        
+        async with db.pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT 
+                    user_id,
+                    MAX(user_name) as display_name,
+                    COUNT(*) as total_clips,
+                    SUM(current_views) as total_views
+                FROM submissions
+                WHERE guild_id = $1 AND status = 'accepted'
+                GROUP BY user_id
+                ORDER BY total_views DESC NULLS LAST
+                LIMIT 10
+            """, interaction.guild_id)
+            
+        if not rows:
+            await interaction.followup.send("No accepted clips yet! Be the first to get on the board! 🚀")
+            return
+            
+        embed = discord.Embed(
+            title="🏆 Global View Leaderboard 🏆", 
+            description="The top 10 clippers with the most views in this server!",
+            color=discord.Color.gold()
+        )
+        
+        for i, r in enumerate(rows):
+            rank = i + 1
+            medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"`#{rank}`"
+            
+            views = r['total_views'] or 0
+            val = f"👀 **{views:,} Views** across {r['total_clips']} clips"
+            
+            embed.add_field(
+                name=f"{medal} {r['display_name']}", 
+                value=val, 
+                inline=False
+            )
+            
+        await interaction.followup.send(embed=embed)
+
 async def setup(bot):
     await bot.add_cog(MySubmissionsCog(bot))

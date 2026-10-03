@@ -325,6 +325,48 @@ class AdminCog(commands.Cog):
         except discord.Forbidden:
             await interaction.followup.send(f"❌ Could not DM <@{sub['user_id']}>. They may have DMs disabled.", ephemeral=True)
 
+    @app_commands.command(name="review", description="Review all pending submissions for a specific user.")
+    @app_commands.describe(user="The user whose submissions to review")
+    async def review_user(self, interaction: discord.Interaction, user: discord.Member):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT id, url, platform, user_name, user_id, current_views 
+                FROM submissions 
+                WHERE guild_id = $1 AND user_id = $2 AND status = 'pending'
+                ORDER BY created_at ASC
+                LIMIT 5
+            """, interaction.guild_id, user.id)
+            
+            total = await conn.fetchval(
+                "SELECT COUNT(*) FROM submissions WHERE guild_id = $1 AND user_id = $2 AND status = 'pending'",
+                interaction.guild_id, user.id
+            )
+            
+        if not rows:
+            await interaction.followup.send(f"✅ There are no pending submissions for **{user.display_name}**.", ephemeral=True)
+            return
+            
+        await interaction.followup.send(f"Found **{total}** pending submissions for **{user.display_name}**. Showing up to 5:", ephemeral=True)
+        
+        from bot.views.review_view import ReviewView
+        
+        for row in rows:
+            embed = discord.Embed(title="🔄 Review Request", color=discord.Color.blurple())
+            embed.add_field(name="Clipper", value=f"{row['user_name']}\n(<@{row['user_id']}>)", inline=True)
+            embed.add_field(name="Platform", value=row['platform'].title(), inline=True)
+            embed.add_field(name="Submission ID", value=row['id'], inline=True)
+            embed.add_field(name="Link", value=row['url'], inline=False)
+            if row['current_views'] is not None:
+                embed.add_field(name="Views at submit", value=f"{row['current_views']:,}", inline=True)
+            else:
+                embed.add_field(name="Views", value="not available yet", inline=True)
+            embed.set_footer(text="Clippex Campaign Manager")
+            
+            view = ReviewView(row['id'])
+            await interaction.followup.send(embed=embed, view=view, ephemeral=True)
+
     @app_commands.command(name="toggle_submissions", description="Enable or disable clip submissions for this server.")
     async def toggle_submissions(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
