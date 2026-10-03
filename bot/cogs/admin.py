@@ -155,11 +155,12 @@ class AdminCog(commands.Cog):
                         COUNT(*) as total,
                         COUNT(CASE WHEN status = 'accepted' THEN 1 END) as accepted,
                         COUNT(CASE WHEN status = 'rejected' THEN 1 END) as rejected,
-                        COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending
+                        COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending,
+                        SUM(current_views) as total_views
                     FROM submissions
                     WHERE guild_id = $1
                     GROUP BY user_id
-                    ORDER BY accepted DESC, total DESC
+                    ORDER BY total_views DESC NULLS LAST, accepted DESC
                     LIMIT 10 OFFSET $2
                 """, interaction.guild_id, offset)
                 
@@ -176,7 +177,7 @@ class AdminCog(commands.Cog):
                     val = (
                         f"<@{r['user_id']}>\n"
                         f"✅ **{r['accepted']}** Accepted  |  ❌ **{r['rejected']}** Rejected  |  ⏳ **{r['pending']}** Pending\n"
-                        f"📊 **{r['total']}** Total Submissions"
+                        f"📊 **{r['total']}** Total Submissions  |  👀 **{r['total_views'] or 0:,}** Total Views"
                     )
                     
                     embed.add_field(
