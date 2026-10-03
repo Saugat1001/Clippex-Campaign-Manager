@@ -25,4 +25,7 @@ COPY . .
 RUN cd instagram-views && npm install
 RUN cd tiktok-scraper && npm install
 
+RUN apt-get update && apt-get install -y dumb-init
+
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
 CMD ["python", "-m", "bot.main"]

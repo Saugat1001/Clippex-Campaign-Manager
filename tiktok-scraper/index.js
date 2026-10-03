@@ -8,34 +8,35 @@ puppeteer.use(StealthPlugin());
  * @param {string} videoUrl 
  */
 async function scrapeTiktokVideoStats(videoUrl) {
-  const browser = await puppeteer.launch({
-    headless: 'new', // new headless mode
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-infobars',
-      '--window-position=0,0',
-      '--ignore-certifcate-errors',
-      '--ignore-certifcate-errors-spki-list',
-    ]
-  });
-
-  const page = await browser.newPage();
-  
-  // Set common headers to mimic a real user
-  await page.setExtraHTTPHeaders({
-    'Accept-Language': 'en-US,en;q=0.9',
-  });
-  
-  // Add some fake cookies to bypass initial checks if needed
-  await page.setCookie({
-    name: 'tt_webid_v2',
-    value: '69' + Math.floor(Math.random() * 1000000000000000),
-    domain: '.tiktok.com',
-    path: '/',
-  });
-
+  let browser = null;
   try {
+    browser = await puppeteer.launch({
+      headless: 'new', // new headless mode
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-infobars',
+        '--window-position=0,0',
+        '--ignore-certifcate-errors',
+        '--ignore-certifcate-errors-spki-list',
+      ]
+    });
+
+    const page = await browser.newPage();
+    
+    // Set common headers to mimic a real user
+    await page.setExtraHTTPHeaders({
+      'Accept-Language': 'en-US,en;q=0.9',
+    });
+    
+    // Add some fake cookies to bypass initial checks if needed
+    await page.setCookie({
+      name: 'tt_webid_v2',
+      value: '69' + Math.floor(Math.random() * 1000000000000000),
+      domain: '.tiktok.com',
+      path: '/',
+    });
+
     await page.goto(videoUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     
     // TikTok embeds page state in a script tag id="__UNIVERSAL_DATA_FOR_REHYDRATION__"
@@ -141,7 +142,13 @@ async function scrapeTiktokVideoStats(videoUrl) {
   } catch (err) {
     return { success: false, error: err.message };
   } finally {
-    await browser.close();
+    if (browser) {
+      try {
+        await browser.close();
+      } catch (e) {
+        // ignore errors on close
+      }
+    }
   }
 }
 
