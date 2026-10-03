@@ -8,7 +8,7 @@ class InstagramViewFetcher(ViewFetcher):
     def __init__(self):
         # Path to the instagram-views node module script
         self.script_path = os.path.abspath(
-            os.path.join(os.path.dirname(__file__), '../../../../instagram-views/test.js')
+            os.path.join(os.path.dirname(__file__), '../../../instagram-views/test.js')
         )
         self.cwd = os.path.dirname(self.script_path)
 
