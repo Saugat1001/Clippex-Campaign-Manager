@@ -1,0 +1,130 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-08-29T16:00:00Z",
+  "description": "Centralized extraction rules, selectors, and resilience thresholds for reel-scraper",
+
+  "tier1_json": {
+    "appId": "936619743392459",
+    "profileEndpoint": "https://www.instagram.com/api/v1/users/web_profile_info/?username={username}",
+    "graphqlEdges": [
+      "edge_felix_video_timeline",
+      "edge_owner_to_timeline_media"
+    ],
+    "viewKeys": [
+      "video_view_count",
+      "video_play_count",
+      "play_count",
+      "view_count",
+      "playCount",
+      "viewCount",
+      "ig_play_count"
+    ],
+    "likeKeys": [
+      "edge_media_preview_like.count",
+      "edge_liked_by.count",
+      "like_count",
+      "likeCount"
+    ],
+    "commentKeys": [
+      "edge_media_to_comment.count",
+      "edge_media_preview_comment.count",
+      "comment_count",
+      "commentCount"
+    ],
+    "captionKeys": [
+      "edge_media_to_caption.edges.0.node.text",
+      "caption.text",
+      "caption",
+      "description"
+    ],
+    "ldJson": {
+      "supportedTypes": [
+        "VideoObject",
+        "SocialMediaPosting",
+        "Clip"
+      ],
+      "interactionPatterns": {
+        "views": "WatchAction|ViewAction|UserViews",
+        "likes": "LikeAction|UserLikes",
+        "comments": "CommentAction|UserComments"
+      }
+    },
+    "scriptKeywords": [
+      "video_view_count",
+      "video_play_count",
+      "play_count",
+      "view_count",
+      "edge_media_preview_like",
+      "xdt_api__v1__clips"
+    ]
+  },
+
+  "tier2_dom": {
+    "metaSelectors": [
+      "meta[property=\"og:description\"]",
+      "meta[name=\"description\"]",
+      "meta[property=\"og:title\"]"
+    ],
+    "selectors": {
+      "views": [
+        "span[class*=\"x193iq5w\"]",
+        "section span",
+        "div[role=\"button\"] span",
+        "a[href*=\"/liked_by/\"] + div span"
+      ],
+      "likes": [
+        "a[href*=\"/liked_by/\"] span",
+        "section div[role=\"button\"] span",
+        "span[class*=\"html-span\"]"
+      ],
+      "comments": [
+        "ul li span"
+      ],
+      "caption": [
+        "h1",
+        "div[data-testid=\"post-comment-root\"] span",
+        "ul[class*=\"x1i10hfl\"] li div span"
+      ]
+    },
+    "patterns": {
+      "views": [
+        "(?:^|\\s)([\\d.,]+[KMBkmb]?)\\s*(?:views|plays|reproductions|visualizaciones|Aufrufe)",
+        "(?:views|plays|reproductions):\\s*([\\d.,]+[KMBkmb]?)"
+      ],
+      "likes": [
+        "(?:^|\\s)([\\d.,]+[KMBkmb]?)\\s*(?:likes|Me gusta|Gefällt mir)",
+        "(?:Liked by|likes)\\s+.*?and\\s+([\\d.,]+[KMBkmb]?)\\s+others"
+      ],
+      "comments": [
+        "(?:^|\\s)([\\d.,]+[KMBkmb]?)\\s*(?:comments|comentarios|Kommentare)",
+        "View all\\s+([\\d.,]+[KMBkmb]?)\\s+comments"
+      ]
+    }
+  },
+
+  "circuitBreaker": {
+    "windowSize": 50,
+    "failureThresholdRatio": 0.55,
+    "minRequests": 8,
+    "cooldownPeriodMs": 180000,
+    "halfOpenProbes": 3
+  },
+
+  "confidence": {
+    "baseScores": {
+      "json": 0.95,
+      "dom": 0.75,
+      "failed": 0.0
+    },
+    "bonuses": {
+      "hasLikesAndComments": 0.05,
+      "hasValidCaption": 0.05
+    },
+    "penalties": {
+      "suspiciousDrop": 0.50,
+      "unparseableViews": 1.0,
+      "nonNumeric": 1.0
+    },
+    "flaggedThreshold": 0.60
+  }
+}

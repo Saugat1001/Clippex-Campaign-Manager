@@ -1,0 +1,42 @@
+[
+  {
+    "name": "sessionid",
+    "value": "YOUR_SESSION_ID_HERE",
+    "domain": ".instagram.com",
+    "path": "/",
+    "expires": 1780000000,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "None"
+  },
+  {
+    "name": "ds_user_id",
+    "value": "YOUR_USER_ID_HERE",
+    "domain": ".instagram.com",
+    "path": "/",
+    "expires": 1780000000,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "None"
+  },
+  {
+    "name": "csrftoken",
+    "value": "YOUR_CSRF_TOKEN_HERE",
+    "domain": ".instagram.com",
+    "path": "/",
+    "expires": 1780000000,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "None"
+  },
+  {
+    "name": "mid",
+    "value": "YOUR_MID_HERE",
+    "domain": ".instagram.com",
+    "path": "/",
+    "expires": 1780000000,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "None"
+  }
+]

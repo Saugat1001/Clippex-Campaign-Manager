@@ -5,9 +5,23 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
+# Install Node.js, npm, and Chromium for the Instagram scraper
+RUN apt-get update && apt-get install -y \
+    nodejs \
+    npm \
+    chromium \
+    && rm -rf /var/lib/apt/lists/*
+
+# Tell puppeteer to use the installed Chromium
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+
+# Install node dependencies for the Instagram module
+RUN cd instagram-views && npm install
 
 CMD ["python", "-m", "bot.main"]

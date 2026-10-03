@@ -1,0 +1,33 @@
+{
+  "name": "reel-scraper",
+  "version": "2.0.0",
+  "description": "Instagram Reels view counter (views only) with circuit breakers and confidence scoring.",
+  "main": "src/index.js",
+  "types": "types/index.d.ts",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node test.js",
+    "login": "node scripts/login.js"
+  },
+  "keywords": [
+    "instagram",
+    "reels",
+    "scraper",
+    "puppeteer",
+    "stealth",
+    "circuit-breaker",
+    "confidence-scoring",
+    "analytics"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "puppeteer": "^24.4.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "allowScripts": {
+    "puppeteer@24.43.1": true
+  }
+}
