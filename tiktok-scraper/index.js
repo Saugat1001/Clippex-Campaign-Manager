@@ -39,6 +39,13 @@ async function scrapeTiktokVideoStats(videoUrl) {
 
     await page.goto(videoUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     
+    // Wait for the rehydration data to appear (vital for vt.tiktok.com redirects)
+    try {
+      await page.waitForSelector('#__UNIVERSAL_DATA_FOR_REHYDRATION__', { timeout: 10000 });
+    } catch (e) {
+      // ignore timeout, we will just fallback
+    }
+    
     // TikTok embeds page state in a script tag id="__UNIVERSAL_DATA_FOR_REHYDRATION__"
     const stats = await page.evaluate(() => {
       try {
