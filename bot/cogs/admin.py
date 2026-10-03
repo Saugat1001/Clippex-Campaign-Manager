@@ -276,5 +276,61 @@ class AdminCog(commands.Cog):
             ephemeral=True
         )
 
+    @app_commands.command(name="delete_user", description="Delete all submissions from a specific user.")
+    @app_commands.describe(member="The user whose submissions will be deleted")
+    async def delete_user(self, interaction: discord.Interaction, member: discord.Member):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            count = await conn.fetchval(
+                "SELECT COUNT(*) FROM submissions WHERE guild_id = $1 AND user_id = $2",
+                interaction.guild_id, member.id
+            )
+        
+        if count == 0:
+            await interaction.followup.send(f"❌ **{member.display_name}** has no submissions in this server.", ephemeral=True)
+            return
+
+        confirm_view = ConfirmDeleteView(interaction.guild_id, member, count)
+        await interaction.followup.send(
+            f"⚠️ Are you sure you want to **permanently delete all {count} submissions** from **{member.display_name}**?\n"
+            f"This action **cannot be undone**.",
+            view=confirm_view,
+            ephemeral=True
+        )
+
+class ConfirmDeleteView(discord.ui.View):
+    def __init__(self, guild_id: int, member: discord.Member, count: int):
+        super().__init__(timeout=30)
+        self.guild_id = guild_id
+        self.member = member
+        self.count = count
+
+    @discord.ui.button(label="Yes, Delete All", style=discord.ButtonStyle.danger)
+    async def confirm(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            await conn.execute(
+                "DELETE FROM submissions WHERE guild_id = $1 AND user_id = $2",
+                self.guild_id, self.member.id
+            )
+            await conn.execute("""
+                INSERT INTO audit_log (guild_id, actor_id, action, details)
+                VALUES ($1, $2, $3, $4)
+            """, self.guild_id, interaction.user.id, "delete_user", 
+                f'{{"deleted_user_id": {self.member.id}, "deleted_user_name": "{self.member.name}", "count": {self.count}}}')
+        
+        self.stop()
+        await interaction.edit_original_response(
+            content=f"✅ Successfully deleted **{self.count}** submissions from **{self.member.display_name}**.",
+            view=None
+        )
+
+    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    async def cancel(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stop()
+        await interaction.response.edit_message(content="❌ Cancelled.", view=None)
+
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))
