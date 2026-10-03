@@ -4,7 +4,7 @@ import logging
 import traceback
 from bot.config import DISCORD_TOKEN, DEV_GUILD_ID, ERROR_WEBHOOK_URL
 from bot.db import db
-from bot.views.review_view import AcceptButton, AcceptFeedbackButton, RejectButton
+from bot.views.review_view import AcceptButton, RequestChangesButton, ReReviewButton, RejectButton
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 log = logging.getLogger("clippex")
@@ -24,9 +24,9 @@ class ClippexBot(commands.Bot):
         for cog in cogs:
             await self.load_extension(cog)
 
-        # Register persistent DynamicItems for review buttons
         self.add_dynamic_items(AcceptButton)
-        self.add_dynamic_items(AcceptFeedbackButton)
+        self.add_dynamic_items(RequestChangesButton)
+        self.add_dynamic_items(ReReviewButton)
         self.add_dynamic_items(RejectButton)
 
         # Sync slash commands

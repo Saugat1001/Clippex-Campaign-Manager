@@ -22,7 +22,7 @@ class ReviewView(discord.ui.View):
     def __init__(self, sub_id: int):
         super().__init__(timeout=None)
         self.add_item(discord.ui.Button(label="Accept", style=discord.ButtonStyle.success, custom_id=f"clip:accept:{sub_id}"))
-        self.add_item(discord.ui.Button(label="Accept + Feedback", style=discord.ButtonStyle.primary, custom_id=f"clip:acceptfb:{sub_id}"))
+        self.add_item(discord.ui.Button(label="Request Changes", style=discord.ButtonStyle.primary, custom_id=f"clip:reqchanges:{sub_id}"))
         self.add_item(discord.ui.Button(label="Reject", style=discord.ButtonStyle.danger, custom_id=f"clip:reject:{sub_id}"))
 
 class RejectModal(discord.ui.Modal, title="Reject Clip"):
@@ -159,13 +159,13 @@ class AcceptButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:ac
         
         await _handle_accept(interaction, self.sub_id)
 
-class AcceptFeedbackModal(discord.ui.Modal, title="Accept with Feedback"):
+class RequestChangesModal(discord.ui.Modal, title="Request Changes"):
     feedback = discord.ui.TextInput(
-        label="Feedback for the clipper (optional)",
+        label="Feedback for the clipper",
         style=discord.TextStyle.paragraph,
         max_length=500,
-        required=False,
-        placeholder="e.g. Great clip! But crop the watermark next time."
+        required=True,
+        placeholder="e.g. The watermark needs to be cropped."
     )
     
     def __init__(self, sub_id: int, message: discord.Message):
@@ -180,15 +180,68 @@ class AcceptFeedbackModal(discord.ui.Modal, title="Accept with Feedback"):
             await interaction.followup.send("Only admins can review clips.", ephemeral=True)
             return
         
-        feedback_text = self.feedback.value.strip() if self.feedback.value else None
-        await _handle_accept(interaction, self.sub_id, feedback=feedback_text)
+        feedback_text = self.feedback.value.strip()
+        
+        async with db.pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE submissions 
+                SET feedback = $1, updated_at = now()
+                WHERE id = $2 AND status = 'pending'
+            """, feedback_text, self.sub_id)
+            
+            sub = await conn.fetchrow("SELECT user_id, url, platform FROM submissions WHERE id = $1", self.sub_id)
+            
+            await conn.execute("""
+                INSERT INTO audit_log (guild_id, actor_id, action, submission_id, details)
+                VALUES ($1, $2, $3, $4, $5)
+            """, interaction.guild_id, interaction.user.id, "requested_changes", self.sub_id, f'{{"feedback": "{feedback_text}"}}')
+            
+        embed = self.message.embeds[0]
+        embed.color = discord.Color.gold()
+        
+        found = False
+        for i, field in enumerate(embed.fields):
+            if field.name == "Feedback":
+                embed.set_field_at(i, name="Feedback", value=feedback_text, inline=False)
+                found = True
+                break
+        if not found:
+            embed.add_field(name="Feedback", value=feedback_text, inline=False)
+            
+        embed.set_footer(text=f"Changes requested by {interaction.user.display_name}")
+        
+        await self.message.edit(embed=embed)
+        
+        try:
+            clipper = await interaction.client.fetch_user(sub['user_id'])
+            
+            dm_view = discord.ui.View(timeout=None)
+            dm_view.add_item(discord.ui.Button(
+                label="✅ Done, Re-review", 
+                style=discord.ButtonStyle.success, 
+                custom_id=f"clip:rereview:{self.sub_id}:{interaction.guild_id}"
+            ))
+            
+            await clipper.send(
+                f"⚠️ An admin in **{interaction.guild.name}** has requested changes on your {sub['platform'].title()} clip:\n"
+                f"> {feedback_text}\n\n"
+                f"Clip: {sub['url']}\n\n"
+                f"*Click the button below when you have fixed the issue.*",
+                view=dm_view
+            )
+        except discord.Forbidden:
+            pass
+        except discord.NotFound:
+            pass
+            
+        await interaction.followup.send("Changes requested and user notified.", ephemeral=True)
 
-class AcceptFeedbackButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:acceptfb:(?P<id>[0-9]+)'):
+class RequestChangesButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:reqchanges:(?P<id>[0-9]+)'):
     def __init__(self, sub_id: str):
         super().__init__(discord.ui.Button(
-            label="Accept + Feedback",
+            label="Request Changes",
             style=discord.ButtonStyle.primary,
-            custom_id=f"clip:acceptfb:{sub_id}"
+            custom_id=f"clip:reqchanges:{sub_id}"
         ))
         self.sub_id = int(sub_id)
 
@@ -197,7 +250,51 @@ class AcceptFeedbackButton(discord.ui.DynamicItem[discord.ui.Button], template=r
         return cls(match['id'])
 
     async def callback(self, interaction: discord.Interaction):
-        await interaction.response.send_modal(AcceptFeedbackModal(self.sub_id, interaction.message))
+        await interaction.response.send_modal(RequestChangesModal(self.sub_id, interaction.message))
+
+class ReReviewButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:rereview:(?P<id>[0-9]+):(?P<guild>[0-9]+)'):
+    def __init__(self, sub_id: str, guild_id: str):
+        super().__init__(discord.ui.Button(
+            label="✅ Done, Re-review",
+            style=discord.ButtonStyle.success,
+            custom_id=f"clip:rereview:{sub_id}:{guild_id}"
+        ))
+        self.sub_id = int(sub_id)
+        self.target_guild_id = int(guild_id)
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Button, match: re.Match[str], /):
+        return cls(match['id'], match['guild'])
+
+    async def callback(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            sub = await conn.fetchrow("SELECT status, feedback FROM submissions WHERE id = $1", self.sub_id)
+            if not sub:
+                await interaction.followup.send("Submission not found.", ephemeral=True)
+                return
+                
+            if sub['status'] != 'pending':
+                await interaction.followup.send("This submission has already been accepted or rejected.", ephemeral=True)
+                return
+                
+            settings = await conn.fetchrow("SELECT admin_channel_id FROM guild_settings WHERE guild_id = $1", self.target_guild_id)
+            
+        if settings and settings['admin_channel_id']:
+            admin_channel = interaction.client.get_channel(settings['admin_channel_id'])
+            if admin_channel:
+                await admin_channel.send(
+                    f"🔔 **<@{interaction.user.id}>** has addressed the feedback on Submission #{self.sub_id} and is requesting a re-review.\n"
+                    f"Original feedback: *\"{sub['feedback']}\"*"
+                )
+        
+        view = discord.ui.View()
+        btn = discord.ui.Button(label="✅ Re-review Requested", style=discord.ButtonStyle.secondary, disabled=True)
+        view.add_item(btn)
+        await interaction.message.edit(view=view)
+        
+        await interaction.followup.send("The admins have been notified!", ephemeral=True)
 
 class RejectButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:reject:(?P<id>[0-9]+)'):
     def __init__(self, sub_id: str):
