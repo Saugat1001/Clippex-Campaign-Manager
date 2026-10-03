@@ -270,7 +270,10 @@ class ReReviewButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:
         await interaction.response.defer(ephemeral=True)
         
         async with db.pool.acquire() as conn:
-            sub = await conn.fetchrow("SELECT status, feedback FROM submissions WHERE id = $1", self.sub_id)
+            sub = await conn.fetchrow(
+                "SELECT status, feedback, url, platform, admin_message_id FROM submissions WHERE id = $1", 
+                self.sub_id
+            )
             if not sub:
                 await interaction.followup.send("Submission not found.", ephemeral=True)
                 return
@@ -284,17 +287,46 @@ class ReReviewButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:
         if settings and settings['admin_channel_id']:
             admin_channel = interaction.client.get_channel(settings['admin_channel_id'])
             if admin_channel:
-                await admin_channel.send(
-                    f"🔔 **<@{interaction.user.id}>** has addressed the feedback on Submission #{self.sub_id} and is requesting a re-review.\n"
-                    f"Original feedback: *\"{sub['feedback']}\"*"
+                # Try to delete the old admin panel message
+                if sub['admin_message_id']:
+                    try:
+                        old_msg = await admin_channel.fetch_message(sub['admin_message_id'])
+                        await old_msg.delete()
+                    except (discord.NotFound, discord.Forbidden):
+                        pass
+
+                # Create the new re-review panel
+                embed = discord.Embed(title="🔄 Re-Review Requested", color=discord.Color.purple())
+                embed.add_field(name="Clipper", value=f"{interaction.user.display_name}\n({interaction.user.mention})", inline=True)
+                embed.add_field(name="Platform", value=sub['platform'].title(), inline=True)
+                embed.add_field(name="Submission ID", value=self.sub_id, inline=True)
+                embed.add_field(name="Link", value=sub['url'], inline=False)
+                if sub['feedback']:
+                    embed.add_field(name="Original Feedback", value=sub['feedback'], inline=False)
+                embed.set_footer(text="Clippex Campaign Manager")
+                
+                # Fetch views in background if we want, but for re-review we can just let the view job update it,
+                # or just show "not available yet" until the job runs. Actually we can just fire fetch_views_background.
+                
+                new_msg = await admin_channel.send(
+                    content=f"🔔 **<@{interaction.user.id}>** has addressed the feedback and requested a re-review!",
+                    embed=embed, 
+                    view=ReviewView(self.sub_id)
                 )
+                
+                async with db.pool.acquire() as conn:
+                    await conn.execute("UPDATE submissions SET admin_message_id = $1 WHERE id = $2", new_msg.id, self.sub_id)
+                    
+                import asyncio
+                from bot.services.views.updater import fetch_views_background
+                asyncio.create_task(fetch_views_background(self.sub_id, sub['url'], sub['platform'], new_msg))
         
         view = discord.ui.View()
         btn = discord.ui.Button(label="✅ Re-review Requested", style=discord.ButtonStyle.secondary, disabled=True)
         view.add_item(btn)
         await interaction.message.edit(view=view)
         
-        await interaction.followup.send("The admins have been notified!", ephemeral=True)
+        await interaction.followup.send("The admins have been notified and your clip is back in the review queue!", ephemeral=True)
 
 class RejectButton(discord.ui.DynamicItem[discord.ui.Button], template=r'clip:reject:(?P<id>[0-9]+)'):
     def __init__(self, sub_id: str):
