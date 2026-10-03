@@ -1,0 +1,736 @@
+2026-10-03T11:51:35.482785440Z [inf]  Starting Container
+2026-10-03T11:51:36.636269500Z [err]  2026-10-03 11:51:35,673 [WARNING] discord.client: PyNaCl is not installed, voice will NOT be supported
+2026-10-03T11:51:36.636278678Z [err]  2026-10-03 11:51:35,674 [WARNING] discord.client: davey is not installed, voice will NOT be supported
+2026-10-03T11:51:36.636288464Z [err]  [2026-10-03 11:51:35] [WARNING ] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-10-03T11:51:36.636294400Z [err]  2026-10-03 11:51:35,677 [WARNING] discord.ext.commands.bot: Privileged message content intent is missing, commands may not work as expected.
+2026-10-03T11:51:36.636302017Z [err]  [2026-10-03 11:51:35] [INFO    ] discord.client: logging in using static token
+2026-10-03T11:51:36.636310220Z [err]  2026-10-03 11:51:35,677 [INFO] discord.client: logging in using static token
+2026-10-03T11:51:38.419164377Z [err]  2026-10-03 11:51:36,913 [INFO] bot.db: Connected to database successfully.
+2026-10-03T11:51:40.337863613Z [err]  2026-10-03 11:51:39,479 [INFO] clippex: Synced commands globally
+2026-10-03T11:51:40.338176164Z [err]  [2026-10-03 11:51:39] [INFO    ] discord.gateway: Shard ID None has connected to Gateway (Session ID: 4594282a33eb416d326c9cd33f99b225).
+2026-10-03T11:51:40.338190559Z [err]  2026-10-03 11:51:39,851 [INFO] discord.gateway: Shard ID None has connected to Gateway (Session ID: 4594282a33eb416d326c9cd33f99b225).
+2026-10-03T11:52:44.244205117Z [err]  2026-10-03 11:52:42,261 [INFO] httpx: HTTP Request: GET https://www.googleapis.com/youtube/v3/videos?part=statistics&id=Mk-BUj-LhUU&key=AIzaSyC9NdULgxT-JUuPA7vwP-ZgbCFzWYq3xs4 "HTTP/1.1 200 OK"
+2026-10-03T12:01:45.728836738Z [err]  2026-10-03 12:01:43,215 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T12:02:47.969260721Z [err]  2026-10-03 12:02:47,146 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbAwvQ8x/: Scraper returned failure: Navigation timeout of 30000 ms exceeded
+2026-10-03T12:11:53.494423923Z [err]  2026-10-03 12:11:43,025 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T12:13:29.309152156Z [err]  2026-10-03 12:13:23,789 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbAygjgf/: Scraper returned failure: Navigation timeout of 30000 ms exceeded
+2026-10-03T12:21:51.117201010Z [err]  2026-10-03 12:21:43,081 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T12:31:44.535876894Z [err]  2026-10-03 12:31:42,995 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T12:32:35.688507941Z [err]  2026-10-03 12:32:35,538 [WARNING] bot.services.views.updater: Failed to fetch views for https://vt.tiktok.com/ZSbmujvdn/ on submit: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T12:38:45.853481645Z [err]  2026-10-03 12:38:35,467 [WARNING] bot.services.views.updater: Failed to fetch views for https://vt.tiktok.com/ZSbmuchkM/ on submit: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T12:41:45.023372919Z [err]  2026-10-03 12:41:42,143 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T12:51:46.850384398Z [err]  2026-10-03 12:51:43,105 [INFO] bot.cogs.views_job: Refreshing views for 5 clips
+2026-10-03T13:08:22.455733955Z [err]  2026-10-03 13:08:20,839 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxoSnT/
+2026-10-03T13:08:22.455740337Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:22.455746185Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:22.455753901Z [err]      return await fut
+2026-10-03T13:08:22.456559253Z [err]             ^^^^^^^^^
+2026-10-03T13:08:22.456567665Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:22.456574272Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:22.456580789Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:22.456586602Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:22.456595285Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:22.456601520Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:22.456607067Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:22.456612327Z [err]      output = await stream.read()
+2026-10-03T13:08:22.456619226Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:22.456624618Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:22.456631433Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:22.456637767Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:22.456643176Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:22.456648747Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:22.456654246Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:22.456660061Z [err]      await self._waiter
+2026-10-03T13:08:24.022920367Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:24.022927157Z [err]  
+2026-10-03T13:08:24.022934001Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:24.022940311Z [err]  
+2026-10-03T13:08:24.022946472Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:24.022957201Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:24.022964004Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:24.022970421Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:24.022977068Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:24.022983337Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:24.022995245Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:24.023130057Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:24.023137077Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:24.023143500Z [err]  TimeoutError
+2026-10-03T13:08:24.023150611Z [err]  2026-10-03 13:08:21,759 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmQJLSR/
+2026-10-03T13:08:24.023156678Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:24.023167901Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:24.023174522Z [err]      return await fut
+2026-10-03T13:08:24.023180555Z [err]             ^^^^^^^^^
+2026-10-03T13:08:24.023187282Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:24.023195397Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:24.023202002Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:25.533978961Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:25.533985834Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:25.533992040Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:25.533997987Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:25.534004533Z [err]      output = await stream.read()
+2026-10-03T13:08:25.534010456Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:25.534016312Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:25.534021811Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:25.534027489Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:25.534033225Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:25.534613910Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:25.534629370Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:25.534637309Z [err]      await self._waiter
+2026-10-03T13:08:25.534644914Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:25.534652252Z [err]  
+2026-10-03T13:08:25.534660169Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:25.534667376Z [err]  
+2026-10-03T13:08:25.534674023Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:25.534680117Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:25.534686652Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:25.534693598Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:25.534699098Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:27.163876029Z [err]             ^^^^^^^^^
+2026-10-03T13:08:27.163884761Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:27.163891993Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:27.163898638Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:27.163905198Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:27.163911424Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:27.163917091Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:27.163923796Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:27.163929826Z [err]      output = await stream.read()
+2026-10-03T13:08:27.163936591Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:27.163949403Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:27.163956568Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:27.164316512Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:27.164322411Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:27.164328836Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:27.164337740Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:27.164343813Z [err]  TimeoutError
+2026-10-03T13:08:27.164350352Z [err]  2026-10-03 13:08:22,947 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxGF8x/
+2026-10-03T13:08:27.164356683Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:27.164362096Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:27.164367741Z [err]      return await fut
+2026-10-03T13:08:28.896345765Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:28.896361581Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:28.896369555Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:28.896376237Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:28.896382366Z [err]      await self._waiter
+2026-10-03T13:08:28.896389257Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:28.896397123Z [err]  
+2026-10-03T13:08:28.896403146Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:28.896406482Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:28.896412619Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:28.896416160Z [err]  
+2026-10-03T13:08:28.896424290Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:28.896430265Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:28.896439947Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:28.896447527Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:28.896449124Z [err]  2026-10-03 13:08:24,154 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxEPyw/
+2026-10-03T13:08:28.896454223Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:28.896490860Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:28.896503570Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:28.896510385Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:28.896516800Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:28.896523086Z [err]  TimeoutError
+2026-10-03T13:08:31.093757697Z [err]             ^^^^^^^^^
+2026-10-03T13:08:31.093934902Z [err]      return await fut
+2026-10-03T13:08:31.094087522Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:31.094097566Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:31.094104971Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:31.094111563Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:31.094117456Z [err]  
+2026-10-03T13:08:31.094120074Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:31.094124278Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:31.094129003Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:31.094135227Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:31.094142237Z [err]      output = await stream.read()
+2026-10-03T13:08:31.094148425Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:31.094155706Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:31.094171980Z [err]      await self._waiter
+2026-10-03T13:08:31.094179630Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:31.094187053Z [err]  
+2026-10-03T13:08:31.094194168Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:31.094220559Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:31.094229413Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:31.094236615Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:31.094242932Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:31.094249719Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:33.380502437Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:33.380508508Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:33.380612517Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:33.380620220Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:33.380626687Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:33.380633284Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:33.380639933Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:33.380646874Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:33.380655194Z [err]  TimeoutError
+2026-10-03T13:08:33.380661889Z [err]  2026-10-03 13:08:25,547 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxtF93/
+2026-10-03T13:08:33.380668307Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:33.380774382Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:33.380782366Z [err]      return await fut
+2026-10-03T13:08:33.380789401Z [err]             ^^^^^^^^^
+2026-10-03T13:08:33.380795666Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:33.380802960Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:33.380809899Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:33.380817268Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:33.380824071Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:33.381829108Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:33.381845911Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:35.400307863Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:35.400316100Z [err]  
+2026-10-03T13:08:35.400323008Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:35.400330017Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:35.400336114Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:35.400343294Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:35.400349781Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:35.400353685Z [err]      output = await stream.read()
+2026-10-03T13:08:35.400360021Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:35.400363254Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:35.400368524Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:35.400371949Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:35.400378108Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:35.400384254Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:35.400386091Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:35.400394024Z [err]  TimeoutError
+2026-10-03T13:08:35.400395097Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:35.400401681Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:35.400407344Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:35.400413253Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:35.400419175Z [err]      await self._waiter
+2026-10-03T13:08:35.400426114Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:35.400433297Z [err]  
+2026-10-03T13:08:42.504575540Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:42.504588334Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:42.504596259Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:42.504604083Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:42.504611155Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:42.504617868Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:42.504626609Z [err]      output = await stream.read()
+2026-10-03T13:08:42.504629942Z [err]  2026-10-03 13:08:26,637 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxwX4F/
+2026-10-03T13:08:42.504636033Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:42.504638994Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:42.504644878Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:42.504648554Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:42.504654078Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:42.504658252Z [err]      return await fut
+2026-10-03T13:08:42.504663682Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:42.504667671Z [err]             ^^^^^^^^^
+2026-10-03T13:08:42.504672825Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:42.504677234Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:42.504681724Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:42.504687416Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:42.504693306Z [err]      await self._waiter
+2026-10-03T13:08:44.427124322Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:44.427133001Z [err]  
+2026-10-03T13:08:44.427143110Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:44.427150774Z [err]  
+2026-10-03T13:08:44.427158157Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:44.427166183Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:44.427172405Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:44.427179000Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:44.427185174Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:44.427191959Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:44.427198319Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:44.427204895Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:44.427211205Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:44.427217520Z [err]  TimeoutError
+2026-10-03T13:08:44.427223325Z [err]  2026-10-03 13:08:28,233 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmQ8Uxy/
+2026-10-03T13:08:44.427234010Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:44.427240912Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:44.427247273Z [err]      return await fut
+2026-10-03T13:08:44.427253721Z [err]             ^^^^^^^^^
+2026-10-03T13:08:44.427260665Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:44.427267404Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:44.427274283Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:46.263914288Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:46.263919110Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:46.263925748Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:46.263931777Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:46.263937587Z [err]      output = await stream.read()
+2026-10-03T13:08:46.263943336Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:46.263949007Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:46.263954427Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:46.263960142Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:46.263965189Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:46.263971758Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:46.263977134Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:46.263982919Z [err]      await self._waiter
+2026-10-03T13:08:46.263989107Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:46.263995246Z [err]  
+2026-10-03T13:08:46.264000434Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:46.264005778Z [err]  
+2026-10-03T13:08:46.264011975Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:46.264018575Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:46.264024477Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:46.264036846Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:46.264042409Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:48.007150264Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:48.007273181Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:48.007280423Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:48.007286525Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:48.007292902Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:48.007306952Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:48.007314514Z [err]      return await fut
+2026-10-03T13:08:48.007320869Z [err]             ^^^^^^^^^
+2026-10-03T13:08:48.007327094Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:48.007333445Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:48.007339338Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:48.007384928Z [err]      output = await stream.read()
+2026-10-03T13:08:48.007397539Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:48.007404457Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:48.009005040Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:48.009012546Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:48.009019648Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:48.009026512Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:48.009033576Z [err]  TimeoutError
+2026-10-03T13:08:48.009044897Z [err]  2026-10-03 13:08:29,751 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxoDUd/
+2026-10-03T13:08:48.009051958Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:49.612845477Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:49.612851140Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:49.612856847Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:49.612862623Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:49.612867842Z [err]      await self._waiter
+2026-10-03T13:08:49.612873255Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:49.613164462Z [err]  
+2026-10-03T13:08:49.613179730Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:49.613186361Z [err]  
+2026-10-03T13:08:49.613192162Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:49.613197884Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:49.613203926Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:49.613209740Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:49.613215099Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:49.613220508Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:49.613225910Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:49.613231170Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:49.613683951Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:49.613702315Z [err]  TimeoutError
+2026-10-03T13:08:49.613709318Z [err]  2026-10-03 13:08:34,039 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxGdjr/
+2026-10-03T13:08:49.613716984Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:49.613723738Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:51.341683631Z [err]      return await fut
+2026-10-03T13:08:51.341688628Z [err]             ^^^^^^^^^
+2026-10-03T13:08:51.341695105Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:51.341702067Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:51.341708732Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:51.341715883Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:51.341723023Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:51.341729778Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:51.341736442Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:51.341742579Z [err]      output = await stream.read()
+2026-10-03T13:08:51.341747866Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:51.341752843Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:08:51.341757961Z [err]      block = await self.read(self._limit)
+2026-10-03T13:08:51.341763090Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:51.341768997Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:08:51.341773781Z [err]      await self._wait_for_data('read')
+2026-10-03T13:08:51.341778695Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:08:51.341783882Z [err]      await self._waiter
+2026-10-03T13:08:51.341788809Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:08:51.341793829Z [err]  
+2026-10-03T13:08:51.341799129Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:08:51.341804072Z [err]  
+2026-10-03T13:08:51.341809231Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:58.584394871Z [err]  2026-10-03 13:08:37,235 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxcQeL/
+2026-10-03T13:08:58.584410503Z [err]  Traceback (most recent call last):
+2026-10-03T13:08:58.584419332Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:08:58.584430164Z [err]      return await fut
+2026-10-03T13:08:58.584441481Z [err]             ^^^^^^^^^
+2026-10-03T13:08:58.584454952Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:08:58.584461994Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:08:58.584469207Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:58.584475832Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:08:58.584484836Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:08:58.584491696Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:58.584499519Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:08:58.584530489Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:08:58.584536758Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:08:58.584543645Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:58.584550202Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:08:58.584556709Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:08:58.584562845Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:08:58.584569393Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:08:58.584576292Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:08:58.584583260Z [err]  TimeoutError
+2026-10-03T13:09:00.375131901Z [err]      output = await stream.read()
+2026-10-03T13:09:00.375138450Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:00.375146086Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:09:00.375153652Z [err]      block = await self.read(self._limit)
+2026-10-03T13:09:00.375159339Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:00.375164918Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:09:00.375169771Z [err]      await self._wait_for_data('read')
+2026-10-03T13:09:00.375175831Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:09:00.375182424Z [err]      await self._waiter
+2026-10-03T13:09:00.375187859Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:09:00.375196638Z [err]  
+2026-10-03T13:09:00.375203843Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:09:00.375211601Z [err]  
+2026-10-03T13:09:00.375218699Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:00.375225628Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:09:00.375232423Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:09:00.375241099Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:00.375247642Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:09:00.375254504Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:09:00.375261258Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:00.375267651Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:09:00.375274350Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:09:00.375280993Z [err]  TimeoutError
+2026-10-03T13:09:02.170322310Z [err]  [2026-10-03 13:08:41] [WARNING ] discord.gateway: Can't keep up, shard ID None websocket is 42.9s behind.
+2026-10-03T13:09:02.170327309Z [err]  2026-10-03 13:08:41,606 [WARNING] discord.gateway: Can't keep up, shard ID None websocket is 42.9s behind.
+2026-10-03T13:09:02.170331246Z [err]  2026-10-03 13:09:01,037 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxsj2u/
+2026-10-03T13:09:02.170335205Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:02.170339614Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:09:02.170343362Z [err]      return await fut
+2026-10-03T13:09:02.170347907Z [err]             ^^^^^^^^^
+2026-10-03T13:09:02.170352769Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:09:02.170356552Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:09:02.170360496Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:02.170364375Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:09:02.170368425Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:09:02.170372431Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:02.170376207Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:09:02.170379782Z [err]      output = await stream.read()
+2026-10-03T13:09:02.170384111Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:02.170388023Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:09:02.170392009Z [err]      block = await self.read(self._limit)
+2026-10-03T13:09:02.170396511Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:02.170400326Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:09:03.587747348Z [err]      await self._wait_for_data('read')
+2026-10-03T13:09:03.587753193Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:09:03.587763446Z [err]      await self._waiter
+2026-10-03T13:09:03.587768898Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:09:03.587775108Z [err]  
+2026-10-03T13:09:03.587781095Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:09:03.587786617Z [err]  
+2026-10-03T13:09:03.587791888Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:03.587797336Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:09:03.587803058Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:09:03.587808625Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:03.587814330Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:09:03.587819934Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:09:03.587868073Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:03.587875552Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:09:03.587881269Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:09:03.587887200Z [err]  TimeoutError
+2026-10-03T13:09:08.557717917Z [err]  2026-10-03 13:09:07,438 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmQYuun/
+2026-10-03T13:09:08.557726128Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:08.557731911Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:09:08.557737883Z [err]      return await fut
+2026-10-03T13:09:08.557750059Z [err]             ^^^^^^^^^
+2026-10-03T13:09:08.557757233Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:09:08.557763968Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:09:08.557770109Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:08.557776114Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:09:08.557782743Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:09:08.557789232Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:08.557795713Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:09:08.557802244Z [err]      output = await stream.read()
+2026-10-03T13:09:08.557810781Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:08.557818299Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:09:08.557825253Z [err]      block = await self.read(self._limit)
+2026-10-03T13:09:08.557832281Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:08.557839101Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:09:08.557845828Z [err]      await self._wait_for_data('read')
+2026-10-03T13:09:08.557851936Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:09:08.557858262Z [err]      await self._waiter
+2026-10-03T13:09:10.577327321Z [err]  TimeoutError
+2026-10-03T13:09:10.577356319Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:09:10.577360955Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:09:10.577364348Z [err]  
+2026-10-03T13:09:10.577372164Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:09:10.577378169Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:09:10.577380751Z [err]  
+2026-10-03T13:09:10.577388859Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:10.577390061Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:10.577396262Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:09:10.577402364Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:09:10.577408961Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:10.577414871Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:09:10.577421295Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:09:19.298202482Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:19.298210039Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:09:19.298216308Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:09:19.298221903Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:19.298227317Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:09:19.298232937Z [err]      output = await stream.read()
+2026-10-03T13:09:19.298239061Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:19.298244283Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:09:19.298250172Z [err]      block = await self.read(self._limit)
+2026-10-03T13:09:19.298255902Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:19.298262372Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:09:19.298269197Z [err]      await self._wait_for_data('read')
+2026-10-03T13:09:19.298275739Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:09:19.298282111Z [err]      await self._waiter
+2026-10-03T13:09:19.298329419Z [err]  2026-10-03 13:09:14,335 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmxKrgD/
+2026-10-03T13:09:19.298334325Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:19.298339267Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:09:19.298343739Z [err]      return await fut
+2026-10-03T13:09:19.298347976Z [err]             ^^^^^^^^^
+2026-10-03T13:09:19.298352888Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:09:19.298357759Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:09:21.071572194Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:09:21.071578071Z [err]  
+2026-10-03T13:09:21.071583650Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:09:21.071588900Z [err]  
+2026-10-03T13:09:21.071594666Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:21.071600382Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:09:21.071605807Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:09:21.071611109Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:21.071616813Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:09:21.071622419Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:09:21.071627771Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:21.071633642Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:09:21.071639853Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:09:21.071645593Z [err]  TimeoutError
+2026-10-03T13:09:21.071651311Z [err]  2026-10-03 13:09:18,238 [ERROR] bot.services.views.updater: Unexpected error fetching views for https://vt.tiktok.com/ZSbmQRWr4/
+2026-10-03T13:09:21.071656736Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:21.071662027Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+2026-10-03T13:09:21.071667542Z [err]      return await fut
+2026-10-03T13:09:21.071672949Z [err]             ^^^^^^^^^
+2026-10-03T13:09:21.071678316Z [err]    File "/app/bot/services/views/tiktok.py", line 27, in fetch
+2026-10-03T13:09:21.071683992Z [err]      stdout, stderr = await process.communicate()
+2026-10-03T13:09:21.071689230Z [err]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:22.195409851Z [err]      block = await self.read(self._limit)
+2026-10-03T13:09:22.195419437Z [err]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:22.195426076Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 713, in read
+2026-10-03T13:09:22.195432595Z [err]      await self._wait_for_data('read')
+2026-10-03T13:09:22.195438303Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+2026-10-03T13:09:22.195445335Z [err]      await self._waiter
+2026-10-03T13:09:22.195450878Z [err]  asyncio.exceptions.CancelledError
+2026-10-03T13:09:22.195456617Z [err]  
+2026-10-03T13:09:22.195462512Z [err]  The above exception was the direct cause of the following exception:
+2026-10-03T13:09:22.195467973Z [err]  
+2026-10-03T13:09:22.195474201Z [err]  Traceback (most recent call last):
+2026-10-03T13:09:22.195479035Z [err]    File "/app/bot/services/views/updater.py", line 14, in fetch_views_background
+2026-10-03T13:09:22.195484188Z [err]      res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+2026-10-03T13:09:22.195490714Z [err]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:22.195501090Z [err]    File "/usr/local/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+2026-10-03T13:09:22.195744182Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+2026-10-03T13:09:22.195750684Z [err]      stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+2026-10-03T13:09:22.195756703Z [err]                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:22.195763724Z [err]    File "/usr/local/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+2026-10-03T13:09:22.195770769Z [err]      output = await stream.read()
+2026-10-03T13:09:22.195777810Z [err]               ^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:22.195784595Z [err]    File "/usr/local/lib/python3.12/asyncio/streams.py", line 706, in read
+2026-10-03T13:09:24.145679189Z [err]      async with timeouts.timeout(timeout):
+2026-10-03T13:09:24.145686667Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:09:24.145693093Z [err]    File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+2026-10-03T13:09:24.145699440Z [err]      raise TimeoutError from exc_val
+2026-10-03T13:09:24.145705480Z [err]  TimeoutError
+2026-10-03T13:21:45.900828846Z [err]  2026-10-03 13:21:43,150 [INFO] bot.cogs.views_job: Refreshing views for 1 clips
+2026-10-03T13:21:45.900835891Z [err]  2026-10-03 13:21:43,272 [INFO] httpx: HTTP Request: GET https://www.googleapis.com/youtube/v3/videos?part=statistics&id=VMuYBPlT_Ko&key=AIzaSyC9NdULgxT-JUuPA7vwP-ZgbCFzWYq3xs4 "HTTP/1.1 200 OK"
+2026-10-03T13:30:56.524427100Z [err]  2026-10-03 13:30:53,238 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://www.tiktok.com/@mayanak964/video/7691783833955372296: 
+2026-10-03T13:30:56.524437659Z [err]  2026-10-03 13:30:53,439 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmQYuun/: 
+2026-10-03T13:30:58.781848197Z [err]  2026-10-03 13:30:56,673 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxsj2u/: 
+2026-10-03T13:30:58.781852240Z [err]  2026-10-03 13:30:56,650 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxKrgD/: 
+2026-10-03T13:30:58.781857544Z [err]  2026-10-03 13:30:56,758 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxcQeL/: 
+2026-10-03T13:31:02.365522334Z [err]  2026-10-03 13:31:02,041 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxGdjr/: 
+2026-10-03T13:31:02.365527607Z [err]  2026-10-03 13:31:02,042 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxoDUd/: 
+2026-10-03T13:31:02.365533151Z [err]  2026-10-03 13:31:02,042 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmQ8Uxy/: 
+2026-10-03T13:31:02.365538061Z [err]  2026-10-03 13:31:02,135 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxwX4F/: 
+2026-10-03T13:31:07.212494837Z [err]  2026-10-03 13:31:05,337 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxtF93/: 
+2026-10-03T13:31:07.212501707Z [err]  [2026-10-03 13:31:05] [ERROR   ] discord.ui.view: Ignoring exception in dynamic item callback for <AcceptButton item=<Button style=<ButtonStyle.success: 3> url=None disabled=False label='Accept' emoji=None row=None sku_id=None id=None> template=re.compile('clip:accept:(?P<id>[0-9]+)')>
+2026-10-03T13:31:07.212512798Z [err]  2026-10-03 13:31:05,338 [ERROR] discord.ui.view: Ignoring exception in dynamic item callback for <AcceptButton item=<Button style=<ButtonStyle.success: 3> url=None disabled=False label='Accept' emoji=None row=None sku_id=None id=None> template=re.compile('clip:accept:(?P<id>[0-9]+)')>
+2026-10-03T13:31:07.212513338Z [err]  Traceback (most recent call last):
+2026-10-03T13:31:07.212521462Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:31:07.212529067Z [err]  Traceback (most recent call last):
+2026-10-03T13:31:07.212530376Z [err]      await item.callback(interaction)
+2026-10-03T13:31:07.212537960Z [err]    File "/app/bot/views/review_view.py", line 154, in callback
+2026-10-03T13:31:07.212545515Z [err]      await interaction.response.defer(ephemeral=True)
+2026-10-03T13:31:07.212552149Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/interactions.py", line 892, in defer
+2026-10-03T13:31:07.212559043Z [err]      response = await adapter.create_interaction_response(
+2026-10-03T13:31:07.212566417Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:31:07.212574336Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/webhook/async_.py", line 224, in request
+2026-10-03T13:31:07.212581748Z [err]      raise NotFound(response, data)
+2026-10-03T13:31:07.212588889Z [err]  discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2026-10-03T13:31:09.037327814Z [err]    File "/app/bot/views/review_view.py", line 154, in callback
+2026-10-03T13:31:09.037338605Z [err]      await interaction.response.defer(ephemeral=True)
+2026-10-03T13:31:09.037346010Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/interactions.py", line 892, in defer
+2026-10-03T13:31:09.037400919Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:31:09.037408316Z [err]      await item.callback(interaction)
+2026-10-03T13:31:09.037430008Z [err]  discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2026-10-03T13:31:09.037463447Z [err]      response = await adapter.create_interaction_response(
+2026-10-03T13:31:09.037471417Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:31:09.037478327Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/webhook/async_.py", line 224, in request
+2026-10-03T13:31:09.037485939Z [err]      raise NotFound(response, data)
+2026-10-03T13:31:18.745247063Z [err]      await item.callback(interaction)
+2026-10-03T13:31:18.745258727Z [err]    File "/app/bot/views/review_view.py", line 154, in callback
+2026-10-03T13:31:18.745261346Z [err]      response = await adapter.create_interaction_response(
+2026-10-03T13:31:18.745267061Z [err]      await interaction.response.defer(ephemeral=True)
+2026-10-03T13:31:18.745269620Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:31:18.745276640Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/interactions.py", line 892, in defer
+2026-10-03T13:31:18.745277145Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/webhook/async_.py", line 224, in request
+2026-10-03T13:31:18.745293785Z [err]  [2026-10-03 13:31:18] [ERROR   ] discord.ui.view: Ignoring exception in dynamic item callback for <AcceptButton item=<Button style=<ButtonStyle.success: 3> url=None disabled=False label='Accept' emoji=None row=None sku_id=None id=None> template=re.compile('clip:accept:(?P<id>[0-9]+)')>
+2026-10-03T13:31:18.745299971Z [err]  Traceback (most recent call last):
+2026-10-03T13:31:18.745305007Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:31:18.745339435Z [err]      raise NotFound(response, data)
+2026-10-03T13:31:18.745345598Z [err]  discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2026-10-03T13:31:18.745351294Z [err]  2026-10-03 13:31:18,540 [ERROR] discord.ui.view: Ignoring exception in dynamic item callback for <AcceptButton item=<Button style=<ButtonStyle.success: 3> url=None disabled=False label='Accept' emoji=None row=None sku_id=None id=None> template=re.compile('clip:accept:(?P<id>[0-9]+)')>
+2026-10-03T13:31:18.745357343Z [err]  Traceback (most recent call last):
+2026-10-03T13:31:18.745367185Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:31:20.941960096Z [err]      await item.callback(interaction)
+2026-10-03T13:31:20.942323560Z [err]    File "/app/bot/views/review_view.py", line 154, in callback
+2026-10-03T13:31:20.942333022Z [err]      await interaction.response.defer(ephemeral=True)
+2026-10-03T13:31:20.942339824Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/interactions.py", line 892, in defer
+2026-10-03T13:31:20.942346578Z [err]      response = await adapter.create_interaction_response(
+2026-10-03T13:31:20.942354598Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:31:20.942359750Z [err]      raise NotFound(response, data)
+2026-10-03T13:31:20.942362553Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/webhook/async_.py", line 224, in request
+2026-10-03T13:31:20.942374491Z [err]  discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2026-10-03T13:31:42.871657483Z [err]  2026-10-03 13:31:41,641 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxEPyw/: 
+2026-10-03T13:31:42.871663607Z [err]  2026-10-03 13:31:42,435 [INFO] bot.cogs.views_job: Refreshing views for 12 clips
+2026-10-03T13:31:47.368188245Z [err]  2026-10-03 13:31:46,736 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxGF8x/: 
+2026-10-03T13:33:45.203431939Z [err]  2026-10-03 13:33:36,351 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmQJLSR/: 
+2026-10-03T13:33:45.203438954Z [err]  2026-10-03 13:33:37,392 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmxoSnT/: 
+2026-10-03T13:35:39.207641457Z [err]  2026-10-03 13:35:36,421 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbmxtF93/: Scraper returned failure: Runtime.callFunctionOn timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.
+2026-10-03T13:36:09.749659601Z [err]  2026-10-03 13:36:03,867 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbmxGF8x/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:37:11.816669065Z [err]  2026-10-03 13:37:10,687 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSba5rewf/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:38:35.274762940Z [err]  2026-10-03 13:38:29,154 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSb52f5rB/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:38:35.274774755Z [err]  [2026-10-03 13:38:32] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555593864100839455 responded with 429. Retrying in 1.30 seconds.
+2026-10-03T13:38:35.274790626Z [err]  2026-10-03 13:38:32,855 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555593864100839455 responded with 429. Retrying in 1.30 seconds.
+2026-10-03T13:38:35.274844994Z [err]  2026-10-03 13:38:35,083 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSb52FVfQ/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:38:36.704277988Z [err]  [2026-10-03 13:38:35] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555592843211444295 responded with 429. Retrying in 4.23 seconds.
+2026-10-03T13:38:36.704284615Z [err]  2026-10-03 13:38:35,923 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555592843211444295 responded with 429. Retrying in 4.23 seconds.
+2026-10-03T13:38:43.297962157Z [err]  [2026-10-03 13:38:42] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555592507692421211 responded with 429. Retrying in 3.31 seconds.
+2026-10-03T13:38:43.297969922Z [err]  2026-10-03 13:38:42,846 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555592507692421211 responded with 429. Retrying in 3.31 seconds.
+2026-10-03T13:39:04.017768352Z [err]  [2026-10-03 13:38:56] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591776746610739 responded with 429. Retrying in 1.18 seconds.
+2026-10-03T13:39:04.017774866Z [err]  2026-10-03 13:38:56,979 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591776746610739 responded with 429. Retrying in 1.18 seconds.
+2026-10-03T13:39:04.017781290Z [err]  [2026-10-03 13:39:00] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591589479317545 responded with 429. Retrying in 3.65 seconds.
+2026-10-03T13:39:04.017787409Z [err]  2026-10-03 13:39:00,499 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591589479317545 responded with 429. Retrying in 3.65 seconds.
+2026-10-03T13:39:04.017794205Z [err]  [2026-10-03 13:39:01] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591008589193379 responded with 429. Retrying in 2.87 seconds.
+2026-10-03T13:39:04.017803404Z [err]  2026-10-03 13:39:01,302 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591008589193379 responded with 429. Retrying in 2.87 seconds.
+2026-10-03T13:39:04.017809937Z [err]  [2026-10-03 13:39:03] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555590811973058602 responded with 429. Retrying in 0.35 seconds.
+2026-10-03T13:39:04.017815690Z [err]  2026-10-03 13:39:03,806 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555590811973058602 responded with 429. Retrying in 0.35 seconds.
+2026-10-03T13:39:05.522390090Z [err]  2026-10-03 13:39:04,460 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591008589193379 responded with 429. Retrying in 5.70 seconds.
+2026-10-03T13:39:05.522413500Z [err]  [2026-10-03 13:39:04] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591589479317545 responded with 429. Retrying in 5.85 seconds.
+2026-10-03T13:39:05.522421470Z [err]  2026-10-03 13:39:04,309 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591589479317545 responded with 429. Retrying in 5.85 seconds.
+2026-10-03T13:39:05.522428338Z [err]  [2026-10-03 13:39:04] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591008589193379 responded with 429. Retrying in 5.70 seconds.
+2026-10-03T13:39:11.336277634Z [err]  [2026-10-03 13:39:10] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591008589193379 responded with 429. Retrying in 5.78 seconds.
+2026-10-03T13:39:11.336288460Z [err]  2026-10-03 13:39:10,383 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555591008589193379 responded with 429. Retrying in 5.78 seconds.
+2026-10-03T13:39:31.811076834Z [err]  [2026-10-03 13:39:21] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555585890934591530 responded with 429. Retrying in 0.80 seconds.
+2026-10-03T13:39:31.811082766Z [err]  2026-10-03 13:39:21,358 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555585890934591530 responded with 429. Retrying in 0.80 seconds.
+2026-10-03T13:41:48.075937588Z [err]  2026-10-03 13:41:42,155 [INFO] bot.cogs.views_job: Refreshing views for 5 clips
+2026-10-03T13:41:49.266293033Z [err]  2026-10-03 13:41:48,592 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSba5rewf/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:41:59.137898623Z [err]  2026-10-03 13:41:58,473 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbmxoSnT/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:42:05.656795140Z [err]  2026-10-03 13:42:04,608 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSb52f5rB/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:42:12.468697750Z [err]  2026-10-03 13:42:11,199 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSb52FVfQ/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:44:38.403825809Z [err]  2026-10-03 13:44:34,087 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbytbxU3/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:45:51.697171817Z [err]  2026-10-03 13:45:46,680 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVTY5q/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:46:11.834664589Z [err]  2026-10-03 13:46:11,536 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVyppg/: 
+2026-10-03T13:46:11.834896825Z [err]  2026-10-03 13:46:08,980 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVkYTT/: 
+2026-10-03T13:46:14.899611891Z [err]  2026-10-03 13:46:13,137 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVSuGE/: 
+2026-10-03T13:46:14.899618252Z [err]  2026-10-03 13:46:13,138 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVBFep/: 
+2026-10-03T13:46:18.472991958Z [err]  2026-10-03 13:46:17,059 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVkD9f/: 
+2026-10-03T13:46:18.472998437Z [err]  2026-10-03 13:46:17,061 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVPSBs/: 
+2026-10-03T13:46:18.473004973Z [err]  2026-10-03 13:46:17,064 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVPdDA/: 
+2026-10-03T13:46:18.473011573Z [err]  [2026-10-03 13:46:17] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249231856668693 responded with 429. Retrying in 1.55 seconds.
+2026-10-03T13:46:18.473018155Z [err]  2026-10-03 13:46:17,439 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249231856668693 responded with 429. Retrying in 1.55 seconds.
+2026-10-03T13:46:18.473024812Z [err]  2026-10-03 13:46:18,453 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVuawh/: 
+2026-10-03T13:46:21.611278042Z [err]  2026-10-03 13:46:20,549 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyVbo5N/: 
+2026-10-03T13:46:25.151994308Z [err]  [2026-10-03 13:46:24] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249217386184825 responded with 429. Retrying in 3.52 seconds.
+2026-10-03T13:46:25.152003046Z [err]  2026-10-03 13:46:24,249 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249217386184825 responded with 429. Retrying in 3.52 seconds.
+2026-10-03T13:46:25.152041012Z [err]  [2026-10-03 13:46:24] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 2.29 seconds.
+2026-10-03T13:46:25.152048708Z [err]  2026-10-03 13:46:24,251 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 2.29 seconds.
+2026-10-03T13:46:29.894551204Z [err]  [2026-10-03 13:46:28] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 4.08 seconds.
+2026-10-03T13:46:29.894659424Z [err]  2026-10-03 13:46:28,540 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 4.08 seconds.
+2026-10-03T13:46:32.069512319Z [err]      await item.callback(interaction)
+2026-10-03T13:46:32.069521686Z [err]    File "/app/bot/views/review_view.py", line 363, in callback
+2026-10-03T13:46:32.069528742Z [err]      await interaction.response.send_modal(RejectModal(self.sub_id, interaction.message))
+2026-10-03T13:46:32.069534972Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/interactions.py", line 1300, in send_modal
+2026-10-03T13:46:32.069551535Z [err]      response = await adapter.create_interaction_response(
+2026-10-03T13:46:32.069564753Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:46:32.069571532Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/webhook/async_.py", line 224, in request
+2026-10-03T13:46:32.069578190Z [err]      raise NotFound(response, data)
+2026-10-03T13:46:32.069590073Z [err]  discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2026-10-03T13:46:32.069596929Z [err]  2026-10-03 13:46:32,040 [ERROR] discord.ui.view: Ignoring exception in dynamic item callback for <RejectButton item=<Button style=<ButtonStyle.danger: 4> url=None disabled=False label='Reject' emoji=None row=None sku_id=None id=None> template=re.compile('clip:reject:(?P<id>[0-9]+)')>
+2026-10-03T13:46:32.069603342Z [err]  Traceback (most recent call last):
+2026-10-03T13:46:32.069610292Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:46:32.069640566Z [err]  [2026-10-03 13:46:32] [ERROR   ] discord.ui.view: Ignoring exception in dynamic item callback for <RejectButton item=<Button style=<ButtonStyle.danger: 4> url=None disabled=False label='Reject' emoji=None row=None sku_id=None id=None> template=re.compile('clip:reject:(?P<id>[0-9]+)')>
+2026-10-03T13:46:32.069647739Z [err]  Traceback (most recent call last):
+2026-10-03T13:46:32.069655588Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:46:33.501780189Z [err]      await item.callback(interaction)
+2026-10-03T13:46:33.501785898Z [err]    File "/app/bot/views/review_view.py", line 363, in callback
+2026-10-03T13:46:33.501798804Z [err]      await interaction.response.send_modal(RejectModal(self.sub_id, interaction.message))
+2026-10-03T13:46:33.501804816Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/interactions.py", line 1300, in send_modal
+2026-10-03T13:46:33.501810348Z [err]      response = await adapter.create_interaction_response(
+2026-10-03T13:46:33.501817023Z [err]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:46:33.501822747Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/webhook/async_.py", line 224, in request
+2026-10-03T13:46:33.501828600Z [err]      raise NotFound(response, data)
+2026-10-03T13:46:33.501834210Z [err]  discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2026-10-03T13:46:33.501840074Z [err]  [2026-10-03 13:46:32] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249205705179148 responded with 429. Retrying in 4.88 seconds.
+2026-10-03T13:46:33.501847647Z [err]  2026-10-03 13:46:32,137 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249205705179148 responded with 429. Retrying in 4.88 seconds.
+2026-10-03T13:46:36.876586137Z [err]  [2026-10-03 13:46:36] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249212520792168 responded with 429. Retrying in 0.35 seconds.
+2026-10-03T13:46:36.876594063Z [err]  2026-10-03 13:46:36,739 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249212520792168 responded with 429. Retrying in 0.35 seconds.
+2026-10-03T13:46:36.876671183Z [err]  [2026-10-03 13:46:36] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 0.30 seconds.
+2026-10-03T13:46:36.876681463Z [err]  2026-10-03 13:46:36,793 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 0.30 seconds.
+2026-10-03T13:46:38.377771800Z [err]  [2026-10-03 13:46:37] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 5.62 seconds.
+2026-10-03T13:46:38.377781235Z [err]  2026-10-03 13:46:37,536 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 5.62 seconds.
+2026-10-03T13:46:38.377880336Z [err]  [2026-10-03 13:46:37] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249212520792168 responded with 429. Retrying in 5.62 seconds.
+2026-10-03T13:46:38.377888263Z [err]  2026-10-03 13:46:37,536 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249212520792168 responded with 429. Retrying in 5.62 seconds.
+2026-10-03T13:46:43.721896555Z [err]  [2026-10-03 13:46:43] [WARNING ] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 5.59 seconds.
+2026-10-03T13:46:43.721914775Z [err]  2026-10-03 13:46:43,399 [WARNING] discord.http: We are being rate limited. PATCH https://discord.com/api/v10/channels/1554042746757713962/messages/1555249226496221186 responded with 429. Retrying in 5.59 seconds.
+2026-10-03T13:46:47.718838269Z [err]  2026-10-03 13:46:46,650 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbyXymLE/: 
+2026-10-03T13:46:49.336198126Z [err]  [2026-10-03 13:46:49] [ERROR   ] discord.ui.view: Ignoring exception in dynamic item callback for <AcceptButton item=<Button style=<ButtonStyle.success: 3> url=None disabled=False label='Accept' emoji=None row=None sku_id=None id=None> template=re.compile('clip:accept:(?P<id>[0-9]+)')>
+2026-10-03T13:46:49.336229019Z [err]  Traceback (most recent call last):
+2026-10-03T13:46:49.336234912Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:46:49.336241214Z [err]      await item.callback(interaction)
+2026-10-03T13:46:49.336247547Z [err]    File "/app/bot/views/review_view.py", line 160, in callback
+2026-10-03T13:46:49.336256580Z [err]      await _handle_accept(interaction, self.sub_id)
+2026-10-03T13:46:49.336262365Z [err]    File "/app/bot/views/review_view.py", line 125, in _handle_accept
+2026-10-03T13:46:49.336270145Z [err]      await msg.edit(embed=embed, view=view)
+2026-10-03T13:46:49.336276196Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/message.py", line 2988, in edit
+2026-10-03T13:46:49.336282318Z [err]      data = await self._state.http.edit_message(self.channel.id, self.id, params=params)
+2026-10-03T13:46:49.336288411Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:46:49.336294388Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/http.py", line 793, in request
+2026-10-03T13:46:49.336303631Z [err]      raise HTTPException(response, data)
+2026-10-03T13:46:49.336309448Z [err]  discord.errors.HTTPException: 429 Too Many Requests (error code: 30046): Maximum number of edits to messages older than 1 hour reached.
+2026-10-03T13:46:49.336315544Z [err]  2026-10-03 13:46:49,023 [ERROR] discord.ui.view: Ignoring exception in dynamic item callback for <AcceptButton item=<Button style=<ButtonStyle.success: 3> url=None disabled=False label='Accept' emoji=None row=None sku_id=None id=None> template=re.compile('clip:accept:(?P<id>[0-9]+)')>
+2026-10-03T13:46:51.289863707Z [err]  Traceback (most recent call last):
+2026-10-03T13:46:51.289870190Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/ui/view.py", line 1039, in schedule_dynamic_item_call
+2026-10-03T13:46:51.289877388Z [err]      await item.callback(interaction)
+2026-10-03T13:46:51.289884141Z [err]    File "/app/bot/views/review_view.py", line 160, in callback
+2026-10-03T13:46:51.289890288Z [err]      await _handle_accept(interaction, self.sub_id)
+2026-10-03T13:46:51.289896774Z [err]    File "/app/bot/views/review_view.py", line 125, in _handle_accept
+2026-10-03T13:46:51.289903596Z [err]      await msg.edit(embed=embed, view=view)
+2026-10-03T13:46:51.289909669Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/message.py", line 2988, in edit
+2026-10-03T13:46:51.289916040Z [err]      data = await self._state.http.edit_message(self.channel.id, self.id, params=params)
+2026-10-03T13:46:51.289922964Z [err]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-03T13:46:51.289929362Z [err]    File "/usr/local/lib/python3.12/site-packages/discord/http.py", line 793, in request
+2026-10-03T13:46:51.289935455Z [err]      raise HTTPException(response, data)
+2026-10-03T13:46:51.289942770Z [err]  discord.errors.HTTPException: 429 Too Many Requests (error code: 30046): Maximum number of edits to messages older than 1 hour reached.
+2026-10-03T13:51:53.191460066Z [err]  2026-10-03 13:51:43,054 [INFO] bot.cogs.views_job: Refreshing views for 12 clips
+2026-10-03T13:51:53.191472505Z [err]  2026-10-03 13:51:52,795 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbyVTY5q/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:52:24.938720475Z [err]  2026-10-03 13:52:18,169 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbytbxU3/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:52:24.938727580Z [err]  2026-10-03 13:52:24,787 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbyXymLE/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:52:31.163599149Z [err]  2026-10-03 13:52:30,992 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbyVkYTT/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T13:56:33.141186003Z [err]  2026-10-03 13:56:24,550 [WARNING] bot.services.views.updater: Failed to fetch views for https://vt.tiktok.com/ZSbmVwsRG/ on submit: Video not found or views are hidden
+2026-10-03T14:11:46.820735811Z [err]  2026-10-03 14:11:43,030 [INFO] bot.cogs.views_job: Refreshing views for 1 clips
+2026-10-03T14:21:48.292839340Z [err]  2026-10-03 14:21:43,099 [INFO] bot.cogs.views_job: Refreshing views for 3 clips
+2026-10-03T14:24:16.507474409Z [err]  2026-10-03 14:24:07,600 [WARNING] bot.services.views.updater: Failed to fetch views for https://vt.tiktok.com/ZSbmgWr1F/ on submit: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T14:31:50.574548336Z [err]  2026-10-03 14:31:43,055 [INFO] bot.cogs.views_job: Refreshing views for 19 clips
+2026-10-03T14:51:47.108154797Z [err]  2026-10-03 14:51:42,996 [INFO] bot.cogs.views_job: Refreshing views for 11 clips
+2026-10-03T15:01:43.392764061Z [err]  2026-10-03 15:01:43,048 [INFO] bot.cogs.views_job: Refreshing views for 1 clips
+2026-10-03T15:01:51.864927665Z [err]  2026-10-03 15:01:50,261 [WARNING] bot.services.views.updater: Failed to fetch views for https://vt.tiktok.com/ZSbmnddfp/ on submit: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:02:56.359708166Z [err]  2026-10-03 15:02:45,587 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://vt.tiktok.com/ZSbmnddfp/: Video not found or views are hidden
+2026-10-03T15:11:50.893931268Z [err]  2026-10-03 15:11:43,072 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:21:53.465023871Z [err]  2026-10-03 15:21:43,071 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:31:44.495836634Z [err]  2026-10-03 15:31:43,093 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:37:01.377233726Z [err]  [2026-10-03 15:36:55] [INFO    ] discord.gateway: Shard ID None has successfully RESUMED session 4594282a33eb416d326c9cd33f99b225.
+2026-10-03T15:37:01.377237784Z [err]  2026-10-03 15:36:55,468 [INFO] discord.gateway: Shard ID None has successfully RESUMED session 4594282a33eb416d326c9cd33f99b225.
+2026-10-03T15:41:48.849662146Z [err]  2026-10-03 15:41:43,031 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:46:36.992058228Z [err]  2026-10-03 15:46:29,312 [WARNING] bot.services.views.updater: Failed to fetch views for https://www.instagram.com/reels/Dbn8uT0ItIe/ on submit: Reel not found or views are hidden
+2026-10-03T15:47:06.382814768Z [err]  2026-10-03 15:47:02,224 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:48:08.686025828Z [err]  2026-10-03 15:48:08,296 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbytbxU3/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:48:28.697509756Z [err]  2026-10-03 15:48:22,956 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbmxGF8x/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:48:59.879094432Z [err]  2026-10-03 15:48:49,835 [WARNING] bot.cogs.views_job: ViewUnavailable for https://www.tiktok.com/@clip.nep/video/7691617195805248789?lang=en-GB: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:48:59.879436413Z [err]  2026-10-03 15:48:50,890 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:49:30.256565124Z [err]  2026-10-03 15:49:25,278 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSb52FVfQ/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:49:49.253240818Z [err]  2026-10-03 15:49:46,364 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSb52f5rB/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:50:09.822971335Z [err]  2026-10-03 15:50:03,120 [WARNING] bot.services.views.updater: Failed to fetch views for https://www.instagram.com/reels/Dbn8uT0ItIe/ on submit: Reel not found or views are hidden
+2026-10-03T15:50:09.822977954Z [err]  2026-10-03 15:50:05,792 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSba5rewf/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:50:31.016062764Z [err]  2026-10-03 15:50:22,599 [WARNING] bot.services.views.updater: Failed to fetch views on accept for https://www.instagram.com/reels/Dbn8uT0ItIe/: Reel not found or views are hidden
+2026-10-03T15:50:31.016071859Z [err]  2026-10-03 15:50:28,461 [WARNING] bot.cogs.views_job: ViewUnavailable for https://www.tiktok.com/@clip.nep/video/7691353942995029269?lang=en-GB, https://www.tiktok.com/@clip.nep/video/7691354159932574997?lang=en-GB: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:50:37.162988023Z [err]  2026-10-03 15:50:35,518 [WARNING] bot.cogs.views_job: ViewUnavailable for https://www.tiktok.com/@mayanak964/video/7691779205037657345: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:51:19.579109405Z [err]  2026-10-03 15:51:17,318 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbyXymLE/: Scraper returned failure: Navigation timeout of 30000 ms exceeded
+2026-10-03T15:51:38.896042770Z [err]  2026-10-03 15:51:35,046 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:51:43.621925904Z [err]  2026-10-03 15:51:43,058 [INFO] bot.cogs.views_job: Refreshing views for 25 clips
+2026-10-03T15:51:52.875902542Z [err]  2026-10-03 15:51:51,561 [WARNING] bot.cogs.views_job: ViewNotFound for https://www.instagram.com/reels/Dbn8uT0ItIe/: Reel not found or views are hidden
+2026-10-03T15:52:13.110796013Z [err]  2026-10-03 15:52:01,800 [WARNING] bot.cogs.views_job: ViewUnavailable for https://www.tiktok.com/@mayanak964/video/7690590203106446600: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:52:13.110810444Z [err]  2026-10-03 15:52:03,623 [WARNING] bot.cogs.views_job: ViewNotFound for https://www.instagram.com/reels/Dbn8uT0ItIe/: Reel not found or views are hidden
+2026-10-03T15:52:15.178300380Z [err]  2026-10-03 15:52:13,304 [WARNING] bot.cogs.views_job: ViewUnavailable for https://vt.tiktok.com/ZSbmxoSnT/: Scraper returned failure: Could not find stats in JSON or DOM
+2026-10-03T15:52:23.280079397Z [err]  2026-10-03 15:52:22,896 [WARNING] bot.cogs.views_job: ViewUnavailable for https://www.tiktok.com/@mayanak964/video/7690590203106446600: Scraper returned failure: Could not find stats in JSON or DOM

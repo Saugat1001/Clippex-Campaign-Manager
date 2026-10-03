@@ -24,7 +24,15 @@ class TikTokViewFetcher(ViewFetcher):
                 stderr=asyncio.subprocess.PIPE,
                 cwd=self.cwd
             )
-            stdout, stderr = await process.communicate()
+            try:
+                stdout, stderr = await process.communicate()
+            except asyncio.CancelledError:
+                try:
+                    process.terminate()
+                except ProcessLookupError:
+                    pass
+                raise
+            
             
             if process.returncode != 0:
                 raise ViewUnavailable(f"Scraper failed: {stderr.decode()}")

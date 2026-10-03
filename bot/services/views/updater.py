@@ -11,7 +11,7 @@ async def fetch_views_background(sub_id: int, url: str, platform: str, msg: disc
     """Fired on submit."""
     try:
         fetcher = get_fetcher(platform)
-        res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+        res = await asyncio.wait_for(fetcher.fetch(url), timeout=80.0)
         views = res.views
         async with db.pool.acquire() as conn:
             await conn.execute("""
@@ -47,7 +47,7 @@ async def fetch_views_on_accept(bot, sub_id: int, url: str, platform: str) -> st
     """Fired on accept. Returns a formatted string for DM and embed."""
     try:
         fetcher = get_fetcher(platform)
-        res = await asyncio.wait_for(fetcher.fetch(url), timeout=15.0)
+        res = await asyncio.wait_for(fetcher.fetch(url), timeout=80.0)
         views = res.views
         async with db.pool.acquire() as conn:
             await conn.execute("""
