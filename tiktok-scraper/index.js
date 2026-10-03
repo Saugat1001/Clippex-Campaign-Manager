@@ -41,7 +41,9 @@ async function scrapeTiktokVideoStats(videoUrl) {
     
     // Wait for the rehydration data to appear (vital for vt.tiktok.com redirects)
     try {
-      await page.waitForSelector('#__UNIVERSAL_DATA_FOR_REHYDRATION__', { timeout: 10000 });
+      await page.waitForSelector('#__UNIVERSAL_DATA_FOR_REHYDRATION__', { timeout: 30000 });
+      // Give it a brief moment to parse the JSON internally
+      await new Promise(r => setTimeout(r, 1000));
     } catch (e) {
       // ignore timeout, we will just fallback
     }
