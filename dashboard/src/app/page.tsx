@@ -86,7 +86,8 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
       name: clip.user_name || 'Unknown',
       platform: clip.platform.charAt(0).toUpperCase() + clip.platform.slice(1),
       time: timeStr,
-      views: clip.current_views ? formatViews(clip.current_views) : '0'
+      views: clip.current_views ? formatViews(clip.current_views) : '0',
+      url: clip.url
     }
   })
 

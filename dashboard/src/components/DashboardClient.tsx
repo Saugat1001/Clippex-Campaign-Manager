@@ -14,6 +14,7 @@ export interface DashboardProps {
     platform: string;
     time: string;
     views: string;
+    url: string;
   }>;
 }
 
@@ -169,9 +170,9 @@ export default function DashboardClient({
               
               <div className="space-y-3">
                 {recentSubmissions.map((clip) => (
-                  <div key={clip.id} className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#27272a]/50 transition-colors cursor-pointer group border border-transparent hover:border-[#3f3f46]">
+                  <div key={clip.id} className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#27272a]/50 transition-colors group border border-transparent hover:border-[#3f3f46]">
                     <div className="flex items-center space-x-3.5">
-                      <div className="w-10 h-10 rounded-lg bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors">
+                      <div className="w-10 h-10 rounded-lg bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors cursor-pointer" onClick={() => window.open(clip.url, '_blank')}>
                         <Film size={16} />
                       </div>
                       <div>
@@ -182,9 +183,36 @@ export default function DashboardClient({
                         <p className="text-[11px] text-[#a1a1aa] mt-0.5">{clip.platform} • {clip.time}</p>
                       </div>
                     </div>
-                    <span className="text-[11px] font-medium px-2.5 py-1 bg-[#27272a] text-[#a1a1aa] rounded-md">Pending</span>
+                    
+                    <div className="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button 
+                        onClick={async () => {
+                          const { acceptSubmission } = await import('@/app/actions');
+                          await acceptSubmission(clip.id);
+                        }}
+                        className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-green-500/20 text-[#a1a1aa] hover:text-green-400 border border-[#3f3f46] hover:border-green-500/30 flex items-center justify-center transition-all"
+                        title="Accept Clip"
+                      >
+                        <CheckCircle2 size={16} />
+                      </button>
+                      <button 
+                        onClick={async () => {
+                          const { rejectSubmission } = await import('@/app/actions');
+                          await rejectSubmission(clip.id);
+                        }}
+                        className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-red-500/20 text-[#a1a1aa] hover:text-red-400 border border-[#3f3f46] hover:border-red-500/30 flex items-center justify-center transition-all"
+                        title="Reject Clip"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      </button>
+                    </div>
                   </div>
                 ))}
+                {recentSubmissions.length === 0 && (
+                  <div className="text-center py-8">
+                    <p className="text-[#a1a1aa] text-sm font-medium">No pending clips to review!</p>
+                  </div>
+                )}
               </div>
             </motion.div>
           </div>
