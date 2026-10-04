@@ -1,22 +1,54 @@
 import { prisma } from '@/lib/prisma'
 import DashboardClient from '@/components/DashboardClient'
+import LoginClient from '@/components/LoginClient'
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
 
 export const dynamic = 'force-dynamic'
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: { error?: string } }) {
+  // 1. Authenticate User
+  const session = await getServerSession(authOptions)
+  
+  if (!session || !session.user) {
+    return <LoginClient />
+  }
+
+  // 2. Authorize Admin
+  // @ts-ignore
+  const userAdminGuilds: string[] = session.user.adminGuilds || []
+  
+  if (userAdminGuilds.length === 0) {
+    return <LoginClient error="unauthorized" userId="No Admin Guilds" />
+  }
+
+  // Fetch valid guilds from the database that the user is an admin of
+  const validGuildSettings = await prisma.guild_settings.findMany({
+    where: {
+      guild_id: { in: userAdminGuilds }
+    }
+  })
+
+  if (validGuildSettings.length === 0) {
+    return <LoginClient error="unauthorized" userId="No Active Bot Campaign Found" />
+  }
+
+  // Use the first valid guild for now
+  const activeGuildId = validGuildSettings[0].guild_id
+
   // Fetch total accepted clips
   const totalAcceptedClips = await prisma.submissions.count({
-    where: { status: 'accepted' }
+    where: { status: 'accepted', guild_id: activeGuildId }
   })
 
   // Fetch pending review queue count
   const pendingReviewQueue = await prisma.submissions.count({
-    where: { status: 'pending' }
+    where: { status: 'pending', guild_id: activeGuildId }
   })
 
   // Calculate total campaign views
   const acceptedClips = await prisma.submissions.findMany({
-    where: { status: 'accepted' },
+    where: { status: 'accepted', guild_id: activeGuildId },
     select: { current_views: true }
   })
   
@@ -35,6 +67,7 @@ export default async function Page() {
 
   // Fetch 5 most recent submissions
   const recent = await prisma.submissions.findMany({
+    where: { status: 'pending', guild_id: activeGuildId },
     orderBy: { created_at: 'desc' },
     take: 5
   })

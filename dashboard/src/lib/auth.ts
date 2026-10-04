@@ -1,0 +1,49 @@
+import { NextAuthOptions } from "next-auth"
+import DiscordProvider from "next-auth/providers/discord"
+
+export const authOptions: NextAuthOptions = {
+  providers: [
+    DiscordProvider({
+      clientId: process.env.DISCORD_CLIENT_ID!,
+      clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+      authorization: { params: { scope: 'identify guilds' } },
+    }),
+  ],
+  callbacks: {
+    async jwt({ token, profile, account }) {
+      if (profile) {
+        token.id = profile.id
+      }
+      
+      // Fetch user's guilds on initial sign in
+      if (account && account.access_token) {
+        try {
+          const res = await fetch('https://discord.com/api/users/@me/guilds', {
+            headers: { Authorization: `Bearer ${account.access_token}` },
+          });
+          const guilds = await res.json();
+          if (Array.isArray(guilds)) {
+            // Check for Administrator permission (0x8)
+            const adminGuilds = guilds.filter(g => (Number(g.permissions) & 0x8) === 0x8).map(g => g.id);
+            token.adminGuilds = adminGuilds;
+          }
+        } catch (e) {
+          console.error("Failed to fetch guilds", e);
+        }
+      }
+      return token
+    },
+    async session({ session, token }) {
+      if (token && session.user) {
+        // @ts-ignore
+        session.user.id = token.id
+        // @ts-ignore
+        session.user.adminGuilds = token.adminGuilds || []
+      }
+      return session
+    },
+  },
+  pages: {
+    signIn: "/",
+  },
+}
