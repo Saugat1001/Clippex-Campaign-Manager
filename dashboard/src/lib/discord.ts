@@ -42,3 +42,74 @@ export async function getDiscordAvatars(userIds: string[]): Promise<Record<strin
   
   return results;
 }
+
+// Send a direct message to a Discord user using the bot token
+export async function sendDiscordDM(userId: string, content: string): Promise<boolean> {
+  const botToken = process.env.DISCORD_TOKEN;
+  if (!botToken) return false;
+
+  try {
+    // 1. Create DM channel
+    const channelRes = await fetch("https://discord.com/api/v10/users/@me/channels", {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${botToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ recipient_id: userId }),
+    });
+
+    if (!channelRes.ok) {
+      console.error("Failed to create DM channel:", await channelRes.text());
+      return false;
+    }
+
+    const channel = await channelRes.json();
+    const channelId = channel.id;
+
+    // 2. Send message to DM channel
+    const msgRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${botToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ content }),
+    });
+
+    if (!msgRes.ok) {
+      console.error("Failed to send DM:", await msgRes.text());
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Error sending Discord DM:", err);
+    return false;
+  }
+}
+
+// Delete review message from Discord review channel
+export async function deleteDiscordReviewMessage(channelId: string, messageId: string): Promise<boolean> {
+  const botToken = process.env.DISCORD_TOKEN;
+  if (!botToken) return false;
+
+  try {
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages/${messageId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bot ${botToken}`,
+      },
+    });
+
+    if (!res.ok && res.status !== 404) {
+      console.error("Failed to delete Discord review message:", await res.text());
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Error deleting Discord review message:", err);
+    return false;
+  }
+}
