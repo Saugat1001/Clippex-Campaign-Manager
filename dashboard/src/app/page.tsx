@@ -6,7 +6,7 @@ import { authOptions } from "@/lib/auth"
 
 export const dynamic = 'force-dynamic'
 
-export default async function Page({ searchParams }: { searchParams: { [key: string]: string | undefined } }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   // 1. Authenticate User
   const session = await getServerSession(authOptions)
   
@@ -44,7 +44,8 @@ export default async function Page({ searchParams }: { searchParams: { [key: str
   const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
   
   // Use selected guild from URL or the first valid guild
-  const selectedGuildId = searchParams.guild || activeCampaigns[0].id
+  const params = await searchParams;
+  const selectedGuildId = params.guild || activeCampaigns[0].id
   const activeGuildId = BigInt(selectedGuildId)
   const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
 

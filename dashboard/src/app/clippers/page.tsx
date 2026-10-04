@@ -6,7 +6,7 @@ import ClippersClient from '@/components/ClippersClient'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ClippersPage({ searchParams }: { searchParams: { [key: string]: string | undefined } }) {
+export default async function ClippersPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   // 1. Authenticate User
   const session = await getServerSession(authOptions)
   
@@ -39,7 +39,8 @@ export default async function ClippersPage({ searchParams }: { searchParams: { [
   const activeGuildSettingsIds = validGuildSettings.map(g => g.guild_id.toString())
   const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
   
-  const selectedGuildId = searchParams.guild || activeCampaigns[0].id
+  const params = await searchParams;
+  const selectedGuildId = params.guild || activeCampaigns[0].id
   const activeGuildId = BigInt(selectedGuildId)
   const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
 
