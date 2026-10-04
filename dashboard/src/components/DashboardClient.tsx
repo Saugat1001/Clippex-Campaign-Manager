@@ -5,12 +5,14 @@ import Image from 'next/image';
 import { LayoutDashboard, Users, Clock, Settings, LogOut, ChevronRight, BarChart3, Film, CheckCircle2, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AnalyticsChart from './AnalyticsChart';
+import { signOut } from 'next-auth/react';
 
 export interface DashboardProps {
   totalCampaignViews: string;
   totalAcceptedClips: number;
   pendingReviewQueue: number;
   platformData: { name: string; value: number }[];
+  adminProfile: { name: string; image: string };
   recentSubmissions: Array<{
     id: string;
     name: string;
@@ -26,7 +28,8 @@ export default function DashboardClient({
   totalAcceptedClips, 
   pendingReviewQueue, 
   recentSubmissions,
-  platformData
+  platformData,
+  adminProfile
 }: DashboardProps) {
   const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
   const [rejectReason, setRejectReason] = React.useState("Did not meet requirements");
@@ -91,7 +94,7 @@ export default function DashboardClient({
             <a href="/clippers" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href="/" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Clock size={18} className="mr-3" /> Review Queue
             </a>
           </nav>
@@ -111,16 +114,20 @@ export default function DashboardClient({
           {/* Admin Profile */}
           <div className="flex items-center justify-between px-2 pt-1 pb-1">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-full bg-[#18181b] border border-[#27272a] flex items-center justify-center cursor-pointer hover:border-[#52525b] transition-colors duration-300">
-                <span className="text-sm font-medium text-[#fafafa]">AU</span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-[#fafafa] leading-tight">Admin Access</p>
-                <p className="text-xs text-[#a1a1aa] font-medium">Main Server</p>
+              {adminProfile.image ? (
+                <Image src={adminProfile.image} alt={adminProfile.name} width={40} height={40} className="rounded-full border border-[#27272a]" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#18181b] border border-[#27272a] flex items-center justify-center">
+                  <span className="text-sm font-medium text-[#fafafa]">{adminProfile.name.substring(0,2).toUpperCase()}</span>
+                </div>
+              )}
+              <div className="max-w-[120px] overflow-hidden">
+                <p className="text-sm font-semibold text-[#fafafa] leading-tight truncate">{adminProfile.name}</p>
+                <p className="text-xs text-[#a1a1aa] font-medium">Administrator</p>
               </div>
             </div>
             
-            <button className="text-[#a1a1aa] hover:text-[#f87171] transition-colors p-2 rounded-lg hover:bg-[#27272a]/50" title="Logout">
+            <button onClick={() => signOut()} className="text-[#a1a1aa] hover:text-[#f87171] transition-colors p-2 rounded-lg hover:bg-[#27272a]/50" title="Logout">
               <LogOut size={18} />
             </button>
           </div>

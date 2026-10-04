@@ -3,6 +3,7 @@ import React from 'react';
 import Image from 'next/image';
 import { LayoutDashboard, Users, Clock, LogOut, ChevronDown, Trophy, Wallet, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { signOut } from 'next-auth/react';
 
 export interface ClippersProps {
   clippers: Array<{
@@ -12,9 +13,10 @@ export interface ClippersProps {
     wallet: string;
     totalClips: number;
   }>;
+  adminProfile: { name: string; image: string };
 }
 
-export default function ClippersClient({ clippers }: ClippersProps) {
+export default function ClippersClient({ clippers, adminProfile }: ClippersProps) {
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
       
@@ -39,7 +41,7 @@ export default function ClippersClient({ clippers }: ClippersProps) {
             <a href="/clippers" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href="/" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Clock size={18} className="mr-3" /> Review Queue
             </a>
           </nav>
@@ -54,6 +56,27 @@ export default function ClippersClient({ clippers }: ClippersProps) {
             </div>
             <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors" />
           </button>
+
+          {/* Admin Profile */}
+          <div className="flex items-center justify-between px-2 pt-1 pb-1">
+            <div className="flex items-center space-x-3">
+              {adminProfile.image ? (
+                <Image src={adminProfile.image} alt={adminProfile.name} width={40} height={40} className="rounded-full border border-[#27272a]" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#18181b] border border-[#27272a] flex items-center justify-center">
+                  <span className="text-sm font-medium text-[#fafafa]">{adminProfile.name.substring(0,2).toUpperCase()}</span>
+                </div>
+              )}
+              <div className="max-w-[120px] overflow-hidden">
+                <p className="text-sm font-semibold text-[#fafafa] leading-tight truncate">{adminProfile.name}</p>
+                <p className="text-xs text-[#a1a1aa] font-medium">Administrator</p>
+              </div>
+            </div>
+            
+            <button onClick={() => signOut()} className="text-[#a1a1aa] hover:text-[#f87171] transition-colors p-2 rounded-lg hover:bg-[#27272a]/50" title="Logout">
+              <LogOut size={18} />
+            </button>
+          </div>
         </div>
       </aside>
 

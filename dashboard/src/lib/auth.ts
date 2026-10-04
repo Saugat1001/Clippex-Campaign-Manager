@@ -39,6 +39,9 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id
         // @ts-ignore
         session.user.adminGuilds = token.adminGuilds || []
+        
+        session.user.name = token.name
+        session.user.image = token.picture
       }
       return session
     },

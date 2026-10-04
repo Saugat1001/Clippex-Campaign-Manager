@@ -105,6 +105,7 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
       pendingReviewQueue={pendingReviewQueue}
       recentSubmissions={recentSubmissions}
       platformData={platformData}
+      adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
     />
   )
 }

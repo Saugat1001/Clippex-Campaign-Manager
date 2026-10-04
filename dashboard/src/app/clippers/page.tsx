@@ -48,5 +48,8 @@ export default async function ClippersPage() {
     totalClips: 0 // Could fetch this from submissions table if needed
   }))
 
-  return <ClippersClient clippers={formattedClippers} />
+  return <ClippersClient 
+    clippers={formattedClippers} 
+    adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
+  />
 }
