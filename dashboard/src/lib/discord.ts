@@ -18,7 +18,7 @@ export async function getDiscordAvatarUrl(userId: string): Promise<string | null
     }
     
     // Default Discord avatar
-    const defaultIndex = (BigInt(userId) >> 22n) % 6n;
+    const defaultIndex = Number((BigInt(userId) >> BigInt(22)) % BigInt(6));
     return `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
   } catch {
     return null;
