@@ -21,13 +21,9 @@ export default function LoginClient({ error, userId }: { error?: string, userId?
           Please sign in with Discord to verify your administrator privileges.
         </p>
 
-        {error === 'unauthorized' && (
-          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-left">
-            <p className="text-red-400 text-sm font-medium mb-1">Access Denied</p>
-            <p className="text-[#a1a1aa] text-xs">
-              Your Discord ID (<code className="text-[#fafafa] bg-[#27272a] px-1 rounded">{userId}</code>) is not authorized. 
-              Add it to <code className="text-[#fafafa] bg-[#27272a] px-1 rounded">ADMIN_DISCORD_IDS</code> in Vercel to get access.
-            </p>
+        {(error === 'unauthorized' || error === 'no-admin-guilds') && (
+          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-center">
+            <p className="text-red-400 text-sm font-medium">You don't have Permission to this Site</p>
           </div>
         )}
 
