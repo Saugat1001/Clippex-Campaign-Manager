@@ -16,8 +16,13 @@ export default async function ClippersPage({ searchParams }: { searchParams: { [
 
   // 2. Authorize Admin dynamically
   // @ts-ignore
-  const userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
+  let userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
   
+  if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
+    // @ts-ignore
+    userAdminGuilds = userAdminGuilds.map((id: string) => ({ id, name: "Server", icon: "" }))
+  }
+
   if (userAdminGuilds.length === 0) {
     return <LoginClient error="no-admin-guilds" />
   }

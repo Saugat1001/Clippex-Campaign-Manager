@@ -16,8 +16,14 @@ export default async function Page({ searchParams }: { searchParams: { [key: str
 
   // 2. Authorize Admin
   // @ts-ignore
-  const userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
+  let userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
   
+  // Backward compatibility: If the session has strings instead of objects
+  if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
+    // @ts-ignore
+    userAdminGuilds = userAdminGuilds.map((id: string) => ({ id, name: "Server", icon: "" }))
+  }
+
   if (userAdminGuilds.length === 0) {
     return <LoginClient error="unauthorized" userId="No Admin Guilds" />
   }
