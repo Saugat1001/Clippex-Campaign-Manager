@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import LoginClient from '@/components/LoginClient'
 import ClippersClient from '@/components/ClippersClient'
+import { getDiscordAvatars } from '@/lib/discord'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,9 +73,13 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
 
   // Convert to array and sort by score
   const formattedClippers = Array.from(userStats.values()).sort((a, b) => b.score - a.score).slice(0, 50)
+
+  // Fetch Discord avatars for all clippers
+  const clipperIds = formattedClippers.map(c => c.discordId)
+  const avatars = await getDiscordAvatars(clipperIds)
   
   return <ClippersClient 
-    clippers={formattedClippers.map(c => ({ id: c.discordId, ...c }))} 
+    clippers={formattedClippers.map(c => ({ id: c.discordId, avatar: avatars[c.discordId] || '', ...c }))} 
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
     activeCampaigns={activeCampaigns}
     currentCampaign={currentCampaign}

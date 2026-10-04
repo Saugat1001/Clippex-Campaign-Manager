@@ -10,6 +10,7 @@ export interface ClippersProps {
     id: string;
     discordId: string;
     name: string;
+    avatar: string;
     score: number;
     wallet: string;
     totalClips: number;
@@ -156,9 +157,13 @@ export default function ClippersClient({ clippers, adminProfile, activeCampaigns
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-full bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-xs font-medium">
-                          {clipper.name.substring(0, 2).toUpperCase()}
-                        </div>
+                        {clipper.avatar ? (
+                          <img src={clipper.avatar} alt={clipper.name} className="w-8 h-8 rounded-full border border-[#3f3f46] object-cover" />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-xs font-medium">
+                            {clipper.name.substring(0, 2).toUpperCase()}
+                          </div>
+                        )}
                         <span className="text-sm font-medium text-[#fafafa]">{clipper.name}</span>
                       </div>
                     </td>

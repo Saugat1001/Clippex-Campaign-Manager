@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import LoginClient from '@/components/LoginClient'
 import ClipperDetailClient from '@/components/ClipperDetailClient'
+import { getDiscordAvatarUrl } from '@/lib/discord'
 
 export const dynamic = 'force-dynamic'
 
@@ -88,9 +89,13 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
     date: clip.created_at ? clip.created_at.toLocaleDateString() : 'Unknown',
   }))
 
+  // Fetch clipper avatar
+  const clipperAvatar = await getDiscordAvatarUrl(resolvedParams.id) || ''
+
   return <ClipperDetailClient
     clipperName={clipperName}
     clipperId={resolvedParams.id}
+    clipperAvatar={clipperAvatar}
     clips={formattedClips}
     stats={{ totalClips, acceptedClips, pendingClips, rejectedClips, totalViews }}
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}

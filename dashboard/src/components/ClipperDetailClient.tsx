@@ -8,6 +8,7 @@ import { signOut } from 'next-auth/react';
 export interface ClipperDetailProps {
   clipperName: string;
   clipperId: string;
+  clipperAvatar: string;
   clips: Array<{
     id: string;
     url: string;
@@ -31,7 +32,7 @@ export interface ClipperDetailProps {
   currentCampaign: { id: string; name: string; icon: string };
 }
 
-export default function ClipperDetailClient({ clipperName, clipperId, clips, stats, adminProfile, activeCampaigns, currentCampaign }: ClipperDetailProps) {
+export default function ClipperDetailClient({ clipperName, clipperId, clipperAvatar, clips, stats, adminProfile, activeCampaigns, currentCampaign }: ClipperDetailProps) {
   const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>('all');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -148,8 +149,12 @@ export default function ClipperDetailClient({ clipperName, clipperId, clips, sta
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center space-x-5">
-              <div className="w-16 h-16 rounded-2xl bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-2xl font-bold text-[#fafafa]">
-                {clipperName.substring(0, 2).toUpperCase()}
+              <div className="w-16 h-16 rounded-2xl border border-[#3f3f46] flex items-center justify-center text-2xl font-bold text-[#fafafa] overflow-hidden">
+                {clipperAvatar ? (
+                  <img src={clipperAvatar} alt={clipperName} className="w-full h-full object-cover" />
+                ) : (
+                  <span>{clipperName.substring(0, 2).toUpperCase()}</span>
+                )}
               </div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-[#fafafa]">{clipperName}</h1>
