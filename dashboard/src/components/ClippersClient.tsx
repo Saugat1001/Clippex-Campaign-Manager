@@ -1,0 +1,128 @@
+"use client";
+import React from 'react';
+import Image from 'next/image';
+import { LayoutDashboard, Users, Clock, LogOut, ChevronDown, Trophy, Wallet, ChevronRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+export interface ClippersProps {
+  clippers: Array<{
+    id: string;
+    discordId: string;
+    score: number;
+    wallet: string;
+    totalClips: number;
+  }>;
+}
+
+export default function ClippersClient({ clippers }: ClippersProps) {
+  return (
+    <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
+      
+      {/* Soft Ambient Background Lighting */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-white/[0.03] blur-[120px] pointer-events-none z-0 hidden md:block"></div>
+      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-white/[0.02] blur-[120px] pointer-events-none z-0 hidden md:block"></div>
+
+      {/* Sidebar */}
+      <aside className="w-72 border-r border-[#27272a] bg-[#09090b]/80 backdrop-blur-2xl flex flex-col justify-between z-10">
+        <div>
+          <div className="h-24 flex items-center px-8 border-b border-[#27272a]">
+            <Image src="/logo.png" alt="Clippex Logo" width={38} height={38} className="object-contain opacity-90" />
+            <div className="ml-4">
+              <span className="block font-semibold text-lg tracking-wide text-[#fafafa]">Clippex</span>
+              <span className="block text-[11px] tracking-[0.15em] text-[#a1a1aa] uppercase font-medium">Manager</span>
+            </div>
+          </div>
+          <nav className="p-6 space-y-2 mt-2">
+            <a href="/" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+              <LayoutDashboard size={18} className="mr-3" /> Dashboard
+            </a>
+            <a href="/clippers" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+              <Users size={18} className="mr-3" /> Clippers
+            </a>
+            <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+              <Clock size={18} className="mr-3" /> Review Queue
+            </a>
+          </nav>
+        </div>
+        <div className="p-5 border-t border-[#27272a] space-y-4">
+          <button className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group">
+            <div className="flex items-center space-x-3">
+              <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
+                <span className="text-[10px] font-bold text-[#fafafa]">MC</span>
+              </div>
+              <span className="text-sm font-medium text-[#fafafa]">Main Campaign</span>
+            </div>
+            <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors" />
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col h-screen overflow-y-auto relative z-10 p-12 pt-16 max-w-[1200px] mx-auto w-full">
+        <div className="mb-12">
+          <h1 className="text-3xl font-bold tracking-tight text-[#fafafa] mb-2">Clipper Leaderboard</h1>
+          <p className="text-[#a1a1aa] text-sm">Rankings based on total campaign views and accepted clips.</p>
+        </div>
+
+        <div className="glass-panel p-2">
+          {clippers.length === 0 ? (
+            <div className="p-12 text-center text-[#a1a1aa]">No clippers found in this campaign yet.</div>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#27272a]">
+                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Rank</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Clipper (Discord ID)</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Score / Views</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Wallet</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clippers.map((clipper, index) => (
+                  <motion.tr 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                    key={clipper.id} 
+                    className="border-b border-[#27272a]/50 hover:bg-[#27272a]/30 transition-colors group cursor-pointer"
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center space-x-2">
+                        {index < 3 ? (
+                          <Trophy size={16} className={index === 0 ? "text-yellow-400" : index === 1 ? "text-gray-400" : "text-amber-700"} />
+                        ) : (
+                          <span className="text-[#a1a1aa] font-medium text-sm w-4 text-center">{index + 1}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 rounded-full bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-xs font-medium">
+                          {clipper.discordId.substring(0, 2)}
+                        </div>
+                        <span className="text-sm font-medium text-[#fafafa]">{clipper.discordId}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="text-sm font-semibold text-[#fafafa] bg-[#27272a] px-3 py-1 rounded-full">{clipper.score.toLocaleString()}</span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-[#a1a1aa] font-mono">
+                      {clipper.wallet !== 'Not set' ? (
+                        <div className="flex items-center justify-end space-x-2">
+                          <Wallet size={14} />
+                          <span>{clipper.wallet.substring(0, 6)}...{clipper.wallet.substring(clipper.wallet.length - 4)}</span>
+                        </div>
+                      ) : (
+                        <span className="italic opacity-50">Not Set</span>
+                      )}
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

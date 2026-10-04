@@ -46,16 +46,23 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
     where: { status: 'pending', guild_id: activeGuildId }
   })
 
-  // Calculate total campaign views
+  // Calculate total campaign views and platform distribution
   const acceptedClips = await prisma.submissions.findMany({
     where: { status: 'accepted', guild_id: activeGuildId },
-    select: { current_views: true }
+    select: { current_views: true, platform: true }
   })
   
+  const platformViews: Record<string, number> = {}
   let totalViews = BigInt(0)
   for (const clip of acceptedClips) {
-    if (clip.current_views) totalViews += clip.current_views
+    if (clip.current_views) {
+      totalViews += clip.current_views
+      const p = clip.platform.charAt(0).toUpperCase() + clip.platform.slice(1)
+      platformViews[p] = (platformViews[p] || 0) + Number(clip.current_views)
+    }
   }
+
+  const platformData = Object.entries(platformViews).map(([name, value]) => ({ name, value }))
   
   // Format views (e.g. 1.2M, 340k)
   const formatViews = (views: bigint) => {
@@ -97,6 +104,7 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
       totalAcceptedClips={totalAcceptedClips}
       pendingReviewQueue={pendingReviewQueue}
       recentSubmissions={recentSubmissions}
+      platformData={platformData}
     />
   )
 }

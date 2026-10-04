@@ -1,13 +1,16 @@
 "use client";
+import React from 'react';
 
 import Image from 'next/image';
 import { LayoutDashboard, Users, Clock, Settings, LogOut, ChevronRight, BarChart3, Film, CheckCircle2, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
+import AnalyticsChart from './AnalyticsChart';
 
 export interface DashboardProps {
   totalCampaignViews: string;
   totalAcceptedClips: number;
   pendingReviewQueue: number;
+  platformData: { name: string; value: number }[];
   recentSubmissions: Array<{
     id: string;
     name: string;
@@ -22,11 +25,51 @@ export default function DashboardClient({
   totalCampaignViews, 
   totalAcceptedClips, 
   pendingReviewQueue, 
-  recentSubmissions 
+  recentSubmissions,
+  platformData
 }: DashboardProps) {
+  const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
+  const [rejectReason, setRejectReason] = React.useState("Did not meet requirements");
+
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
       
+      {rejectModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-[#09090b] border border-[#27272a] rounded-2xl p-6 w-[400px] shadow-2xl">
+            <h3 className="text-lg font-medium text-[#fafafa] mb-2">Reject Submission</h3>
+            <p className="text-sm text-[#a1a1aa] mb-4">Provide a reason for rejection. This will be sent to the clipper.</p>
+            <input 
+              type="text" 
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              className="w-full bg-[#18181b] border border-[#3f3f46] rounded-xl px-4 py-2 text-sm text-[#fafafa] focus:outline-none focus:border-[#fafafa] transition-colors mb-6"
+              placeholder="e.g., Watermark visible"
+            />
+            <div className="flex justify-end space-x-3">
+              <button 
+                onClick={() => setRejectModal({ isOpen: false, clipId: null })}
+                className="px-4 py-2 rounded-xl text-sm font-medium text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={async () => {
+                  if (rejectModal.clipId) {
+                    const { rejectSubmission } = await import('@/app/actions');
+                    await rejectSubmission(rejectModal.clipId, rejectReason);
+                  }
+                  setRejectModal({ isOpen: false, clipId: null });
+                }}
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition-colors"
+              >
+                Confirm Rejection
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Soft Ambient Background Lighting */}
       <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-white/[0.03] blur-[120px] pointer-events-none z-0 hidden md:block"></div>
       <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-white/[0.02] blur-[120px] pointer-events-none z-0 hidden md:block"></div>
@@ -42,10 +85,10 @@ export default function DashboardClient({
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href="#" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href="/" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href="/clippers" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Users size={18} className="mr-3" /> Clippers
             </a>
             <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
@@ -152,13 +195,11 @@ export default function DashboardClient({
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} 
               className="lg:col-span-2 glass-panel p-10 flex flex-col items-center justify-center text-center min-h-[450px]">
-              <div className="w-16 h-16 rounded-2xl bg-[#27272a] border border-[#3f3f46] flex items-center justify-center mb-6">
-                <BarChart3 size={28} className="text-[#a1a1aa]" />
+              <div className="w-full flex justify-between items-center mb-6">
+                <h3 className="text-lg md:text-xl font-medium text-[#fafafa] tracking-tight">Platform Distribution</h3>
+                <span className="text-xs text-[#a1a1aa] bg-[#27272a] px-3 py-1 rounded-full">Total Views</span>
               </div>
-              <h3 className="text-lg md:text-xl font-medium text-[#fafafa] mb-2 tracking-tight">Analytics Engine</h3>
-              <p className="text-[#a1a1aa] text-xs md:text-sm max-w-sm leading-relaxed px-4">
-                Live interactive charts rendering daily view growth and platform distribution will appear here.
-              </p>
+              <AnalyticsChart platformData={platformData} />
             </motion.div>
             
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.5 }}
