@@ -1,7 +1,7 @@
 "use client";
 import React from 'react';
 import Image from 'next/image';
-import { LayoutDashboard, Users, Clock, LogOut, ChevronDown, Trophy, Wallet, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Users, Clock, LogOut, ChevronDown, Trophy, Wallet, Film } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { signOut } from 'next-auth/react';
 
@@ -15,9 +15,12 @@ export interface ClippersProps {
     totalClips: number;
   }>;
   adminProfile: { name: string; image: string };
+  activeCampaigns: { id: string; name: string; icon: string }[];
+  currentCampaign: { id: string; name: string; icon: string };
 }
 
-export default function ClippersClient({ clippers, adminProfile }: ClippersProps) {
+export default function ClippersClient({ clippers, adminProfile, activeCampaigns, currentCampaign }: ClippersProps) {
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
       
@@ -36,27 +39,58 @@ export default function ClippersClient({ clippers, adminProfile }: ClippersProps
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href="/" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href="/clippers" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href={`/clippers?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href="/" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
-              <Clock size={18} className="mr-3" /> Review Queue
+            <a href={`/clips?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+              <Film size={18} className="mr-3" /> All Clips
             </a>
           </nav>
         </div>
         <div className="p-5 border-t border-[#27272a] space-y-4">
-          <button className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group">
-            <div className="flex items-center space-x-3">
-              <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
-                <span className="text-[10px] font-bold text-[#fafafa]">MC</span>
+          {/* Server Selector */}
+          <div className="relative">
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group"
+            >
+              <div className="flex items-center space-x-3 overflow-hidden">
+                {currentCampaign.icon ? (
+                  <img src={`https://cdn.discordapp.com/icons/${currentCampaign.id}/${currentCampaign.icon}.png`} className="w-7 h-7 rounded-lg" alt="Server Icon" />
+                ) : (
+                  <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
+                    <span className="text-[10px] font-bold text-[#fafafa]">{currentCampaign.name.substring(0,2).toUpperCase()}</span>
+                  </div>
+                )}
+                <span className="text-sm font-medium text-[#fafafa] truncate">{currentCampaign.name}</span>
               </div>
-              <span className="text-sm font-medium text-[#fafafa]">Main Campaign</span>
-            </div>
-            <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors" />
-          </button>
+              <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors shrink-0" />
+            </button>
+            
+            {isDropdownOpen && (
+              <div className="absolute bottom-full mb-2 w-full bg-[#18181b] border border-[#27272a] rounded-xl overflow-hidden shadow-xl z-50">
+                {activeCampaigns.map(campaign => (
+                  <a 
+                    key={campaign.id} 
+                    href={`/clippers?guild=${campaign.id}`}
+                    className={`flex items-center space-x-3 px-4 py-3 hover:bg-[#27272a] transition-colors ${campaign.id === currentCampaign.id ? 'bg-[#27272a]/50' : ''}`}
+                  >
+                    {campaign.icon ? (
+                      <img src={`https://cdn.discordapp.com/icons/${campaign.id}/${campaign.icon}.png`} className="w-6 h-6 rounded-md" alt="Server Icon" />
+                    ) : (
+                      <div className="w-6 h-6 rounded-md bg-[#3f3f46] flex items-center justify-center">
+                        <span className="text-[9px] font-bold text-[#fafafa]">{campaign.name.substring(0,2).toUpperCase()}</span>
+                      </div>
+                    )}
+                    <span className="text-sm font-medium text-[#fafafa] truncate">{campaign.name}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Admin Profile */}
           <div className="flex items-center justify-between px-2 pt-1 pb-1">

@@ -6,7 +6,7 @@ import { authOptions } from "@/lib/auth"
 
 export const dynamic = 'force-dynamic'
 
-export default async function Page({ searchParams }: { searchParams: { error?: string } }) {
+export default async function Page({ searchParams }: { searchParams: { [key: string]: string | undefined } }) {
   // 1. Authenticate User
   const session = await getServerSession(authOptions)
   

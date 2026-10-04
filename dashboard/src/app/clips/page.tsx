@@ -3,7 +3,6 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import LoginClient from '@/components/LoginClient'
 import ClipsClient from '@/components/ClipsClient'
-import { formatViews } from '@/lib/utils' // Wait, I didn't create a utils file, I will just format in the component.
 
 export const dynamic = 'force-dynamic'
 
