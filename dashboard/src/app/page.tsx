@@ -16,16 +16,17 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
 
   // 2. Authorize Admin
   // @ts-ignore
-  const userAdminGuilds: string[] = session.user.adminGuilds || []
+  const userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
   
   if (userAdminGuilds.length === 0) {
     return <LoginClient error="unauthorized" userId="No Admin Guilds" />
   }
 
   // Fetch valid guilds from the database that the user is an admin of
+  const guildIds = userAdminGuilds.map(g => BigInt(g.id))
   const validGuildSettings = await prisma.guild_settings.findMany({
     where: {
-      guild_id: { in: userAdminGuilds.map(id => BigInt(id)) }
+      guild_id: { in: guildIds }
     }
   })
 
@@ -33,8 +34,13 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
     return <LoginClient error="unauthorized" userId="No Active Bot Campaign Found" />
   }
 
-  // Use the first valid guild for now
-  const activeGuildId = validGuildSettings[0].guild_id
+  const activeGuildSettingsIds = validGuildSettings.map(g => g.guild_id.toString())
+  const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
+  
+  // Use selected guild from URL or the first valid guild
+  const selectedGuildId = searchParams.guild || activeCampaigns[0].id
+  const activeGuildId = BigInt(selectedGuildId)
+  const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
 
   // Fetch total accepted clips
   const totalAcceptedClips = await prisma.submissions.count({
@@ -106,6 +112,8 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
       recentSubmissions={recentSubmissions}
       platformData={platformData}
       adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
+      activeCampaigns={activeCampaigns}
+      currentCampaign={currentCampaign}
     />
   )
 }

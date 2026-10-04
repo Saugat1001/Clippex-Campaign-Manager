@@ -24,7 +24,9 @@ export const authOptions: NextAuthOptions = {
           const guilds = await res.json();
           if (Array.isArray(guilds)) {
             // Check for Administrator permission (0x8)
-            const adminGuilds = guilds.filter(g => (Number(g.permissions) & 0x8) === 0x8).map(g => g.id);
+            const adminGuilds = guilds
+              .filter(g => (Number(g.permissions) & 0x8) === 0x8)
+              .map(g => ({ id: g.id, name: g.name, icon: g.icon }));
             token.adminGuilds = adminGuilds;
           }
         } catch (e) {

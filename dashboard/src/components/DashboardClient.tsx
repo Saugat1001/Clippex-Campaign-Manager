@@ -13,6 +13,8 @@ export interface DashboardProps {
   pendingReviewQueue: number;
   platformData: { name: string; value: number }[];
   adminProfile: { name: string; image: string };
+  activeCampaigns: { id: string; name: string; icon: string }[];
+  currentCampaign: { id: string; name: string; icon: string };
   recentSubmissions: Array<{
     id: string;
     name: string;
@@ -29,10 +31,13 @@ export default function DashboardClient({
   pendingReviewQueue, 
   recentSubmissions,
   platformData,
-  adminProfile
+  adminProfile,
+  activeCampaigns,
+  currentCampaign
 }: DashboardProps) {
   const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
   const [rejectReason, setRejectReason] = React.useState("Did not meet requirements");
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
@@ -88,28 +93,58 @@ export default function DashboardClient({
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href="/" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href={`/?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href="/clippers" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/clippers?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href="/" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
-              <Clock size={18} className="mr-3" /> Review Queue
+            <a href={`/clips?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+              <Film size={18} className="mr-3" /> All Clips
             </a>
           </nav>
         </div>
         <div className="p-5 border-t border-[#27272a] space-y-4">
           {/* Server Selector */}
-          <button className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group">
-            <div className="flex items-center space-x-3">
-              <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
-                <span className="text-[10px] font-bold text-[#fafafa]">MC</span>
+          <div className="relative">
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group"
+            >
+              <div className="flex items-center space-x-3 overflow-hidden">
+                {currentCampaign.icon ? (
+                  <img src={`https://cdn.discordapp.com/icons/${currentCampaign.id}/${currentCampaign.icon}.png`} className="w-7 h-7 rounded-lg" alt="Server Icon" />
+                ) : (
+                  <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
+                    <span className="text-[10px] font-bold text-[#fafafa]">{currentCampaign.name.substring(0,2).toUpperCase()}</span>
+                  </div>
+                )}
+                <span className="text-sm font-medium text-[#fafafa] truncate">{currentCampaign.name}</span>
               </div>
-              <span className="text-sm font-medium text-[#fafafa]">Main Campaign</span>
-            </div>
-            <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors" />
-          </button>
+              <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors shrink-0" />
+            </button>
+            
+            {isDropdownOpen && (
+              <div className="absolute bottom-full mb-2 w-full bg-[#18181b] border border-[#27272a] rounded-xl overflow-hidden shadow-xl z-50">
+                {activeCampaigns.map(campaign => (
+                  <a 
+                    key={campaign.id} 
+                    href={`/?guild=${campaign.id}`}
+                    className={`flex items-center space-x-3 px-4 py-3 hover:bg-[#27272a] transition-colors ${campaign.id === currentCampaign.id ? 'bg-[#27272a]/50' : ''}`}
+                  >
+                    {campaign.icon ? (
+                      <img src={`https://cdn.discordapp.com/icons/${campaign.id}/${campaign.icon}.png`} className="w-6 h-6 rounded-md" alt="Server Icon" />
+                    ) : (
+                      <div className="w-6 h-6 rounded-md bg-[#3f3f46] flex items-center justify-center">
+                        <span className="text-[9px] font-bold text-[#fafafa]">{campaign.name.substring(0,2).toUpperCase()}</span>
+                      </div>
+                    )}
+                    <span className="text-sm font-medium text-[#fafafa] truncate">{campaign.name}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           
           {/* Admin Profile */}
           <div className="flex items-center justify-between px-2 pt-1 pb-1">
@@ -213,7 +248,7 @@ export default function DashboardClient({
               className="glass-panel p-8">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="font-medium text-lg text-[#fafafa] tracking-tight">Recent Submissions</h3>
-                <button className="text-xs font-medium text-[#a1a1aa] hover:text-[#fafafa] transition-colors">View All</button>
+                <a href={`/clips?guild=${currentCampaign.id}`} className="text-xs font-medium text-[#a1a1aa] hover:text-[#fafafa] transition-colors">View All</a>
               </div>
               
               <div className="space-y-3">
@@ -244,10 +279,7 @@ export default function DashboardClient({
                         <CheckCircle2 size={16} />
                       </button>
                       <button 
-                        onClick={async () => {
-                          const { rejectSubmission } = await import('@/app/actions');
-                          await rejectSubmission(clip.id);
-                        }}
+                        onClick={() => setRejectModal({ isOpen: true, clipId: clip.id })}
                         className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-red-500/20 text-[#a1a1aa] hover:text-red-400 border border-[#3f3f46] hover:border-red-500/30 flex items-center justify-center transition-all"
                         title="Reject Clip"
                       >

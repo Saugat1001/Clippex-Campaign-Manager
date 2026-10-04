@@ -6,7 +6,7 @@ import ClippersClient from '@/components/ClippersClient'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ClippersPage() {
+export default async function ClippersPage({ searchParams }: { searchParams: { [key: string]: string | undefined } }) {
   // 1. Authenticate User
   const session = await getServerSession(authOptions)
   
@@ -16,21 +16,27 @@ export default async function ClippersPage() {
 
   // 2. Authorize Admin dynamically
   // @ts-ignore
-  const userAdminGuilds: string[] = session.user.adminGuilds || []
+  const userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
   
   if (userAdminGuilds.length === 0) {
     return <LoginClient error="no-admin-guilds" />
   }
 
+  const guildIds = userAdminGuilds.map(g => BigInt(g.id))
   const validGuildSettings = await prisma.guild_settings.findMany({
-    where: { guild_id: { in: userAdminGuilds.map(id => BigInt(id)) } }
+    where: { guild_id: { in: guildIds } }
   })
 
   if (validGuildSettings.length === 0) {
     return <LoginClient error="unauthorized" />
   }
 
-  const activeGuildId = validGuildSettings[0].guild_id
+  const activeGuildSettingsIds = validGuildSettings.map(g => g.guild_id.toString())
+  const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
+  
+  const selectedGuildId = searchParams.guild || activeCampaigns[0].id
+  const activeGuildId = BigInt(selectedGuildId)
+  const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
 
   // 3. Fetch Leaderboard Data from Submissions
   const acceptedClips = await prisma.submissions.findMany({
@@ -64,5 +70,7 @@ export default async function ClippersPage() {
   return <ClippersClient 
     clippers={formattedClippers.map(c => ({ id: c.discordId, ...c }))} 
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
+    activeCampaigns={activeCampaigns}
+    currentCampaign={currentCampaign}
   />
 }

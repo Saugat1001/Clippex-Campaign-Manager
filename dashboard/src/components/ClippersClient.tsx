@@ -9,6 +9,7 @@ export interface ClippersProps {
   clippers: Array<{
     id: string;
     discordId: string;
+    name: string;
     score: number;
     wallet: string;
     totalClips: number;
@@ -95,7 +96,7 @@ export default function ClippersClient({ clippers, adminProfile }: ClippersProps
               <thead>
                 <tr className="border-b border-[#27272a]">
                   <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Rank</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Clipper (Discord ID)</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Clipper Name</th>
                   <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Score / Views</th>
                   <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Wallet</th>
                 </tr>
@@ -121,9 +122,9 @@ export default function ClippersClient({ clippers, adminProfile }: ClippersProps
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 rounded-full bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-xs font-medium">
-                          {clipper.discordId.substring(0, 2)}
+                          {clipper.name.substring(0, 2).toUpperCase()}
                         </div>
-                        <span className="text-sm font-medium text-[#fafafa]">{clipper.discordId}</span>
+                        <span className="text-sm font-medium text-[#fafafa]">{clipper.name}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
