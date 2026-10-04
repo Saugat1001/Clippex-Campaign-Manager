@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model guild_settings {
+  guild_id          BigInt    @id
+  admin_channel_id  BigInt?
+  stats_channel_id  BigInt?
+  backup_channel_id BigInt?
+  clipper_role_id   BigInt?
+  admin_role_id     BigInt?
+  last_stats_week   DateTime? @db.Date
+  created_at        DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+model submissions {
+  id                BigInt    @id @default(autoincrement())
+  guild_id          BigInt
+  user_id           BigInt
+  user_name         String?
+  url               String
+  normalized_url    String
+  platform          String
+  status            String    @default("pending")
+  reject_reason     String?
+  reviewed_by       BigInt?
+  reviewed_at       DateTime? @db.Timestamptz(6)
+  admin_message_id  BigInt?
+  reminded_at       DateTime? @db.Timestamptz(6)
+  
+  // view tracking
+  views_at_submit   BigInt?
+  views_at_accept   BigInt?
+  current_views     BigInt?
+  views_updated_at  DateTime? @db.Timestamptz(6)
+  views_status      String    @default("pending_fetch")
+  views_fail_count  Int       @default(0)
+
+  created_at        DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime? @default(now()) @db.Timestamptz(6)
+
+  @@index([guild_id, status, created_at], map: "idx_submissions_guild_status_date")
+  @@index([guild_id, user_id], map: "idx_submissions_guild_user")
+  @@index([status, views_updated_at], map: "idx_submissions_views_refresh")
+}
+
+model audit_log {
+  id            BigInt    @id @default(autoincrement())
+  guild_id      BigInt?
+  actor_id      BigInt?
+  action        String?
+  submission_id BigInt?
+  details       Json?
+  created_at    DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+model migrations_applied {
+  filename   String    @id
+  applied_at DateTime? @default(now()) @db.Timestamptz(6)
+}

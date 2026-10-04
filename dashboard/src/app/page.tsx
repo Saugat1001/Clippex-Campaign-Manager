@@ -1,185 +1,66 @@
-"use client";
+import { prisma } from '@/lib/prisma'
+import DashboardClient from '@/components/DashboardClient'
 
-import Image from 'next/image';
-import { LayoutDashboard, Users, Clock, Settings, LogOut, ChevronRight, BarChart3, Film, CheckCircle2, ArrowUpRight, ChevronDown } from 'lucide-react';
-import { motion } from 'framer-motion';
+export default async function Page() {
+  // Fetch total accepted clips
+  const totalAcceptedClips = await prisma.submissions.count({
+    where: { status: 'accepted' }
+  })
 
-export default function Home() {
+  // Fetch pending review queue count
+  const pendingReviewQueue = await prisma.submissions.count({
+    where: { status: 'pending' }
+  })
+
+  // Calculate total campaign views
+  const acceptedClips = await prisma.submissions.findMany({
+    where: { status: 'accepted' },
+    select: { current_views: true }
+  })
+  
+  let totalViews = 0n
+  for (const clip of acceptedClips) {
+    if (clip.current_views) totalViews += clip.current_views
+  }
+  
+  // Format views (e.g. 1.2M, 340k)
+  const formatViews = (views: bigint) => {
+    const num = Number(views)
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'k'
+    return num.toString()
+  }
+
+  // Fetch 5 most recent submissions
+  const recent = await prisma.submissions.findMany({
+    orderBy: { created_at: 'desc' },
+    take: 5
+  })
+  
+  const recentSubmissions = recent.map(clip => {
+    const diffMs = Date.now() - (clip.created_at?.getTime() || Date.now())
+    const diffMins = Math.floor(diffMs / 60000)
+    let timeStr = `${diffMins}m ago`
+    if (diffMins > 60) {
+      const diffHours = Math.floor(diffMins / 60)
+      timeStr = `${diffHours}h ago`
+    }
+    
+    return {
+      id: clip.id.toString(),
+      name: clip.user_name || 'Unknown',
+      platform: clip.platform.charAt(0).toUpperCase() + clip.platform.slice(1),
+      time: timeStr,
+      views: clip.current_views ? formatViews(clip.current_views) : '0'
+    }
+  })
 
   return (
-    <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
-      
-      {/* Soft Ambient Background Lighting */}
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-white/[0.03] blur-[120px] pointer-events-none z-0 hidden md:block"></div>
-      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-white/[0.02] blur-[120px] pointer-events-none z-0 hidden md:block"></div>
-
-      {/* Sidebar */}
-      <aside className="w-72 border-r border-[#27272a] bg-[#09090b]/80 backdrop-blur-2xl flex flex-col justify-between z-10">
-        <div>
-          <div className="h-24 flex items-center px-8 border-b border-[#27272a]">
-            <Image src="/logo.png" alt="Clippex Logo" width={38} height={38} className="object-contain opacity-90" />
-            <div className="ml-4">
-              <span className="block font-semibold text-lg tracking-wide text-[#fafafa]">Clippex</span>
-              <span className="block text-[11px] tracking-[0.15em] text-[#a1a1aa] uppercase font-medium">Manager</span>
-            </div>
-          </div>
-          <nav className="p-6 space-y-2 mt-2">
-            <a href="#" className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
-              <LayoutDashboard size={18} className="mr-3" /> Dashboard
-            </a>
-            <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
-              <Users size={18} className="mr-3" /> Clippers
-            </a>
-            <a href="#" className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
-              <Clock size={18} className="mr-3" /> Review Queue
-            </a>
-          </nav>
-        </div>
-        <div className="p-5 border-t border-[#27272a] space-y-4">
-          {/* Server Selector */}
-          <button className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group">
-            <div className="flex items-center space-x-3">
-              <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
-                <span className="text-[10px] font-bold text-[#fafafa]">MC</span>
-              </div>
-              <span className="text-sm font-medium text-[#fafafa]">Main Campaign</span>
-            </div>
-            <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors" />
-          </button>
-          
-          {/* Admin Profile */}
-          <div className="flex items-center justify-between px-2 pt-1 pb-1">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-full bg-[#18181b] border border-[#27272a] flex items-center justify-center cursor-pointer hover:border-[#52525b] transition-colors duration-300">
-                <span className="text-sm font-medium text-[#fafafa]">AU</span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-[#fafafa] leading-tight">Admin Access</p>
-                <p className="text-xs text-[#a1a1aa] font-medium">Main Server</p>
-              </div>
-            </div>
-            
-            <button className="text-[#a1a1aa] hover:text-[#f87171] transition-colors p-2 rounded-lg hover:bg-[#27272a]/50" title="Logout">
-              <LogOut size={18} />
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col h-screen overflow-y-auto relative z-10">
-        
-        {/* Dashboard Content */}
-        <div className="p-12 pt-16 max-w-[1600px] w-full mx-auto">
-
-          {/* Metric Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-            
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} 
-              className="glass-panel p-6 md:p-8 group">
-              <div className="flex justify-between items-start mb-6">
-                <div className="w-12 h-12 rounded-xl bg-[#27272a] flex items-center justify-center text-[#fafafa] border border-[#3f3f46]">
-                  <BarChart3 size={20} />
-                </div>
-                <span className="flex items-center text-xs font-medium px-3 py-1.5 bg-[#27272a] text-[#fafafa] rounded-full">
-                  <ArrowUpRight size={14} className="mr-1" /> +14.2%
-                </span>
-              </div>
-              <div>
-                <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide mb-1">Total Campaign Views</h3>
-                <p className="text-[2.75rem] font-semibold tracking-tight text-[#fafafa] leading-none">12.4M</p>
-              </div>
-            </motion.div>
-            
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
-              className="glass-panel p-8 group">
-              <div className="flex justify-between items-start mb-6">
-                <div className="w-12 h-12 rounded-xl bg-[#27272a] flex items-center justify-center text-[#fafafa] border border-[#3f3f46]">
-                  <CheckCircle2 size={20} />
-                </div>
-              </div>
-              <div>
-                <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide mb-1">Total Accepted Clips</h3>
-                <p className="text-[2.75rem] font-semibold tracking-tight text-[#fafafa] leading-none">1,492</p>
-              </div>
-            </motion.div>
-            
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
-              className="glass-panel p-6 md:p-8 relative overflow-hidden group sm:col-span-2 lg:col-span-1">
-              {/* Subtle highlight for the action card */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#fafafa]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
-              <div className="flex justify-between items-start mb-6 relative z-10">
-                <div className="w-12 h-12 rounded-xl bg-[#fafafa] flex items-center justify-center text-[#09090b]">
-                  <Film size={20} />
-                </div>
-                <span className="flex items-center text-xs font-medium px-3 py-1.5 border border-[#fafafa]/20 text-[#fafafa] rounded-full bg-[#fafafa]/10">
-                  Action Required
-                </span>
-              </div>
-              <div className="relative z-10">
-                <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide mb-1">Pending Review Queue</h3>
-                <div className="flex items-center justify-between">
-                  <p className="text-[2.75rem] font-semibold tracking-tight text-[#fafafa] leading-none">24</p>
-                  <button className="flex items-center justify-center w-10 h-10 rounded-full bg-[#27272a] border border-[#3f3f46] text-[#fafafa] group-hover:bg-[#fafafa] group-hover:text-[#09090b] transition-all duration-300">
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-
-          </div>
-          
-          {/* Main Workspace Area */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} 
-              className="lg:col-span-2 glass-panel p-10 flex flex-col items-center justify-center text-center min-h-[450px]">
-              <div className="w-16 h-16 rounded-2xl bg-[#27272a] border border-[#3f3f46] flex items-center justify-center mb-6">
-                <BarChart3 size={28} className="text-[#a1a1aa]" />
-              </div>
-              <h3 className="text-lg md:text-xl font-medium text-[#fafafa] mb-2 tracking-tight">Analytics Engine</h3>
-              <p className="text-[#a1a1aa] text-xs md:text-sm max-w-sm leading-relaxed px-4">
-                Live interactive charts rendering daily view growth and platform distribution will appear here.
-              </p>
-            </motion.div>
-            
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.5 }}
-              className="glass-panel p-8">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="font-medium text-lg text-[#fafafa] tracking-tight">Recent Submissions</h3>
-                <button className="text-xs font-medium text-[#a1a1aa] hover:text-[#fafafa] transition-colors">View All</button>
-              </div>
-              
-              <div className="space-y-3">
-                {[
-                  { id: 801, name: "AlexM", platform: "TikTok", time: "2m ago", views: "1.2k" },
-                  { id: 802, name: "SarahClips", platform: "YouTube", time: "15m ago", views: "340" },
-                  { id: 803, name: "ProGamer", platform: "TikTok", time: "1h ago", views: "5.6k" },
-                  { id: 804, name: "ViralVids", platform: "Instagram", time: "3h ago", views: "890" },
-                  { id: 805, name: "AlexM", platform: "TikTok", time: "5h ago", views: "12.4k" }
-                ].map((clip) => (
-                  <div key={clip.id} className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#27272a]/50 transition-colors cursor-pointer group border border-transparent hover:border-[#3f3f46]">
-                    <div className="flex items-center space-x-3.5">
-                      <div className="w-10 h-10 rounded-lg bg-[#27272a] border border-[#3f3f46] flex items-center justify-center text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors">
-                        <Film size={16} />
-                      </div>
-                      <div>
-                        <div className="flex items-baseline space-x-2">
-                          <p className="text-sm font-medium text-[#fafafa]">{clip.name}</p>
-                          <p className="text-xs text-[#a1a1aa]">{clip.views} views</p>
-                        </div>
-                        <p className="text-[11px] text-[#a1a1aa] mt-0.5">{clip.platform} • {clip.time}</p>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-medium px-2.5 py-1 bg-[#27272a] text-[#a1a1aa] rounded-md">Pending</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-        </div>
-      </main>
-    </div>
-  );
+    <DashboardClient 
+      totalCampaignViews={formatViews(totalViews)}
+      totalAcceptedClips={totalAcceptedClips}
+      pendingReviewQueue={pendingReviewQueue}
+      recentSubmissions={recentSubmissions}
+    />
+  )
 }
