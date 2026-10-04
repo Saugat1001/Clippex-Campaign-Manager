@@ -6,6 +6,8 @@ import { LayoutDashboard, Users, Clock, Settings, LogOut, ChevronRight, BarChart
 import { motion } from 'framer-motion';
 import AnalyticsChart from './AnalyticsChart';
 import { signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { acceptSubmission, rejectSubmission } from '@/app/actions';
 
 export interface DashboardProps {
   totalCampaignViews: string;
@@ -35,9 +37,45 @@ export default function DashboardClient({
   activeCampaigns,
   currentCampaign
 }: DashboardProps) {
+  const router = useRouter();
   const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
   const [rejectReason, setRejectReason] = React.useState("Did not meet requirements");
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
+  const [actionLoading, setActionLoading] = React.useState<string | null>(null);
+
+  const handleRejectConfirm = async () => {
+    if (!rejectModal.clipId) return;
+    try {
+      setActionLoading(rejectModal.clipId);
+      const res = await rejectSubmission(rejectModal.clipId, rejectReason);
+      if (res.success) {
+        setRejectModal({ isOpen: false, clipId: null });
+        router.refresh();
+      } else {
+        alert(res.error || "Failed to reject clip");
+      }
+    } catch (e) {
+      alert("Error rejecting submission");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleAccept = async (clipId: string) => {
+    try {
+      setActionLoading(clipId);
+      const res = await acceptSubmission(clipId);
+      if (res.success) {
+        router.refresh();
+      } else {
+        alert(res.error || "Failed to accept clip");
+      }
+    } catch (e) {
+      alert("Error accepting submission");
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
@@ -46,7 +84,7 @@ export default function DashboardClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-[#09090b] border border-[#27272a] rounded-2xl p-6 w-[400px] shadow-2xl">
             <h3 className="text-lg font-medium text-[#fafafa] mb-2">Reject Submission</h3>
-            <p className="text-sm text-[#a1a1aa] mb-4">Provide a reason for rejection. This will be sent to the clipper.</p>
+            <p className="text-sm text-[#a1a1aa] mb-4">Provide a reason for rejection. This will be recorded on the submission.</p>
             <input 
               type="text" 
               value={rejectReason}
@@ -56,22 +94,20 @@ export default function DashboardClient({
             />
             <div className="flex justify-end space-x-3">
               <button 
+                type="button"
                 onClick={() => setRejectModal({ isOpen: false, clipId: null })}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] transition-colors"
+                disabled={actionLoading !== null}
+                className="px-4 py-2 rounded-xl text-sm font-medium text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button 
-                onClick={async () => {
-                  if (rejectModal.clipId) {
-                    const { rejectSubmission } = await import('@/app/actions');
-                    await rejectSubmission(rejectModal.clipId, rejectReason);
-                  }
-                  setRejectModal({ isOpen: false, clipId: null });
-                }}
-                className="px-4 py-2 rounded-xl text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition-colors"
+                type="button"
+                onClick={handleRejectConfirm}
+                disabled={actionLoading !== null}
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
               >
-                Confirm Rejection
+                {actionLoading === rejectModal.clipId ? "Rejecting..." : "Confirm Rejection"}
               </button>
             </div>
           </div>
@@ -267,20 +303,21 @@ export default function DashboardClient({
                       </div>
                     </div>
                     
-                    <div className="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex space-x-2">
                       <button 
-                        onClick={async () => {
-                          const { acceptSubmission } = await import('@/app/actions');
-                          await acceptSubmission(clip.id);
-                        }}
-                        className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-green-500/20 text-[#a1a1aa] hover:text-green-400 border border-[#3f3f46] hover:border-green-500/30 flex items-center justify-center transition-all"
+                        type="button"
+                        disabled={actionLoading !== null}
+                        onClick={() => handleAccept(clip.id)}
+                        className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-green-500/20 text-[#a1a1aa] hover:text-green-400 border border-[#3f3f46] hover:border-green-500/30 flex items-center justify-center transition-all disabled:opacity-50"
                         title="Accept Clip"
                       >
                         <CheckCircle2 size={16} />
                       </button>
                       <button 
+                        type="button"
+                        disabled={actionLoading !== null}
                         onClick={() => setRejectModal({ isOpen: true, clipId: clip.id })}
-                        className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-red-500/20 text-[#a1a1aa] hover:text-red-400 border border-[#3f3f46] hover:border-red-500/30 flex items-center justify-center transition-all"
+                        className="w-8 h-8 rounded-lg bg-[#27272a] hover:bg-red-500/20 text-[#a1a1aa] hover:text-red-400 border border-[#3f3f46] hover:border-red-500/30 flex items-center justify-center transition-all disabled:opacity-50"
                         title="Reject Clip"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>

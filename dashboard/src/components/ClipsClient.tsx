@@ -1,9 +1,11 @@
 "use client";
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { LayoutDashboard, Users, Clock, LogOut, ChevronDown, Film, ExternalLink, Filter } from 'lucide-react';
+import { LayoutDashboard, Users, Clock, LogOut, ChevronDown, Film, ExternalLink, Filter, CheckCircle2, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { acceptSubmission, rejectSubmission } from '@/app/actions';
 
 export interface ClipsProps {
   clips: Array<{
@@ -22,8 +24,46 @@ export interface ClipsProps {
 }
 
 export default function ClipsClient({ clips, adminProfile, activeCampaigns, currentCampaign }: ClipsProps) {
+  const router = useRouter();
   const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>('all');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [rejectModal, setRejectModal] = useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
+  const [rejectReason, setRejectReason] = useState("Did not meet requirements");
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const handleRejectConfirm = async () => {
+    if (!rejectModal.clipId) return;
+    try {
+      setActionLoading(rejectModal.clipId);
+      const res = await rejectSubmission(rejectModal.clipId, rejectReason);
+      if (res.success) {
+        setRejectModal({ isOpen: false, clipId: null });
+        router.refresh();
+      } else {
+        alert(res.error || "Failed to reject clip");
+      }
+    } catch {
+      alert("Error rejecting submission");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleAccept = async (clipId: string) => {
+    try {
+      setActionLoading(clipId);
+      const res = await acceptSubmission(clipId);
+      if (res.success) {
+        router.refresh();
+      } else {
+        alert(res.error || "Failed to accept clip");
+      }
+    } catch {
+      alert("Error accepting submission");
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
   const filteredClips = clips.filter(clip => filter === 'all' || clip.status === filter);
 
@@ -157,7 +197,7 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[800px]">
+              <table className="w-full text-left border-collapse min-w-[850px]">
                 <thead>
                   <tr className="border-b border-[#27272a]">
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Clip ID</th>
@@ -166,6 +206,7 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Status</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Views</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Link</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -195,6 +236,11 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
                         }`}>
                           {clip.status.charAt(0).toUpperCase() + clip.status.slice(1)}
                         </span>
+                        {clip.rejectReason && (
+                          <span className="block text-[11px] text-red-400/80 mt-1 max-w-[150px] truncate" title={clip.rejectReason}>
+                            {clip.rejectReason}
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <span className="text-sm font-medium text-[#fafafa]">{Number(clip.views).toLocaleString()}</span>
@@ -210,6 +256,34 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
                           <ExternalLink size={16} />
                         </a>
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <div className="flex items-center justify-end space-x-2">
+                          {clip.status === 'pending' ? (
+                            <>
+                              <button 
+                                type="button"
+                                disabled={actionLoading !== null}
+                                onClick={() => handleAccept(clip.id)}
+                                className="p-2 rounded-lg bg-[#18181b] border border-[#3f3f46] text-[#a1a1aa] hover:text-green-400 hover:border-green-500/40 hover:bg-green-500/10 transition-all disabled:opacity-50"
+                                title="Accept Clip"
+                              >
+                                <CheckCircle2 size={16} />
+                              </button>
+                              <button 
+                                type="button"
+                                disabled={actionLoading !== null}
+                                onClick={() => setRejectModal({ isOpen: true, clipId: clip.id })}
+                                className="p-2 rounded-lg bg-[#18181b] border border-[#3f3f46] text-[#a1a1aa] hover:text-red-400 hover:border-red-500/40 hover:bg-red-500/10 transition-all disabled:opacity-50"
+                                title="Reject Clip"
+                              >
+                                <X size={16} />
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-xs text-[#71717a] font-mono">Reviewed</span>
+                          )}
+                        </div>
+                      </td>
                     </motion.tr>
                   ))}
                 </tbody>
@@ -218,6 +292,41 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
           )}
         </div>
       </main>
+
+      {/* Reject Modal */}
+      {rejectModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-[#09090b] border border-[#27272a] rounded-2xl p-6 w-[400px] shadow-2xl">
+            <h3 className="text-lg font-medium text-[#fafafa] mb-2">Reject Submission</h3>
+            <p className="text-sm text-[#a1a1aa] mb-4">Provide a reason for rejection. This will be recorded on the submission.</p>
+            <input 
+              type="text" 
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              className="w-full bg-[#18181b] border border-[#3f3f46] rounded-xl px-4 py-2 text-sm text-[#fafafa] focus:outline-none focus:border-[#fafafa] transition-colors mb-6"
+              placeholder="e.g., Watermark visible"
+            />
+            <div className="flex justify-end space-x-3">
+              <button 
+                type="button"
+                onClick={() => setRejectModal({ isOpen: false, clipId: null })}
+                disabled={actionLoading !== null}
+                className="px-4 py-2 rounded-xl text-sm font-medium text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a] transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button 
+                type="button"
+                onClick={handleRejectConfirm}
+                disabled={actionLoading !== null}
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
+              >
+                {actionLoading === rejectModal.clipId ? "Rejecting..." : "Confirm Rejection"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

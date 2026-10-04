@@ -10,6 +10,8 @@ export async function acceptSubmission(submissionId: string) {
       data: { status: 'accepted', updated_at: new Date() }
     })
     revalidatePath('/')
+    revalidatePath('/clips')
+    revalidatePath('/clippers')
     return { success: true }
   } catch (error) {
     console.error("Failed to accept:", error)
@@ -24,6 +26,8 @@ export async function rejectSubmission(submissionId: string, reason: string = "D
       data: { status: 'rejected', reject_reason: reason, updated_at: new Date() }
     })
     revalidatePath('/')
+    revalidatePath('/clips')
+    revalidatePath('/clippers')
     return { success: true }
   } catch (error) {
     console.error("Failed to reject:", error)
