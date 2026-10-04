@@ -32,24 +32,37 @@ export default async function ClippersPage() {
 
   const activeGuildId = validGuildSettings[0].guild_id
 
-  // 3. Fetch Leaderboard Data
-  const clippers = await prisma.clippers.findMany({
-    where: { guild_id: activeGuildId },
-    orderBy: { current_score: 'desc' },
-    take: 50
+  // 3. Fetch Leaderboard Data from Submissions
+  const acceptedClips = await prisma.submissions.findMany({
+    where: { guild_id: activeGuildId, status: 'accepted' },
+    select: { user_id: true, user_name: true, current_views: true }
   })
 
-  // Format data
-  const formattedClippers = clippers.map(c => ({
-    id: c.user_id.toString(),
-    discordId: c.user_id.toString(),
-    score: c.current_score || 0,
-    wallet: c.solana_wallet || 'Not set',
-    totalClips: 0 // Could fetch this from submissions table if needed
-  }))
+  const userStats = new Map<string, { discordId: string; name: string; score: number; wallet: string; totalClips: number }>()
 
+  for (const clip of acceptedClips) {
+    const idStr = clip.user_id.toString()
+    if (!userStats.has(idStr)) {
+      userStats.set(idStr, {
+        discordId: idStr,
+        name: clip.user_name || idStr,
+        score: 0,
+        wallet: 'Not set',
+        totalClips: 0
+      })
+    }
+    const stats = userStats.get(idStr)!
+    stats.totalClips += 1
+    if (clip.current_views) {
+      stats.score += Number(clip.current_views)
+    }
+  }
+
+  // Convert to array and sort by score
+  const formattedClippers = Array.from(userStats.values()).sort((a, b) => b.score - a.score).slice(0, 50)
+  
   return <ClippersClient 
-    clippers={formattedClippers} 
+    clippers={formattedClippers.map(c => ({ id: c.discordId, ...c }))} 
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
   />
 }

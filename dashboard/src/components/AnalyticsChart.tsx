@@ -34,7 +34,7 @@ export default function AnalyticsChart({ platformData }: { platformData: { name:
           <Tooltip 
             contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', borderRadius: '12px' }}
             itemStyle={{ color: '#fafafa' }}
-            formatter={(value: number) => [value.toLocaleString(), 'Total Views']}
+            formatter={(value: any) => [Number(value).toLocaleString(), 'Total Views']}
           />
           <Legend 
             verticalAlign="bottom" 
