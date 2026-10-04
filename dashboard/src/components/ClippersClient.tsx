@@ -143,6 +143,7 @@ export default function ClippersClient({ clippers, adminProfile, activeCampaigns
                     transition={{ duration: 0.3, delay: index * 0.05 }}
                     key={clipper.id} 
                     className="border-b border-[#27272a]/50 hover:bg-[#27272a]/30 transition-colors group cursor-pointer"
+                    onClick={() => window.location.href = `/clippers/${clipper.discordId}?guild=${currentCampaign.id}`}
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-2">
