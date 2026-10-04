@@ -66,8 +66,24 @@ class ViewsJobCog(commands.Cog):
                 WHERE id = $2
             """, res.views, sub_id)
             
-            from bot.services.views.updater import check_and_announce_milestones
-            await check_and_announce_milestones(self.bot, conn, row, res.views)
+            if row['status'] == 'pending' and row['admin_message_id']:
+                settings = await conn.fetchrow("SELECT admin_channel_id FROM guild_settings WHERE guild_id = $1", row['guild_id'])
+                if settings and settings['admin_channel_id']:
+                    ch = self.bot.get_channel(settings['admin_channel_id'])
+                    if ch:
+                        try:
+                            msg = await ch.fetch_message(row['admin_message_id'])
+                            embed = msg.embeds[0]
+                            for idx, field in enumerate(embed.fields):
+                                if field.name in ("Views", "Views at submit"):
+                                    embed.set_field_at(idx, name="Views at submit", value=f"{res.views:,}", inline=True)
+                                    break
+                            await msg.edit(embed=embed)
+                        except Exception:
+                            pass
+            elif row['status'] == 'accepted':
+                from bot.services.views.updater import check_and_announce_milestones
+                await check_and_announce_milestones(self.bot, conn, row, res.views)
             
         except ViewUnavailable as e:
             log.warning(f"ViewUnavailable for {url}: {e}")
@@ -152,8 +168,24 @@ class ViewsJobCog(commands.Cog):
                     WHERE id = $2
                 """, views, row['id'])
                 
-                from bot.services.views.updater import check_and_announce_milestones
-                await check_and_announce_milestones(self.bot, conn, row, views)
+                if row['status'] == 'pending' and row['admin_message_id']:
+                    settings = await conn.fetchrow("SELECT admin_channel_id FROM guild_settings WHERE guild_id = $1", row['guild_id'])
+                    if settings and settings['admin_channel_id']:
+                        ch = self.bot.get_channel(settings['admin_channel_id'])
+                        if ch:
+                            try:
+                                msg = await ch.fetch_message(row['admin_message_id'])
+                                embed = msg.embeds[0]
+                                for idx, field in enumerate(embed.fields):
+                                    if field.name in ("Views", "Views at submit"):
+                                        embed.set_field_at(idx, name="Views at submit", value=f"{views:,}", inline=True)
+                                        break
+                                await msg.edit(embed=embed)
+                            except Exception:
+                                pass
+                elif row['status'] == 'accepted':
+                    from bot.services.views.updater import check_and_announce_milestones
+                    await check_and_announce_milestones(self.bot, conn, row, views)
                 
             for vid in video_ids:
                 if vid not in found_ids:

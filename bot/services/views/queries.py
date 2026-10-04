@@ -4,9 +4,9 @@ def build_refresh_query(refresh_hours: int, max_age_days: int) -> str:
         max_age_sql = f"AND created_at >= now() - interval '{max_age_days} days'"
         
     return f"""
-        SELECT id, guild_id, user_id, user_name, url, platform, current_views, views_fail_count, views_status, last_milestone
+        SELECT id, guild_id, user_id, user_name, url, platform, current_views, views_fail_count, views_status, last_milestone, status, admin_message_id
         FROM submissions
-        WHERE status = 'accepted'
+        WHERE status IN ('accepted', 'pending')
         {max_age_sql}
         AND (
             views_updated_at IS NULL
