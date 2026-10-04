@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: { error?: s
   // Fetch valid guilds from the database that the user is an admin of
   const validGuildSettings = await prisma.guild_settings.findMany({
     where: {
-      guild_id: { in: userAdminGuilds }
+      guild_id: { in: userAdminGuilds.map(id => BigInt(id)) }
     }
   })
 

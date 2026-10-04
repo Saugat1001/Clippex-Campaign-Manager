@@ -11,8 +11,8 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, profile, account }) {
-      if (profile) {
-        token.id = profile.id
+      if (account && account.providerAccountId) {
+        token.id = account.providerAccountId
       }
       
       // Fetch user's guilds on initial sign in
