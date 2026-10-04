@@ -18,7 +18,7 @@ export default async function Page() {
     select: { current_views: true }
   })
   
-  let totalViews = 0n
+  let totalViews = BigInt(0)
   for (const clip of acceptedClips) {
     if (clip.current_views) totalViews += clip.current_views
   }
