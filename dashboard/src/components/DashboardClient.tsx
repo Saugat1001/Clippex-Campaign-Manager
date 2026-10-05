@@ -13,7 +13,7 @@ export interface DashboardProps {
   totalCampaignViews: string;
   totalAcceptedClips: number;
   pendingReviewQueue: number;
-  platformData: { name: string; value: number }[];
+  chartData: { name: string; value: number }[];
   adminProfile: { name: string; image: string };
   activeCampaigns: { id: string; name: string; icon: string }[];
   currentCampaign: { id: string; name: string; icon: string };
@@ -32,7 +32,7 @@ export default function DashboardClient({
   totalAcceptedClips, 
   pendingReviewQueue, 
   recentSubmissions,
-  platformData,
+  chartData,
   adminProfile,
   activeCampaigns,
   currentCampaign
@@ -274,10 +274,10 @@ export default function DashboardClient({
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} 
               className="lg:col-span-2 glass-panel p-10 flex flex-col items-center justify-center text-center min-h-[450px]">
               <div className="w-full flex justify-between items-center mb-6">
-                <h3 className="text-lg md:text-xl font-medium text-[#fafafa] tracking-tight">Platform Distribution</h3>
+                <h3 className="text-lg md:text-xl font-medium text-[#fafafa] tracking-tight">Top Clippers by Views</h3>
                 <span className="text-xs text-[#a1a1aa] bg-[#27272a] px-3 py-1 rounded-full">Total Views</span>
               </div>
-              <AnalyticsChart platformData={platformData} />
+              <AnalyticsChart chartData={chartData} />
             </motion.div>
             
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.5 }}

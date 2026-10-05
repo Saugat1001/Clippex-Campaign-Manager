@@ -59,23 +59,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     where: { status: 'pending', guild_id: activeGuildId }
   })
 
-  // Calculate total campaign views and platform distribution
+  // Calculate total campaign views and clipper views distribution
   const acceptedClips = await prisma.submissions.findMany({
     where: { status: 'accepted', guild_id: activeGuildId },
-    select: { current_views: true, platform: true }
+    select: { current_views: true, user_name: true }
   })
   
-  const platformViews: Record<string, number> = {}
+  const clipperViews: Record<string, number> = {}
   let totalViews = BigInt(0)
   for (const clip of acceptedClips) {
     if (clip.current_views) {
       totalViews += clip.current_views
-      const p = clip.platform.charAt(0).toUpperCase() + clip.platform.slice(1)
-      platformViews[p] = (platformViews[p] || 0) + Number(clip.current_views)
+      const name = clip.user_name || 'Unknown'
+      clipperViews[name] = (clipperViews[name] || 0) + Number(clip.current_views)
     }
   }
 
-  const platformData = Object.entries(platformViews).map(([name, value]) => ({ name, value }))
+  // Sort by highest views and take top 10 to keep the chart clean
+  const chartData = Object.entries(clipperViews)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10)
   
   // Format views (e.g. 1.2M, 340k)
   const formatViews = (views: bigint) => {
@@ -117,7 +121,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       totalAcceptedClips={totalAcceptedClips}
       pendingReviewQueue={pendingReviewQueue}
       recentSubmissions={recentSubmissions}
-      platformData={platformData}
+      chartData={chartData}
       adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
       activeCampaigns={activeCampaigns}
       currentCampaign={currentCampaign}

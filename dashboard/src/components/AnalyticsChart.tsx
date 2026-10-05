@@ -1,11 +1,9 @@
 "use client";
 
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Legend, Cell } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 
-export default function AnalyticsChart({ platformData }: { platformData: { name: string, value: number }[] }) {
-  const COLORS = ['#fafafa', '#a1a1aa', '#3f3f46'];
-  
-  if (!platformData || platformData.length === 0 || platformData.every(d => d.value === 0)) {
+export default function AnalyticsChart({ chartData }: { chartData: { name: string, value: number }[] }) {
+  if (!chartData || chartData.length === 0 || chartData.every(d => d.value === 0)) {
     return (
       <div className="w-full h-full min-h-[300px] flex items-center justify-center">
         <p className="text-[#a1a1aa] text-sm">Not enough data to generate chart</p>
@@ -16,8 +14,8 @@ export default function AnalyticsChart({ platformData }: { platformData: { name:
   return (
     <div className="w-full h-full min-h-[300px] flex items-center justify-center">
       <ResponsiveContainer width="100%" height={300}>
-        <BarChart
-          data={platformData}
+        <LineChart
+          data={chartData}
           margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
@@ -38,15 +36,18 @@ export default function AnalyticsChart({ platformData }: { platformData: { name:
           <Tooltip 
             contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', borderRadius: '12px' }}
             itemStyle={{ color: '#fafafa' }}
-            cursor={{ fill: '#27272a', opacity: 0.4 }}
+            cursor={{ stroke: '#27272a', strokeWidth: 2, strokeDasharray: '5 5' }}
             formatter={(value: any) => [Number(value).toLocaleString(), 'Total Views']}
           />
-          <Bar dataKey="value" radius={[6, 6, 0, 0]}>
-            {platformData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-            ))}
-          </Bar>
-        </BarChart>
+          <Line 
+            type="monotone" 
+            dataKey="value" 
+            stroke="#fafafa" 
+            strokeWidth={3}
+            dot={{ fill: '#09090b', stroke: '#fafafa', strokeWidth: 2, r: 4 }}
+            activeDot={{ fill: '#fafafa', stroke: '#09090b', strokeWidth: 2, r: 6 }}
+          />
+        </LineChart>
       </ResponsiveContainer>
     </div>
   );
