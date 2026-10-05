@@ -20,7 +20,7 @@ class ClippexBot(commands.Bot):
         await db.run_migrations()
 
         # Load cogs
-        cogs = ['bot.cogs.setup', 'bot.cogs.submit', 'bot.cogs.mysubmissions', 'bot.cogs.admin', 'bot.cogs.jobs', 'bot.cogs.views_job', 'bot.cogs.web']
+        cogs = ['bot.cogs.setup', 'bot.cogs.submit', 'bot.cogs.mysubmissions', 'bot.cogs.admin', 'bot.cogs.jobs', 'bot.cogs.views_job', 'bot.cogs.web', 'bot.cogs.leveling']
         for cog in cogs:
             await self.load_extension(cog)
 
