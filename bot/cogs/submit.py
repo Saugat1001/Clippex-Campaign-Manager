@@ -127,13 +127,18 @@ class SubmitCog(commands.Cog):
             return
             
         settings = await get_guild_settings(message.guild.id)
-        if not settings or not settings.get('submit_channel_id'):
+        if not settings:
             return
             
-        if message.channel.id == settings['submit_channel_id']:
+        restricted_channels = []
+        if settings.get('submit_channel_id'):
+            restricted_channels.append(settings['submit_channel_id'])
+        if settings.get('milestone_channel_id'):
+            restricted_channels.append(settings['milestone_channel_id'])
+            
+        if message.channel.id in restricted_channels:
             try:
                 await message.delete()
-                # Optional: await message.author.send("Chatting is not allowed in the submit channel. Please only use the `/submit` command!")
             except discord.Forbidden:
                 pass
 
