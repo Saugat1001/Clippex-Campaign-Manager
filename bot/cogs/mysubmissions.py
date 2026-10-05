@@ -182,6 +182,7 @@ class MySubmissionsCog(commands.Cog):
             await interaction.followup.send(embed=embed, view=view)
 
     @app_commands.command(name="leaderboard", description="[Admin] View the top clippers by total views!")
+    @app_commands.default_permissions(manage_guild=True)
     async def leaderboard(self, interaction: discord.Interaction):
         await interaction.response.defer()
         
@@ -230,7 +231,7 @@ class MySubmissionsCog(commands.Cog):
 
     @app_commands.command(name="rank", description="Check your global rank based on total views!")
     async def rank(self, interaction: discord.Interaction):
-        await interaction.response.defer()
+        await interaction.response.defer(ephemeral=True)
 
         async with db.pool.acquire() as conn:
             row = await conn.fetchrow("""
