@@ -59,27 +59,33 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     where: { status: 'pending', guild_id: activeGuildId }
   })
 
-  // Calculate total campaign views and clipper views distribution
+  // Calculate total campaign views and views over time
   const acceptedClips = await prisma.submissions.findMany({
     where: { status: 'accepted', guild_id: activeGuildId },
-    select: { current_views: true, user_name: true }
+    select: { current_views: true, created_at: true }
   })
   
-  const clipperViews: Record<string, number> = {}
+  const dateViews: Record<string, number> = {}
   let totalViews = BigInt(0)
   for (const clip of acceptedClips) {
     if (clip.current_views) {
       totalViews += clip.current_views
-      const name = clip.user_name || 'Unknown'
-      clipperViews[name] = (clipperViews[name] || 0) + Number(clip.current_views)
+      if (clip.created_at) {
+        // Group by YYYY-MM-DD for correct sorting
+        const dateStr = clip.created_at.toISOString().split('T')[0]
+        dateViews[dateStr] = (dateViews[dateStr] || 0) + Number(clip.current_views)
+      }
     }
   }
 
-  // Sort by highest views and take top 10 to keep the chart clean
-  const chartData = Object.entries(clipperViews)
-    .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 10)
+  // Sort chronologically and format dates for the chart
+  const chartData = Object.entries(dateViews)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([dateStr, value]) => {
+      const d = new Date(dateStr);
+      const name = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return { name, value };
+    })
   
   // Format views (e.g. 1.2M, 340k)
   const formatViews = (views: bigint) => {
