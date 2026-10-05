@@ -56,6 +56,22 @@ async def sync_member_rank_role(guild: discord.Guild, member: discord.Member, to
         if target_role and not has_target:
             await member.add_roles(target_role, reason="Rank role update")
             log.info(f"🎉 Awarded {target_role.name} to {member.display_name}!")
+            
+            async with db.pool.acquire() as conn:
+                settings = await conn.fetchrow("SELECT milestone_channel_id FROM guild_settings WHERE guild_id = $1", guild.id)
+                
+            if settings and settings['milestone_channel_id']:
+                channel = guild.get_channel(settings['milestone_channel_id'])
+                if channel:
+                    embed = discord.Embed(
+                        title="🎉 Rank Up!",
+                        description=f"Congratulations {member.mention}! You've reached **{total_views:,}** views and earned the **{target_role.name}** rank! 📈",
+                        color=target_role.color
+                    )
+                    try:
+                        await channel.send(embed=embed)
+                    except discord.Forbidden:
+                        pass
     except discord.Forbidden:
         log.error(f"Missing permissions to assign rank roles in {guild.name}")
 
