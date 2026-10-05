@@ -26,6 +26,7 @@ export default function AnalyticsChart({ chartData }: { chartData: { name: strin
             tickMargin={10}
             tickLine={false}
             axisLine={false}
+            padding={{ left: 30, right: 30 }}
           />
           <YAxis 
             stroke="#a1a1aa" 
