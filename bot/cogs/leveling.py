@@ -26,7 +26,8 @@ class LevelingCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="profile", description="View your clipper profile, level, and stats!")
+    @app_commands.command(name="profile", description="View a clipper's profile, level, and stats!")
+    @app_commands.describe(user="The clipper whose profile you want to view")
     async def profile(self, interaction: discord.Interaction, user: discord.Member = None):
         target = user or interaction.user
         await interaction.response.defer()
