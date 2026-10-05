@@ -78,13 +78,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     }
   }
 
-  // Sort chronologically and format dates for the chart
+  // Sort chronologically and format dates for the chart (Cumulative)
+  let cumulativeViews = 0;
   const chartData = Object.entries(dateViews)
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([dateStr, value]) => {
+      cumulativeViews += value;
       const d = new Date(dateStr);
       const name = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      return { name, value };
+      return { name, value: cumulativeViews };
     })
   
   // Format views (e.g. 1.2M, 340k)
