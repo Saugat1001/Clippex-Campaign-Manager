@@ -137,7 +137,10 @@ class LevelingCog(commands.Cog):
                 
             member = guild.get_member(row['user_id'])
             if not member:
-                continue
+                try:
+                    member = await guild.fetch_member(row['user_id'])
+                except discord.NotFound:
+                    continue
                 
             views = row['total_views'] or 0
             await sync_member_rank_role(guild, member, views)
