@@ -19,6 +19,7 @@ model guild_settings {
   updated_at           DateTime? @default(now()) @db.Timestamptz(6)
   milestone_channel_id BigInt?
   submissions_enabled  Boolean?  @default(true)
+  submit_channel_id    BigInt?
 }
 
 model submissions {

@@ -39,6 +39,14 @@ async def check_clipper(interaction: discord.Interaction) -> bool:
             await interaction.followup.send(msg, ephemeral=True)
         return False
         
+    if settings.get('submit_channel_id') and interaction.channel_id != settings['submit_channel_id']:
+        msg = f"❌ You can only submit clips in <#{settings['submit_channel_id']}>!"
+        if not interaction.response.is_done():
+            await interaction.response.send_message(msg, ephemeral=True)
+        else:
+            await interaction.followup.send(msg, ephemeral=True)
+        return False
+        
     return True
 
 async def process_submission(interaction: discord.Interaction, url: str, settings: dict) -> str:
@@ -112,6 +120,23 @@ class BulkSubmitModal(discord.ui.Modal, title="Bulk Submit Clips"):
 class SubmitCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        if message.author.bot or not message.guild:
+            return
+            
+        settings = await get_guild_settings(message.guild.id)
+        if not settings or not settings.get('submit_channel_id'):
+            return
+            
+        if message.channel.id == settings['submit_channel_id']:
+            try:
+                await message.delete()
+                # Optional: await message.author.send("Chatting is not allowed in the submit channel. Please only use the `/submit` command!")
+            except discord.Forbidden:
+                pass
+
 
     @app_commands.command(name="submit", description="Submit a video clip for review.")
     @app_commands.describe(link="The YouTube, TikTok, or Instagram video link")
