@@ -16,19 +16,21 @@ export default function AnalyticsChart({ chartData }: { chartData: { name: strin
       <ResponsiveContainer width="100%" height={300}>
         <LineChart
           data={chartData}
-          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+          margin={{ top: 20, right: 30, left: 20, bottom: 15 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
           <XAxis 
             dataKey="name" 
             stroke="#a1a1aa" 
             tick={{ fill: '#a1a1aa', fontSize: 12 }} 
+            tickMargin={10}
             tickLine={false}
             axisLine={false}
           />
           <YAxis 
             stroke="#a1a1aa" 
             tick={{ fill: '#a1a1aa', fontSize: 12 }} 
+            tickMargin={10}
             tickLine={false}
             axisLine={false}
             tickFormatter={(value) => value >= 1000 ? `${(value/1000).toFixed(1)}k` : value}
