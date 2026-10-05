@@ -16,9 +16,54 @@ def get_xp_for_level(level: int) -> int:
     """Calculate total views needed for a specific level"""
     return ((level - 1) ** 2) * 1000
 
+from discord.ext import commands, tasks
+
+RANK_ROLES = [
+    {"name": "Grandmaster", "views": 5_000_000, "color": discord.Color.red()},
+    {"name": "Diamond Clipper", "views": 1_000_000, "color": discord.Color.teal()},
+    {"name": "Platinum Clipper", "views": 500_000, "color": discord.Color.light_grey()},
+    {"name": "Gold Clipper", "views": 100_000, "color": discord.Color.gold()},
+    {"name": "Silver Clipper", "views": 50_000, "color": discord.Color.dark_grey()},
+    {"name": "Bronze Clipper", "views": 10_000, "color": discord.Color.orange()},
+]
+
+async def sync_member_rank_role(guild: discord.Guild, member: discord.Member, total_views: int):
+    target_role_info = next((r for r in RANK_ROLES if total_views >= r["views"]), None)
+            
+    target_role = None
+    if target_role_info:
+        target_role = discord.utils.get(guild.roles, name=target_role_info["name"])
+        if not target_role:
+            try:
+                target_role = await guild.create_role(
+                    name=target_role_info["name"], 
+                    color=target_role_info["color"],
+                    hoist=True,
+                    reason="Created missing rank role"
+                )
+            except discord.Forbidden:
+                log.error(f"Missing permissions to create role {target_role_info['name']} in {guild.name}")
+                return
+                
+    rank_role_names = [r["name"] for r in RANK_ROLES]
+    roles_to_remove = [r for r in member.roles if r.name in rank_role_names and (not target_role or r.id != target_role.id)]
+    has_target = target_role and target_role in member.roles
+    
+    try:
+        if roles_to_remove:
+            await member.remove_roles(*roles_to_remove, reason="Rank role update")
+        if target_role and not has_target:
+            await member.add_roles(target_role, reason="Rank role update")
+    except discord.Forbidden:
+        log.error(f"Missing permissions to assign rank roles in {guild.name}")
+
 class LevelingCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.rank_sync_task.start()
+        
+    def cog_unload(self):
+        self.rank_sync_task.cancel()
 
     @app_commands.command(name="profile", description="View a clipper's profile, level, and stats!")
     @app_commands.describe(user="The clipper whose profile you want to view")
@@ -64,6 +109,37 @@ class LevelingCog(commands.Cog):
         
         embed.add_field(name=f"Progress to Level {current_level + 1}", value=f"{progress_bar}\n({views_into_level:,} / {views_needed:,} views)", inline=False)
         await interaction.followup.send(embed=embed)
+        
+        # Also sync their role while they view their profile
+        if isinstance(target, discord.Member):
+            await sync_member_rank_role(interaction.guild, target, views)
+
+    @tasks.loop(hours=1.0)
+    async def rank_sync_task(self):
+        """Periodically syncs rank roles for all clippers across all guilds."""
+        async with db.pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT guild_id, user_id, SUM(current_views) as total_views
+                FROM submissions
+                WHERE status = 'accepted'
+                GROUP BY guild_id, user_id
+            """)
+            
+        for row in rows:
+            guild = self.bot.get_guild(row['guild_id'])
+            if not guild:
+                continue
+                
+            member = guild.get_member(row['user_id'])
+            if not member:
+                continue
+                
+            views = row['total_views'] or 0
+            await sync_member_rank_role(guild, member, views)
+
+    @rank_sync_task.before_loop
+    async def before_rank_sync(self):
+        await self.bot.wait_until_ready()
 
 async def setup(bot):
     await bot.add_cog(LevelingCog(bot))
