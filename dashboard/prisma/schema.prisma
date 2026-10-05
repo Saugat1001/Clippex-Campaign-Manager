@@ -20,6 +20,7 @@ model guild_settings {
   milestone_channel_id BigInt?
   submissions_enabled  Boolean?  @default(true)
   submit_channel_id    BigInt?
+  strict_channels      BigInt[]
 }
 
 model submissions {

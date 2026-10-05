@@ -135,6 +135,8 @@ class SubmitCog(commands.Cog):
             restricted_channels.append(settings['submit_channel_id'])
         if settings.get('milestone_channel_id'):
             restricted_channels.append(settings['milestone_channel_id'])
+        if settings.get('strict_channels'):
+            restricted_channels.extend(settings['strict_channels'])
             
         if message.channel.id in restricted_channels:
             try:

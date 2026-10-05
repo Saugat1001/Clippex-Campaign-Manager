@@ -449,5 +449,45 @@ class ConfirmDeleteView(discord.ui.View):
         self.stop()
         await interaction.response.edit_message(content="❌ Cancelled.", view=None)
 
+    @app_commands.command(name="stop", description="Stop users from chatting in a specific channel")
+    @app_commands.describe(channel="The channel to restrict")
+    async def stop_chatting(self, interaction: discord.Interaction, channel: discord.TextChannel):
+        await interaction.response.defer(ephemeral=True)
+        async with db.pool.acquire() as conn:
+            settings = await conn.fetchrow("SELECT strict_channels FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            if not settings:
+                await interaction.followup.send("Please run `/setup` first!")
+                return
+            
+            strict_channels = settings['strict_channels'] or []
+            if channel.id in strict_channels:
+                await interaction.followup.send(f"❌ <#{channel.id}> is already in the restricted list.")
+                return
+                
+            strict_channels.append(channel.id)
+            await conn.execute("UPDATE guild_settings SET strict_channels = $1 WHERE guild_id = $2", strict_channels, interaction.guild_id)
+            
+        await interaction.followup.send(f"✅ The Anti-Chatting system is now actively deleting messages in <#{channel.id}>.")
+
+    @app_commands.command(name="allow", description="Allow users to chat in a restricted channel again")
+    @app_commands.describe(channel="The channel to unrestrict")
+    async def allow_chatting(self, interaction: discord.Interaction, channel: discord.TextChannel):
+        await interaction.response.defer(ephemeral=True)
+        async with db.pool.acquire() as conn:
+            settings = await conn.fetchrow("SELECT strict_channels FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            if not settings:
+                await interaction.followup.send("Please run `/setup` first!")
+                return
+            
+            strict_channels = settings['strict_channels'] or []
+            if channel.id not in strict_channels:
+                await interaction.followup.send(f"❌ <#{channel.id}> is not in the restricted list.")
+                return
+                
+            strict_channels.remove(channel.id)
+            await conn.execute("UPDATE guild_settings SET strict_channels = $1 WHERE guild_id = $2", strict_channels, interaction.guild_id)
+            
+        await interaction.followup.send(f"✅ <#{channel.id}> is now unlocked. Users can chat normally.")
+
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))
