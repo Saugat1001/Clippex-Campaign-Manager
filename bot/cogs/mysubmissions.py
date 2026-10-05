@@ -6,6 +6,7 @@ from bot.views.pagination import PaginationView
 from bot.services.urls import normalize_url
 import asyncpg
 import logging
+from bot.cogs.admin import is_admin
 
 log = logging.getLogger(__name__)
 
@@ -180,9 +181,13 @@ class MySubmissionsCog(commands.Cog):
             view = MySubmissionsPaginationView(get_page, count, pending_subs)
             await interaction.followup.send(embed=embed, view=view)
 
-    @app_commands.command(name="leaderboard", description="View the top clippers by total views!")
+    @app_commands.command(name="leaderboard", description="[Admin] View the top clippers by total views!")
     async def leaderboard(self, interaction: discord.Interaction):
         await interaction.response.defer()
+        
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
+            return
         
         async with db.pool.acquire() as conn:
             rows = await conn.fetch("""
@@ -221,6 +226,54 @@ class MySubmissionsCog(commands.Cog):
                 inline=False
             )
             
+        await interaction.followup.send(embed=embed)
+
+    @app_commands.command(name="rank", description="Check your global rank based on total views!")
+    async def rank(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+
+        async with db.pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                WITH user_stats AS (
+                    SELECT 
+                        user_id,
+                        MAX(user_name) as display_name,
+                        SUM(current_views) as total_views,
+                        COUNT(*) as total_clips
+                    FROM submissions
+                    WHERE guild_id = $1 AND status = 'accepted'
+                    GROUP BY user_id
+                ),
+                ranked_users AS (
+                    SELECT 
+                        user_id,
+                        display_name,
+                        total_views,
+                        total_clips,
+                        RANK() OVER(ORDER BY total_views DESC NULLS LAST) as rank
+                    FROM user_stats
+                )
+                SELECT * FROM ranked_users WHERE user_id = $2
+            """, interaction.guild_id, interaction.user.id)
+
+        if not row:
+            await interaction.followup.send("You don't have any accepted clips yet! Keep clipping! 🎬")
+            return
+
+        rank = row['rank']
+        views = row['total_views'] or 0
+        clips = row['total_clips'] or 0
+
+        medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else "🏅"
+        
+        embed = discord.Embed(
+            title=f"{medal} Your Global Rank",
+            description=f"You are currently ranked **#{rank}** in the server!",
+            color=discord.Color.blurple()
+        )
+        embed.add_field(name="Total Views", value=f"{views:,}", inline=True)
+        embed.add_field(name="Total Clips", value=f"{clips}", inline=True)
+        
         await interaction.followup.send(embed=embed)
 
 async def setup(bot):
