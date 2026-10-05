@@ -52,8 +52,10 @@ async def sync_member_rank_role(guild: discord.Guild, member: discord.Member, to
     try:
         if roles_to_remove:
             await member.remove_roles(*roles_to_remove, reason="Rank role update")
+            log.info(f"Removed old rank roles from {member.display_name}")
         if target_role and not has_target:
             await member.add_roles(target_role, reason="Rank role update")
+            log.info(f"🎉 Awarded {target_role.name} to {member.display_name}!")
     except discord.Forbidden:
         log.error(f"Missing permissions to assign rank roles in {guild.name}")
 
@@ -124,6 +126,9 @@ class LevelingCog(commands.Cog):
                 WHERE status = 'accepted'
                 GROUP BY guild_id, user_id
             """)
+            
+        if rows:
+            log.info(f"🔄 Background Task: Syncing rank roles for {len(rows)} clippers...")
             
         for row in rows:
             guild = self.bot.get_guild(row['guild_id'])
