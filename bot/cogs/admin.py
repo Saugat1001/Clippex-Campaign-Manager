@@ -392,6 +392,20 @@ class AdminCog(commands.Cog):
             f"Submissions are now {status} for this server.",
             ephemeral=True
         )
+
+    @app_commands.command(name="send", description="Send a message to a channel as the bot")
+    @app_commands.describe(message="The message to send", channel="The channel to send the message in (defaults to current)")
+    async def send_msg(self, interaction: discord.Interaction, message: str, channel: discord.TextChannel = None):
+        target_channel = channel or interaction.channel
+        await interaction.response.defer(ephemeral=True)
+        try:
+            await target_channel.send(message)
+            await interaction.followup.send(f"✅ Message sent to {target_channel.mention}", ephemeral=True)
+        except discord.Forbidden:
+            await interaction.followup.send("❌ I do not have permission to send messages in that channel.", ephemeral=True)
+        except Exception as e:
+            await interaction.followup.send(f"❌ Error: {e}", ephemeral=True)
+
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
         super().__init__(timeout=30)
