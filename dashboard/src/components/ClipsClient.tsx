@@ -204,6 +204,7 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Clipper Name</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Platform</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Date</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Views</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Link</th>
                     <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Actions</th>
@@ -241,6 +242,9 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
                             {clip.rejectReason}
                           </span>
                         )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="text-sm text-[#a1a1aa]">{clip.date}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <span className="text-sm font-medium text-[#fafafa]">{Number(clip.views).toLocaleString()}</span>
