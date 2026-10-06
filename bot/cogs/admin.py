@@ -403,12 +403,28 @@ class AdminCog(commands.Cog):
         )
 
     @app_commands.command(name="send", description="Send a message to a channel as the bot")
-    @app_commands.describe(message="The message to send", channel="The channel to send the message in (defaults to current)")
-    async def send_msg(self, interaction: discord.Interaction, message: str, channel: discord.TextChannel = None):
+    @app_commands.describe(
+        message="The message to send", 
+        channel="The channel to send the message in (defaults to current)",
+        reply_to_id="Optional: The ID of a message to reply to"
+    )
+    async def send_msg(self, interaction: discord.Interaction, message: str, channel: discord.TextChannel = None, reply_to_id: str = None):
         target_channel = channel or interaction.channel
         await interaction.response.defer(ephemeral=True)
         try:
-            await target_channel.send(message)
+            target_message = None
+            if reply_to_id:
+                try:
+                    target_message = await target_channel.fetch_message(int(reply_to_id))
+                except (ValueError, discord.NotFound, discord.HTTPException):
+                    await interaction.followup.send(f"❌ Could not find a message with ID `{reply_to_id}` in {target_channel.mention}.", ephemeral=True)
+                    return
+
+            if target_message:
+                await target_message.reply(message)
+            else:
+                await target_channel.send(message)
+                
             await interaction.followup.send(f"✅ Message sent to {target_channel.mention}", ephemeral=True)
         except discord.Forbidden:
             await interaction.followup.send("❌ I do not have permission to send messages in that channel.", ephemeral=True)
