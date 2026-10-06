@@ -508,7 +508,7 @@ class AdminCog(commands.Cog):
             
             await conn.execute("""
                 UPDATE guild_settings 
-                SET budget_limit = $1, budget_cpm = $2, budget_currency = $3, budget_channel_id = $4
+                SET budget_limit = $1, budget_cpm = $2, budget_currency = $3, budget_channel_id = $4, budget_finished = false
                 WHERE guild_id = $5
             """, total_budget, cpm, currency, channel.id, interaction.guild_id)
             

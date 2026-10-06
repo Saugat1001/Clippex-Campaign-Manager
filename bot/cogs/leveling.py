@@ -144,7 +144,7 @@ class LevelingCog(commands.Cog):
             """)
             
             guild_settings = await conn.fetch("""
-                SELECT guild_id, budget_limit, budget_cpm, budget_currency, budget_channel_id
+                SELECT guild_id, budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, clipper_role_id, milestone_channel_id
                 FROM guild_settings
                 WHERE budget_channel_id IS NOT NULL
             """)
@@ -182,6 +182,9 @@ class LevelingCog(commands.Cog):
             limit = gs['budget_limit']
             cpm = gs['budget_cpm']
             curr = gs['budget_currency'] or "$"
+            finished = gs.get('budget_finished', False)
+            clipper_role = gs.get('clipper_role_id')
+            milestone_channel = gs.get('milestone_channel_id')
             
             if not limit or not cpm:
                 continue
@@ -204,6 +207,17 @@ class LevelingCog(commands.Cog):
                     log.info(f"Updated budget channel in {guild.name} to {new_name}")
                 except Exception as e:
                     log.error(f"Cannot edit budget channel in {guild.name}: {e}")
+                    
+            if spent >= limit and not finished and milestone_channel:
+                m_channel = guild.get_channel(milestone_channel)
+                if m_channel:
+                    role_mention = f"<@&{clipper_role}>" if clipper_role else "@everyone"
+                    try:
+                        await m_channel.send(f"🚨 **Attention {role_mention}!** 🚨\n\nThe Total Budget for this Campaign ({curr}{limit:,.0f}) has been completely used up! Thank you everyone for your amazing clips! 🎉")
+                        async with db.pool.acquire() as conn:
+                            await conn.execute("UPDATE guild_settings SET budget_finished = true WHERE guild_id = $1", guild_id)
+                    except discord.Forbidden:
+                        pass
 
     @rank_sync_task.before_loop
     async def before_rank_sync(self):
