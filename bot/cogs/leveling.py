@@ -143,11 +143,26 @@ class LevelingCog(commands.Cog):
                 GROUP BY guild_id, user_id
             """)
             
+            guild_settings = await conn.fetch("""
+                SELECT guild_id, budget_limit, budget_cpm, budget_currency, budget_channel_id
+                FROM guild_settings
+                WHERE budget_channel_id IS NOT NULL
+            """)
+            
         if rows:
             log.info(f"🔄 Background Task: Syncing rank roles for {len(rows)} clippers...")
             
+        guild_totals = {}
+            
         for row in rows:
-            guild = self.bot.get_guild(row['guild_id'])
+            guild_id = row['guild_id']
+            views = row['total_views'] or 0
+            
+            if guild_id not in guild_totals:
+                guild_totals[guild_id] = 0
+            guild_totals[guild_id] += views
+            
+            guild = self.bot.get_guild(guild_id)
             if not guild:
                 continue
                 
@@ -158,8 +173,37 @@ class LevelingCog(commands.Cog):
                 except discord.NotFound:
                     continue
                 
-            views = row['total_views'] or 0
             await sync_member_rank_role(guild, member, views)
+            
+        # Update budget channels
+        for gs in guild_settings:
+            guild_id = gs['guild_id']
+            channel_id = gs['budget_channel_id']
+            limit = gs['budget_limit']
+            cpm = gs['budget_cpm']
+            curr = gs['budget_currency'] or "$"
+            
+            if not limit or not cpm:
+                continue
+                
+            guild = self.bot.get_guild(guild_id)
+            if not guild:
+                continue
+                
+            channel = guild.get_channel(channel_id)
+            if not channel:
+                continue
+                
+            total_views = guild_totals.get(guild_id, 0)
+            spent = (total_views / 1000) * cpm
+            
+            new_name = f"💰 Budget: {curr}{spent:,.0f} / {curr}{limit:,.0f}"
+            if channel.name != new_name:
+                try:
+                    await channel.edit(name=new_name)
+                    log.info(f"Updated budget channel in {guild.name} to {new_name}")
+                except Exception as e:
+                    log.error(f"Cannot edit budget channel in {guild.name}: {e}")
 
     @rank_sync_task.before_loop
     async def before_rank_sync(self):

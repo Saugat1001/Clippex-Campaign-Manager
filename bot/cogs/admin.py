@@ -489,5 +489,46 @@ class ConfirmDeleteView(discord.ui.View):
             
         await interaction.followup.send(f"✅ <#{channel.id}> is now unlocked. Users can chat normally.")
 
+    @app_commands.command(name="set_budget", description="Set a campaign budget and CPM rate to create a live tracker channel.")
+    @app_commands.describe(
+        total_budget="Total budget amount (e.g. 5000)", 
+        cpm="How much you pay per 1,000 views (e.g. 1.50)",
+        currency="Currency symbol (default is $)"
+    )
+    async def set_budget(self, interaction: discord.Interaction, total_budget: float, cpm: float, currency: str = "$"):
+        await interaction.response.defer(ephemeral=True)
+        async with db.pool.acquire() as conn:
+            settings = await conn.fetchrow("SELECT budget_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            if not settings:
+                await interaction.followup.send("Please run `/setup` first!")
+                return
+                
+            channel_id = settings['budget_channel_id']
+            channel = None
+            if channel_id:
+                channel = interaction.guild.get_channel(channel_id)
+                
+            if not channel:
+                overwrites = {
+                    interaction.guild.default_role: discord.PermissionOverwrite(connect=False)
+                }
+                try:
+                    channel = await interaction.guild.create_voice_channel(
+                        name=f"💰 Budget: {currency}0 / {currency}{total_budget:,.0f}",
+                        overwrites=overwrites,
+                        position=0
+                    )
+                except discord.Forbidden:
+                    await interaction.followup.send("❌ I am missing 'Manage Channels' permission to create the budget tracker.")
+                    return
+            
+            await conn.execute("""
+                UPDATE guild_settings 
+                SET budget_limit = $1, budget_cpm = $2, budget_currency = $3, budget_channel_id = $4
+                WHERE guild_id = $5
+            """, total_budget, cpm, currency, channel.id, interaction.guild_id)
+            
+        await interaction.followup.send(f"✅ Budget tracker created! The channel will automatically update every hour based on total server views.")
+
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))
