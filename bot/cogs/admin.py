@@ -642,6 +642,69 @@ class AdminCog(commands.Cog):
 
             await interaction.followup.send(msg)
 
+    @app_commands.command(name="talk", description="[Admin] Make the bot join a voice channel and speak a message")
+    @app_commands.describe(channel="The voice channel to join", message="The message to speak")
+    @app_commands.default_permissions(manage_guild=True)
+    async def talk(self, interaction: discord.Interaction, channel: discord.VoiceChannel, message: str):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+
+        import os
+        import asyncio
+        from gtts import gTTS
+
+        # Generate audio file
+        filename = f"tts_{interaction.id}.mp3"
+        try:
+            tts = gTTS(text=message, lang='en')
+            tts.save(filename)
+        except Exception as e:
+            await interaction.followup.send(f"❌ Failed to generate speech: {e}")
+            return
+
+        # Connect to voice channel
+        voice_client = None
+        try:
+            if interaction.guild.voice_client:
+                voice_client = interaction.guild.voice_client
+                if voice_client.channel != channel:
+                    await voice_client.move_to(channel)
+            else:
+                voice_client = await channel.connect()
+        except discord.ClientException:
+            await interaction.followup.send("❌ Error connecting to voice channel.")
+            if os.path.exists(filename):
+                os.remove(filename)
+            return
+        except Exception as e:
+            await interaction.followup.send(f"❌ Could not connect to voice: {e}")
+            if os.path.exists(filename):
+                os.remove(filename)
+            return
+
+        # Play audio
+        try:
+            audio_source = discord.FFmpegPCMAudio(filename)
+            voice_client.play(audio_source)
+            await interaction.followup.send(f"🔊 Joined {channel.mention} and started speaking!")
+            
+            # Wait for audio to finish playing
+            while voice_client.is_playing():
+                await asyncio.sleep(1)
+                
+            # Disconnect and cleanup
+            await voice_client.disconnect()
+            if os.path.exists(filename):
+                os.remove(filename)
+        except Exception as e:
+            await interaction.followup.send(f"❌ Error playing audio: {e}")
+            if voice_client:
+                await voice_client.disconnect()
+            if os.path.exists(filename):
+                os.remove(filename)
+
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
         super().__init__(timeout=30)

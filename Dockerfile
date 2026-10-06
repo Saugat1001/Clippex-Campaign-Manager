@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y \
     nodejs \
     npm \
     chromium \
+    ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 # Tell puppeteer to use the installed Chromium
