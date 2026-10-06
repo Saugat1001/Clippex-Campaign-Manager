@@ -474,13 +474,22 @@ class AdminCog(commands.Cog):
             if channel_id:
                 channel = interaction.guild.get_channel(channel_id)
                 
+            row = await conn.fetchrow("""
+                SELECT SUM(current_views) as total_views
+                FROM submissions
+                WHERE status = 'accepted' AND guild_id = $1
+            """, interaction.guild_id)
+            
+            total_views = row['total_views'] or 0 if row else 0
+            spent = (total_views / 1000) * cpm
+            
             if not channel:
                 overwrites = {
                     interaction.guild.default_role: discord.PermissionOverwrite(connect=False)
                 }
                 try:
                     channel = await interaction.guild.create_voice_channel(
-                        name=f"💰 Budget ({currency}) : 0 / {total_budget:,.0f}",
+                        name=f"💰 Budget ({currency}) : {spent:,.0f} / {total_budget:,.0f}",
                         overwrites=overwrites,
                         position=0
                     )
