@@ -22,6 +22,14 @@ class AdminCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    @commands.command(name="sync")
+    @commands.has_permissions(manage_guild=True)
+    async def sync(self, ctx: commands.Context):
+        """Syncs all slash commands to the current server immediately."""
+        self.bot.tree.copy_global_to(guild=ctx.guild)
+        synced = await self.bot.tree.sync(guild=ctx.guild)
+        await ctx.send(f"✅ Force-synced {len(synced)} slash commands to this server!")
+
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if not await is_admin(interaction):
             await interaction.response.send_message("Only admins can use this command.", ephemeral=True)
