@@ -277,49 +277,5 @@ class MySubmissionsCog(commands.Cog):
         
         await interaction.followup.send(embed=embed)
 
-    @app_commands.command(name="hype", description="Generate some hype with current campaign progress and a random quote!")
-    async def hype(self, interaction: discord.Interaction):
-        import random
-        
-        quotes = [
-            "LFG! We're crushing it! Keep the clips rolling! 🔥",
-            "Every view counts! Let's get this bread! 🥖🚀",
-            "The grind never stops. Keep clipping, keep winning! 💯",
-            "We're on fire! Drop those clips and let's go viral! 📈🔥",
-            "They aren't ready for what we're about to do! Keep it up! 👑"
-        ]
-        quote = random.choice(quotes)
-        
-        await interaction.response.defer()
-        
-        async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT budget_limit, budget_cpm, budget_currency FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
-            
-            row = await conn.fetchrow("SELECT SUM(current_views) as total_views FROM submissions WHERE guild_id = $1 AND status = 'accepted'", interaction.guild_id)
-            total_views = float(row['total_views']) if row and row['total_views'] else 0.0
-            
-            embed = discord.Embed(title="🔥 CAMPAIGN HYPE 🔥", description=f"**{quote}**", color=discord.Color.red())
-            
-            if gs and gs['budget_limit'] and gs['budget_cpm']:
-                limit = gs['budget_limit']
-                cpm = gs['budget_cpm']
-                curr = gs['budget_currency'] or "$"
-                spent = (total_views / 1000.0) * float(cpm)
-                
-                percentage = min(100.0, (spent / limit) * 100 if limit > 0 else 0)
-                filled = int(percentage / 10)
-                empty = 10 - filled
-                progress_bar = f"[{'█' * filled}{'░' * empty}] {percentage:.1f}%"
-                
-                embed.add_field(
-                    name="💰 Budget Progress", 
-                    value=f"**{curr}{spent:,.0f} / {curr}{limit:,.0f}** used!\n`{progress_bar}`", 
-                    inline=False
-                )
-                
-            embed.add_field(name="👀 Total Server Views", value=f"**{total_views:,.0f}**", inline=False)
-            
-            await interaction.followup.send(embed=embed)
-
 async def setup(bot):
     await bot.add_cog(MySubmissionsCog(bot))
