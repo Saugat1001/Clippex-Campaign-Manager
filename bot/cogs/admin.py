@@ -480,7 +480,7 @@ class AdminCog(commands.Cog):
                 }
                 try:
                     channel = await interaction.guild.create_voice_channel(
-                        name=f"💰 Budget: {currency}0 / {currency}{total_budget:,.0f}",
+                        name=f"💰 Budget ({currency}) : 0 / {total_budget:,.0f}",
                         overwrites=overwrites,
                         position=0
                     )

@@ -197,7 +197,7 @@ class LevelingCog(commands.Cog):
             total_views = guild_totals.get(guild_id, 0)
             spent = (total_views / 1000) * cpm
             
-            new_name = f"💰 Budget: {curr}{spent:,.0f} / {curr}{limit:,.0f}"
+            new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
             if channel.name != new_name:
                 try:
                     await channel.edit(name=new_name)
