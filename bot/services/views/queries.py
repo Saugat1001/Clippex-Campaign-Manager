@@ -1,19 +1,21 @@
 def build_refresh_query(refresh_hours: int, max_age_days: int) -> str:
     max_age_sql = ""
     if max_age_days > 0:
-        max_age_sql = f"AND created_at >= now() - interval '{max_age_days} days'"
+        max_age_sql = f"AND s.created_at >= now() - interval '{max_age_days} days'"
         
     return f"""
-        SELECT id, guild_id, user_id, user_name, url, platform, current_views, views_fail_count, views_status, last_milestone, status, admin_message_id
-        FROM submissions
-        WHERE status IN ('accepted', 'pending')
+        SELECT s.id, s.guild_id, s.user_id, s.user_name, s.url, s.platform, s.current_views, s.views_fail_count, s.views_status, s.last_milestone, s.status, s.admin_message_id
+        FROM submissions s
+        JOIN guild_settings gs ON s.guild_id = gs.guild_id
+        WHERE s.status IN ('accepted', 'pending')
+        AND (gs.budget_finished IS NULL OR gs.budget_finished = false)
         {max_age_sql}
         AND (
-            views_updated_at IS NULL
-            OR (views_status IN ('ok', 'failed', 'pending_fetch') AND views_updated_at < now() - interval '{refresh_hours} hours')
-            OR (views_status = 'unavailable' AND views_updated_at < now() - interval '24 hours')
+            s.views_updated_at IS NULL
+            OR (s.views_status IN ('ok', 'failed', 'pending_fetch') AND s.views_updated_at < now() - interval '{refresh_hours} hours')
+            OR (s.views_status = 'unavailable' AND s.views_updated_at < now() - interval '24 hours')
         )
-        ORDER BY views_updated_at ASC NULLS FIRST
+        ORDER BY s.views_updated_at ASC NULLS FIRST
         LIMIT 25
-        FOR UPDATE SKIP LOCKED
+        FOR UPDATE OF s SKIP LOCKED
     """

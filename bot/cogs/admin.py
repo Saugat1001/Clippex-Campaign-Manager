@@ -587,6 +587,61 @@ class AdminCog(commands.Cog):
             except discord.Forbidden:
                 await interaction.followup.send("❌ I do not have permission to send messages here.", ephemeral=True)
 
+    @app_commands.command(name="update_budget", description="[Admin] Manually force an immediate recalculation of the budget channel.")
+    @app_commands.default_permissions(manage_guild=True)
+    async def update_budget(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, clipper_role_id, milestone_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            if not gs or not gs['budget_channel_id'] or not gs['budget_limit']:
+                await interaction.followup.send("❌ No budget tracker is currently set up. Run `/set_budget` first.")
+                return
+
+            row = await conn.fetchrow("SELECT SUM(current_views) as total_views FROM submissions WHERE guild_id = $1 AND status = 'accepted'", interaction.guild_id)
+            total_views = float(row['total_views']) if row and row['total_views'] else 0.0
+
+            limit = gs['budget_limit']
+            cpm = gs['budget_cpm']
+            curr = gs['budget_currency'] or "$"
+            channel_id = gs['budget_channel_id']
+            finished = gs.get('budget_finished', False)
+            clipper_role = gs.get('clipper_role_id')
+            milestone_channel = gs.get('milestone_channel_id')
+
+            spent = (total_views / 1000.0) * float(cpm)
+            new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+
+            channel = interaction.guild.get_channel(channel_id)
+            if channel:
+                if channel.name != new_name:
+                    try:
+                        await channel.edit(name=new_name)
+                    except discord.Forbidden:
+                        await interaction.followup.send("❌ Missing permissions to edit the budget channel.")
+                        return
+            else:
+                await interaction.followup.send("❌ Budget channel not found. It may have been deleted.")
+                return
+
+            msg = f"✅ Budget channel manually updated to: **{new_name}**"
+
+            if spent >= limit and not finished and milestone_channel:
+                m_channel = interaction.guild.get_channel(milestone_channel)
+                if m_channel:
+                    role_mention = f"<@&{clipper_role}>" if clipper_role else "@everyone"
+                    try:
+                        await m_channel.send(f"🚨 **Attention {role_mention}!** 🚨\n\nThe Total Budget for this Campaign ({curr}{limit:,.0f}) has been completely used up! Thank you everyone for your amazing clips! 🎉")
+                        await conn.execute("UPDATE guild_settings SET budget_finished = true WHERE guild_id = $1", interaction.guild_id)
+                        msg += "\n🎉 Also posted the budget finished announcement!"
+                    except discord.Forbidden:
+                        msg += "\n❌ Tried to post budget finished announcement but lacked permissions in milestone channel."
+
+            await interaction.followup.send(msg)
+
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
         super().__init__(timeout=30)
