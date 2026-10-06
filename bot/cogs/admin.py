@@ -681,13 +681,16 @@ class AdminCog(commands.Cog):
 
         # Connect to voice channel
         voice_client = None
+        just_joined = False
         try:
             if interaction.guild.voice_client:
                 voice_client = interaction.guild.voice_client
                 if voice_client.channel != channel:
                     await voice_client.move_to(channel)
+                    just_joined = True
             else:
                 voice_client = await channel.connect()
+                just_joined = True
         except discord.ClientException:
             await interaction.followup.send("❌ Error connecting to voice channel.")
             if os.path.exists(filename):
@@ -701,24 +704,44 @@ class AdminCog(commands.Cog):
 
         # Play audio
         try:
+            if just_joined:
+                await interaction.followup.send(f"🔊 Joined {channel.mention}, waiting 2 seconds then speaking!")
+                await asyncio.sleep(2)
+            else:
+                await interaction.followup.send(f"🔊 Speaking in {channel.mention}!")
+
             audio_source = discord.FFmpegPCMAudio(filename)
-            voice_client.play(audio_source)
-            await interaction.followup.send(f"🔊 Joined {channel.mention} and started speaking!")
             
-            # Wait for audio to finish playing
+            # If something is already playing, stop it first
+            if voice_client.is_playing():
+                voice_client.stop()
+                
+            voice_client.play(audio_source)
+            
+            # Wait for audio to finish playing so we can delete the file
             while voice_client.is_playing():
                 await asyncio.sleep(1)
                 
-            # Disconnect and cleanup
-            await voice_client.disconnect()
+            # Cleanup file, but DO NOT disconnect (stay in VC 24/7)
             if os.path.exists(filename):
                 os.remove(filename)
         except Exception as e:
             await interaction.followup.send(f"❌ Error playing audio: {e}")
-            if voice_client:
-                await voice_client.disconnect()
             if os.path.exists(filename):
                 os.remove(filename)
+
+    @app_commands.command(name="leave_voice", description="[Admin] Make the bot disconnect from the voice channel")
+    @app_commands.default_permissions(manage_guild=True)
+    async def leave_voice(self, interaction: discord.Interaction):
+        if not await is_admin(interaction):
+            await interaction.response.send_message("❌ Only admins can use this command.", ephemeral=True)
+            return
+            
+        if interaction.guild.voice_client:
+            await interaction.guild.voice_client.disconnect()
+            await interaction.response.send_message("✅ Disconnected from the voice channel.", ephemeral=True)
+        else:
+            await interaction.response.send_message("❌ I am not currently in a voice channel.", ephemeral=True)
 
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
