@@ -653,28 +653,14 @@ class AdminCog(commands.Cog):
 
         import os
         import asyncio
-        from gtts import gTTS
-        import urllib.request
-        import urllib.parse
-        import json
-
-        # Auto-Translate Romanized Nepali to Devanagari script using Google Translate API
-        try:
-            url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ne&dt=t&q=' + urllib.parse.quote(message)
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            response = urllib.request.urlopen(req)
-            data = json.loads(response.read())
-            # Extract translated text
-            translated_text = ''.join([sentence[0] for sentence in data[0]])
-        except Exception as e:
-            # Fallback to original message if translation fails
-            translated_text = message
+        import edge_tts
 
         # Generate audio file
         filename = f"tts_{interaction.id}.mp3"
         try:
-            tts = gTTS(text=translated_text, lang='ne')
-            tts.save(filename)
+            # edge-tts has many great neural voices. 'en-US-ChristopherNeural' is a good deep male voice, or 'en-US-AriaNeural' for female.
+            communicate = edge_tts.Communicate(message, "en-US-ChristopherNeural")
+            await communicate.save(filename)
         except Exception as e:
             await interaction.followup.send(f"❌ Failed to generate speech: {e}")
             return
