@@ -194,8 +194,8 @@ class LevelingCog(commands.Cog):
             if not channel:
                 continue
                 
-            total_views = guild_totals.get(guild_id, 0)
-            spent = (total_views / 1000) * cpm
+            total_views = float(guild_totals.get(guild_id, 0))
+            spent = (total_views / 1000.0) * float(cpm)
             
             new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
             if channel.name != new_name:

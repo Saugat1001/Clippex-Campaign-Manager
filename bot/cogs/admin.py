@@ -480,9 +480,18 @@ class AdminCog(commands.Cog):
                 WHERE status = 'accepted' AND guild_id = $1
             """, interaction.guild_id)
             
-            total_views = row['total_views'] or 0 if row else 0
-            spent = (total_views / 1000) * cpm
+            total_views = float(row['total_views']) if row and row['total_views'] else 0.0
+            spent = (total_views / 1000.0) * float(cpm)
             
+            if channel:
+                # If channel already exists, rename it now
+                try:
+                    new_name = f"💰 Budget ({currency}) : {spent:,.0f} / {total_budget:,.0f}"
+                    if channel.name != new_name:
+                        await channel.edit(name=new_name)
+                except discord.Forbidden:
+                    pass
+
             if not channel:
                 overwrites = {
                     interaction.guild.default_role: discord.PermissionOverwrite(connect=False)
