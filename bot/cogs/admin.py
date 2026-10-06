@@ -729,6 +729,117 @@ class AdminCog(commands.Cog):
         else:
             await interaction.response.send_message("❌ I am not currently in a voice channel.", ephemeral=True)
 
+    @app_commands.command(name="impersonate", description="[Admin] Send a message impersonating another user.")
+    @app_commands.describe(target="The user to impersonate", message="The message to send")
+    @app_commands.default_permissions(manage_guild=True)
+    async def impersonate(self, interaction: discord.Interaction, target: discord.Member, message: str):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+            
+        if not isinstance(interaction.channel, discord.TextChannel):
+            await interaction.followup.send("❌ This command can only be used in text channels.")
+            return
+
+        try:
+            # Find an existing webhook or create one
+            webhooks = await interaction.channel.webhooks()
+            webhook = next((wh for wh in webhooks if wh.user == self.bot.user), None)
+            if not webhook:
+                webhook = await interaction.channel.create_webhook(name="Impersonator")
+                
+            avatar_url = target.display_avatar.url if target.display_avatar else target.default_avatar.url
+            await webhook.send(
+                content=message,
+                username=target.display_name,
+                avatar_url=avatar_url
+            )
+            await interaction.followup.send("✅ Impersonated successfully!", ephemeral=True)
+        except Exception as e:
+            await interaction.followup.send(f"❌ Failed to impersonate: {e}")
+
+    @app_commands.command(name="stalk", description="[Admin] Join VC and make a creepy hyper-specific TTS about a user's activity.")
+    @app_commands.describe(target="The user to stalk", channel="The voice channel to join")
+    @app_commands.default_permissions(manage_guild=True)
+    async def stalk(self, interaction: discord.Interaction, target: discord.Member, channel: discord.VoiceChannel):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+
+        import os
+        import asyncio
+        import edge_tts
+
+        # Determine activity
+        activity_msg = f"Hey {target.display_name}. I know you are in here. I am always watching you."
+        if target.activities:
+            for act in target.activities:
+                if act.type == discord.ActivityType.playing:
+                    activity_msg = f"Hey {target.display_name}. I know you have been playing {act.name}. Go outside and touch some grass."
+                    break
+                elif act.type == discord.ActivityType.streaming:
+                    activity_msg = f"Hey {target.display_name}. I see you are streaming {act.name}. I am watching your every move."
+                    break
+                elif act.type == discord.ActivityType.listening:
+                    artist = getattr(act, 'artist', 'someone')
+                    title = getattr(act, 'title', 'that song')
+                    activity_msg = f"Hey {target.display_name}. {title} by {artist} is a terrible song. Turn it off right now."
+                    break
+                elif act.type == discord.ActivityType.watching:
+                    activity_msg = f"Hey {target.display_name}. I see you watching {act.name}. You should be working instead."
+                    break
+
+        # Generate audio
+        filename = f"tts_stalk_{interaction.id}.mp3"
+        try:
+            communicate = edge_tts.Communicate(activity_msg, "en-US-ChristopherNeural")
+            await communicate.save(filename)
+        except Exception as e:
+            await interaction.followup.send(f"❌ Failed to generate speech: {e}")
+            return
+
+        # Connect to voice
+        voice_client = None
+        just_joined = False
+        try:
+            if interaction.guild.voice_client:
+                voice_client = interaction.guild.voice_client
+                if voice_client.channel != channel:
+                    await voice_client.move_to(channel)
+                    just_joined = True
+            else:
+                voice_client = await channel.connect()
+                just_joined = True
+        except Exception as e:
+            await interaction.followup.send(f"❌ Could not connect to voice: {e}")
+            if os.path.exists(filename):
+                os.remove(filename)
+            return
+
+        # Play audio
+        try:
+            if just_joined:
+                await asyncio.sleep(2)
+
+            audio_source = discord.FFmpegPCMAudio(filename)
+            if voice_client.is_playing():
+                voice_client.stop()
+                
+            voice_client.play(audio_source)
+            await interaction.followup.send(f"✅ Stalked {target.mention} successfully! I said: '{activity_msg}'")
+            
+            while voice_client.is_playing():
+                await asyncio.sleep(1)
+                
+            if os.path.exists(filename):
+                os.remove(filename)
+        except Exception as e:
+            await interaction.followup.send(f"❌ Error playing audio: {e}")
+            if os.path.exists(filename):
+                os.remove(filename)
+
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
         super().__init__(timeout=30)
