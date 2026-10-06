@@ -415,49 +415,6 @@ class AdminCog(commands.Cog):
         except Exception as e:
             await interaction.followup.send(f"❌ Error: {e}", ephemeral=True)
 
-class ConfirmDeleteView(discord.ui.View):
-    def __init__(self, guild_id: int, member: discord.Member, count: int):
-        super().__init__(timeout=30)
-        self.guild_id = guild_id
-        self.member = member
-        self.count = count
-
-    @discord.ui.button(label="Yes, Delete All", style=discord.ButtonStyle.danger)
-    async def confirm(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await interaction.response.defer(ephemeral=True)
-        
-        async with db.pool.acquire() as conn:
-            await conn.execute(
-                "DELETE FROM submissions WHERE guild_id = $1 AND user_id = $2",
-                self.guild_id, self.member.id
-            )
-            await conn.execute("""
-                INSERT INTO audit_log (guild_id, actor_id, action, details)
-                VALUES ($1, $2, $3, $4)
-            """, self.guild_id, interaction.user.id, "delete_user", 
-                f'{{"deleted_user_id": {self.member.id}, "deleted_user_name": "{self.member.name}", "count": {self.count}}}')
-        
-        self.stop()
-        
-        try:
-            await self.member.send(
-                f"📢 All **{self.count}** of your clip submissions in **{interaction.guild.name}** have been removed by an admin."
-            )
-        except discord.Forbidden:
-            pass
-        except discord.NotFound:
-            pass
-        
-        await interaction.edit_original_response(
-            content=f"✅ Successfully deleted **{self.count}** submissions from **{self.member.display_name}**.",
-            view=None
-        )
-
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
-    async def cancel(self, interaction: discord.Interaction, button: discord.ui.Button):
-        self.stop()
-        await interaction.response.edit_message(content="❌ Cancelled.", view=None)
-
     @app_commands.command(name="stop", description="Stop users from chatting in a specific channel")
     @app_commands.describe(channel="The channel to restrict")
     async def stop_chatting(self, interaction: discord.Interaction, channel: discord.TextChannel):
@@ -538,6 +495,49 @@ class ConfirmDeleteView(discord.ui.View):
             """, total_budget, cpm, currency, channel.id, interaction.guild_id)
             
         await interaction.followup.send(f"✅ Budget tracker created! The channel will automatically update every hour based on total server views.")
+
+class ConfirmDeleteView(discord.ui.View):
+    def __init__(self, guild_id: int, member: discord.Member, count: int):
+        super().__init__(timeout=30)
+        self.guild_id = guild_id
+        self.member = member
+        self.count = count
+
+    @discord.ui.button(label="Yes, Delete All", style=discord.ButtonStyle.danger)
+    async def confirm(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.defer(ephemeral=True)
+        
+        async with db.pool.acquire() as conn:
+            await conn.execute(
+                "DELETE FROM submissions WHERE guild_id = $1 AND user_id = $2",
+                self.guild_id, self.member.id
+            )
+            await conn.execute("""
+                INSERT INTO audit_log (guild_id, actor_id, action, details)
+                VALUES ($1, $2, $3, $4)
+            """, self.guild_id, interaction.user.id, "delete_user", 
+                f'{{"deleted_user_id": {self.member.id}, "deleted_user_name": "{self.member.name}", "count": {self.count}}}')
+        
+        self.stop()
+        
+        try:
+            await self.member.send(
+                f"📢 All **{self.count}** of your clip submissions in **{interaction.guild.name}** have been removed by an admin."
+            )
+        except discord.Forbidden:
+            pass
+        except discord.NotFound:
+            pass
+        
+        await interaction.edit_original_response(
+            content=f"✅ Successfully deleted **{self.count}** submissions from **{self.member.display_name}**.",
+            view=None
+        )
+
+    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    async def cancel(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stop()
+        await interaction.response.edit_message(content="❌ Cancelled.", view=None)
 
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))
