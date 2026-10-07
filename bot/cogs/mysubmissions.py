@@ -181,7 +181,8 @@ class MySubmissionsCog(commands.Cog):
             view = MySubmissionsPaginationView(get_page, count, pending_subs)
             await interaction.followup.send(embed=embed, view=view)
 
-    @app_commands.command(name="leaderboard", description="View the top clippers by total views!")
+    @app_commands.command(name="leaderboard", description="[Admin] View the top clippers by total views!")
+    @app_commands.default_permissions(manage_guild=True)
     async def leaderboard(self, interaction: discord.Interaction):
         await interaction.response.defer()
         
