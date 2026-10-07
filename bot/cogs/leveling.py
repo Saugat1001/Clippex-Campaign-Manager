@@ -200,9 +200,11 @@ class LevelingCog(commands.Cog):
             total_views = float(guild_totals.get(guild_id, 0))
             spent = (total_views / 1000.0) * float(cpm)
             
-            # Use a lock emoji if the budget is marked as finished, otherwise money bag
-            emoji = "🔒" if finished else "💰"
-            new_name = f"{emoji} Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+            # If the budget is finished, or spent exceeds limit, cap it at the limit so it shows Total/Total
+            if finished or spent > limit:
+                spent = limit
+            
+            new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
             
             if channel.name != new_name:
                 try:

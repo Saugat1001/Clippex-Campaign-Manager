@@ -677,19 +677,12 @@ class AdminCog(commands.Cog):
                     limit = settings['total_budget'] or 0
                     cpm = settings['cpm'] or 0
                     
-                    # Fetch total views to determine the final spent amount
-                    total_views = await conn.fetchval("""
-                        SELECT COALESCE(SUM(v.views), 0)
-                        FROM videos v
-                        JOIN submissions s ON v.submission_id = s.id
-                        WHERE s.guild_id = $1
-                    """, interaction.guild_id)
-                    
-                    spent = (total_views / 1000.0) * float(cpm)
-                    new_name = f"🔒 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+                    # Force the display to equal the total limit so it shows Budget = Total / Total
+                    spent = limit
+                    new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
                     try:
                         await channel.edit(name=new_name)
-                        msg += "\n🔒 Voice channel updated to show budget is locked!"
+                        msg += "\n💰 Voice channel updated to show budget is completely full!"
                     except discord.Forbidden:
                         pass
 
