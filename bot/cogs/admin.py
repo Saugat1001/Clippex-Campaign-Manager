@@ -653,7 +653,7 @@ class AdminCog(commands.Cog):
 
         async with db.pool.acquire() as conn:
             settings = await conn.fetchrow("""
-                SELECT budget_finished, currency_code, total_budget, milestone_channel, clipper_role
+                SELECT budget_finished, currency_code, total_budget, milestone_channel, clipper_role, budget_channel, cpm
                 FROM guild_settings WHERE guild_id = $1
             """, interaction.guild_id)
 
@@ -669,6 +669,29 @@ class AdminCog(commands.Cog):
             await conn.execute("UPDATE guild_settings SET budget_finished = true WHERE guild_id = $1", interaction.guild_id)
 
             msg = "✅ Budget has been manually marked as **FINISHED**! The bot has now permanently **STOPPED** scraping view counts for this campaign."
+
+            if settings['budget_channel']:
+                channel = interaction.guild.get_channel(settings['budget_channel'])
+                if channel:
+                    curr = settings['currency_code'] or "NPR"
+                    limit = settings['total_budget'] or 0
+                    cpm = settings['cpm'] or 0
+                    
+                    # Fetch total views to determine the final spent amount
+                    total_views = await conn.fetchval("""
+                        SELECT COALESCE(SUM(v.views), 0)
+                        FROM videos v
+                        JOIN submissions s ON v.submission_id = s.id
+                        WHERE s.guild_id = $1
+                    """, interaction.guild_id)
+                    
+                    spent = (total_views / 1000.0) * float(cpm)
+                    new_name = f"🔒 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+                    try:
+                        await channel.edit(name=new_name)
+                        msg += "\n🔒 Voice channel updated to show budget is locked!"
+                    except discord.Forbidden:
+                        pass
 
             if announce and settings['milestone_channel']:
                 m_channel = interaction.guild.get_channel(settings['milestone_channel'])
