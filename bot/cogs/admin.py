@@ -642,6 +642,48 @@ class AdminCog(commands.Cog):
 
             await interaction.followup.send(msg)
 
+    @app_commands.command(name="stop_budget", description="[Admin] Manually declare the budget finished and STOP counting views")
+    @app_commands.describe(announce="Send the milestone announcement mentioning the clippers?")
+    @app_commands.default_permissions(manage_guild=True)
+    async def stop_budget(self, interaction: discord.Interaction, announce: bool = True):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+
+        async with db.pool.acquire() as conn:
+            settings = await conn.fetchrow("""
+                SELECT budget_finished, currency_code, total_budget, milestone_channel, clipper_role
+                FROM guild_settings WHERE guild_id = $1
+            """, interaction.guild_id)
+
+            if not settings:
+                await interaction.followup.send("❌ Server not setup yet. Run `/setup`.")
+                return
+
+            if settings['budget_finished']:
+                await interaction.followup.send("⚠️ The budget is already marked as finished and view counting is already stopped.")
+                return
+
+            # Mark budget as finished (which automatically stops views from updating via our queries.py join logic)
+            await conn.execute("UPDATE guild_settings SET budget_finished = true WHERE guild_id = $1", interaction.guild_id)
+
+            msg = "✅ Budget has been manually marked as **FINISHED**! The bot has now permanently **STOPPED** scraping view counts for this campaign."
+
+            if announce and settings['milestone_channel']:
+                m_channel = interaction.guild.get_channel(settings['milestone_channel'])
+                if m_channel:
+                    role_mention = f"<@&{settings['clipper_role']}>" if settings['clipper_role'] else "@everyone"
+                    curr = settings['currency_code'] or "NPR"
+                    limit = settings['total_budget'] or 0
+                    try:
+                        await m_channel.send(f"🚨 **Attention {role_mention}!** 🚨\n\nWe have manually declared the Budget for this Campaign ({curr}{limit:,.0f}) as completely used up! View counts have been frozen. Thank you everyone for your amazing clips! 🎉")
+                        msg += "\n🎉 Successfully posted the announcement to the milestone channel!"
+                    except discord.Forbidden:
+                        msg += "\n❌ Tried to post the announcement but lacked permissions in the milestone channel."
+
+            await interaction.followup.send(msg)
+
     @app_commands.command(name="talk", description="[Admin] Make the bot join a voice channel and speak a message")
     @app_commands.describe(channel="The voice channel to join", message="The message to speak")
     @app_commands.default_permissions(manage_guild=True)
