@@ -99,8 +99,8 @@ class LevelingCog(commands.Cog):
                 WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted'
             """, interaction.guild_id, target.id)
 
-        views = row['total_views'] or 0
-        clips = row['total_clips'] or 0
+        views = int(row['total_views'] or 0)
+        clips = int(row['total_clips'] or 0)
         
         current_level = get_level(views)
         current_level_views = get_xp_for_level(current_level)
