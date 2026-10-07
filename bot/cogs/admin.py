@@ -653,7 +653,7 @@ class AdminCog(commands.Cog):
 
         async with db.pool.acquire() as conn:
             settings = await conn.fetchrow("""
-                SELECT budget_finished, currency_code, total_budget, milestone_channel, clipper_role, budget_channel, cpm
+                SELECT budget_finished, budget_currency, budget_limit, milestone_channel_id, clipper_role_id, budget_channel_id, budget_cpm
                 FROM guild_settings WHERE guild_id = $1
             """, interaction.guild_id)
 
@@ -670,12 +670,11 @@ class AdminCog(commands.Cog):
 
             msg = "✅ Budget has been manually marked as **FINISHED**! The bot has now permanently **STOPPED** scraping view counts for this campaign."
 
-            if settings['budget_channel']:
-                channel = interaction.guild.get_channel(settings['budget_channel'])
+            if settings['budget_channel_id']:
+                channel = interaction.guild.get_channel(settings['budget_channel_id'])
                 if channel:
-                    curr = settings['currency_code'] or "NPR"
-                    limit = settings['total_budget'] or 0
-                    cpm = settings['cpm'] or 0
+                    curr = settings['budget_currency'] or "NPR"
+                    limit = settings['budget_limit'] or 0
                     
                     # Force the display to equal the total limit so it shows Budget = Total / Total
                     spent = limit
@@ -686,12 +685,12 @@ class AdminCog(commands.Cog):
                     except discord.Forbidden:
                         pass
 
-            if announce and settings['milestone_channel']:
-                m_channel = interaction.guild.get_channel(settings['milestone_channel'])
+            if announce and settings['milestone_channel_id']:
+                m_channel = interaction.guild.get_channel(settings['milestone_channel_id'])
                 if m_channel:
-                    role_mention = f"<@&{settings['clipper_role']}>" if settings['clipper_role'] else "@everyone"
-                    curr = settings['currency_code'] or "NPR"
-                    limit = settings['total_budget'] or 0
+                    role_mention = f"<@&{settings['clipper_role_id']}>" if settings['clipper_role_id'] else "@everyone"
+                    curr = settings['budget_currency'] or "NPR"
+                    limit = settings['budget_limit'] or 0
                     try:
                         await m_channel.send(f"🚨 **Attention {role_mention}!** 🚨\n\nWe have manually declared the Budget for this Campaign ({curr}{limit:,.0f}) as completely used up! View counts have been frozen. Thank you everyone for your amazing clips! 🎉")
                         msg += "\n🎉 Successfully posted the announcement to the milestone channel!"
