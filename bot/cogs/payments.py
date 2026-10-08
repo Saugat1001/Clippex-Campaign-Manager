@@ -201,9 +201,14 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
                 m['platform'],
                 m['account_name'],
                 m['account_number'],
-                m['qr_url'] or '',
+                "Link" if m['qr_url'] else "",
                 m['notes'] or ''
             ])
+            
+            if m['qr_url']:
+                qr_cell = ws.cell(row=ws.max_row, column=5)
+                qr_cell.hyperlink = m['qr_url']
+                qr_cell.style = "Hyperlink"
             
         # Auto-adjust column widths
         for col in ws.columns:
