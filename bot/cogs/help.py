@@ -65,7 +65,7 @@ class HelpCog(commands.Cog):
                 "**/stop_budget** - Declare the budget finished and stop counting views.\n"
                 "**/payment list** - List all users' payment methods (masked).\n"
                 "**/payment view** - View a specific user's full unmasked payment details.\n"
-                "**/payment export** - Export all payment methods to CSV via DM.\n"
+                "**/payment export** - Export all payment methods to Excel via DM.\n"
                 "**/send** - Send a message to a channel as the bot.\n"
                 "**/stop** - Stop users from chatting in a specific channel.\n"
                 "**/allow** - Allow users to chat in a restricted channel again.\n"

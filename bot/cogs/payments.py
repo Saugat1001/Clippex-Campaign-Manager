@@ -6,6 +6,7 @@ from bot.cogs.admin import is_admin
 import csv
 import io
 import datetime
+import openpyxl
 
 PAYMENT_OPTIONS = ["Esewa", "Khalti", "Ime Pay", "Bank Transfer"]
 
@@ -170,7 +171,7 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
             
         await interaction.followup.send(embed=embed)
 
-    @app_commands.command(name="export", description="[Admin] Export all payment methods to CSV via DM")
+    @app_commands.command(name="export", description="[Admin] Export all payment methods to Excel via DM")
     @app_commands.default_permissions(manage_guild=True)
     async def export_methods(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
@@ -187,36 +188,31 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
             await interaction.followup.send("No payment methods found to export.")
             return
             
-        output = io.StringIO()
-        writer = csv.writer(output)
-        writer.writerow(['User ID', 'Username', 'Platform', 'Account Name', 'Account Number', 'Is Default', 'Notes', 'QR URL', 'Created At'])
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Payment Methods"
+        
+        # 'Discord Name', 'Payment option', 'Payment Name', 'Payment Number', 'QR', 'Notes'
+        ws.append(['Discord Name', 'Payment option', 'Payment Name', 'Payment Number', 'QR', 'Notes'])
         
         for m in methods:
-            # Prevent CSV injection
-            acc_name = m['account_name']
-            if acc_name and acc_name[0] in ('=', '+', '-', '@'):
-                acc_name = "'" + acc_name
-            acc_num = m['account_number']
-            if acc_num and acc_num[0] in ('=', '+', '-', '@'):
-                acc_num = "'" + acc_num
-                
-            writer.writerow([
-                m['user_id'],
+            ws.append([
                 m['user_name'],
                 m['platform'],
-                acc_name,
-                acc_num,
-                'Yes' if m['is_default'] else 'No',
-                m['notes'] or '',
+                m['account_name'],
+                m['account_number'],
                 m['qr_url'] or '',
-                m['created_at'].isoformat() if m['created_at'] else ''
+                m['notes'] or ''
             ])
             
+        output = io.BytesIO()
+        wb.save(output)
         output.seek(0)
-        file = discord.File(fp=io.BytesIO(output.getvalue().encode('utf-8')), filename=f"payments_export_{datetime.datetime.now().strftime('%Y%m%d')}.csv")
+        
+        file = discord.File(fp=output, filename=f"payments_export_{datetime.datetime.now().strftime('%Y%m%d')}.xlsx")
         
         try:
-            await interaction.user.send("📦 Here is the payment methods export CSV.", file=file)
+            await interaction.user.send("📦 Here is the payment methods export in Excel.", file=file)
             await interaction.followup.send("✅ Export sent to your DMs!")
         except discord.Forbidden:
             await interaction.followup.send("❌ I cannot send you a DM. Please enable DMs from server members.")
