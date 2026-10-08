@@ -205,6 +205,19 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
                 m['notes'] or ''
             ])
             
+        # Auto-adjust column widths
+        for col in ws.columns:
+            max_length = 0
+            column = col[0].column_letter # Get the column name
+            for cell in col:
+                try:
+                    if len(str(cell.value)) > max_length:
+                        max_length = len(str(cell.value))
+                except:
+                    pass
+            adjusted_width = (max_length + 2)
+            ws.column_dimensions[column].width = adjusted_width
+            
         output = io.BytesIO()
         wb.save(output)
         output.seek(0)
