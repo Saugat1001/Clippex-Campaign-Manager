@@ -7,15 +7,7 @@ import csv
 import io
 import datetime
 
-PLATFORMS = [
-    app_commands.Choice(name="eSewa", value="eSewa"),
-    app_commands.Choice(name="Khalti", value="Khalti"),
-    app_commands.Choice(name="PayPal", value="PayPal"),
-    app_commands.Choice(name="Bank Transfer", value="Bank Transfer"),
-    app_commands.Choice(name="Crypto (USDT/BTC)", value="Crypto"),
-    app_commands.Choice(name="Wise", value="Wise"),
-    app_commands.Choice(name="Other", value="Other"),
-]
+PAYMENT_OPTIONS = ["Esewa", "Khalti", "Ime Pay", "Bank Transfer"]
 
 def mask_account(acc: str) -> str:
     if not acc:
@@ -58,10 +50,16 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
     def __init__(self, bot):
         self.bot = bot
 
+    async def platform_autocomplete(self, interaction: discord.Interaction, current: str):
+        return [
+            app_commands.Choice(name=opt, value=opt)
+            for opt in PAYMENT_OPTIONS if current.lower() in opt.lower()
+        ][:25]
+
     @app_commands.command(name="add", description="Add a new payment method")
-    @app_commands.choices(platform=PLATFORMS)
+    @app_commands.autocomplete(platform=platform_autocomplete)
     @app_commands.describe(
-        platform="Platform (eSewa, PayPal, Bank, etc)",
+        platform="Platform (Esewa, Khalti, Ime Pay, Bank Transfer, or type your own)",
         account_name="Name on the account",
         account_number="Account number, ID, or Email",
         qr_image="Optional QR Code image",
