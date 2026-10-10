@@ -31,12 +31,15 @@ class JobsCog(commands.Cog):
         
         async with db.pool.acquire() as conn:
             rows = await conn.fetch("""
-                SELECT guild_id, array_agg(id) as sub_ids, count(*) as count
-                FROM submissions
-                WHERE status = 'pending' 
-                  AND created_at < $1 
-                  AND (reminded_at IS NULL OR reminded_at < $1)
-                GROUP BY guild_id
+                SELECT s.guild_id, array_agg(s.id) as sub_ids, count(*) as count
+                FROM submissions s
+                JOIN guild_settings gs ON s.guild_id = gs.guild_id
+                WHERE s.status = 'pending' 
+                  AND s.created_at < $1 
+                  AND (s.reminded_at IS NULL OR s.reminded_at < $1)
+                  AND (gs.budget_finished = false OR gs.budget_finished IS NULL)
+                  AND (gs.submissions_enabled = true OR gs.submissions_enabled IS NULL)
+                GROUP BY s.guild_id
             """, cutoff)
 
             for row in rows:
