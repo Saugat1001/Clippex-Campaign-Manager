@@ -90,3 +90,11 @@ model payment_methods {
 
   @@index([user_id])
 }
+
+model hub_settings {
+  guild_id                BigInt    @id
+  role_id                 BigInt
+  announcement_channel_id BigInt?
+  created_at              DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime? @default(now()) @db.Timestamptz(6)
+}

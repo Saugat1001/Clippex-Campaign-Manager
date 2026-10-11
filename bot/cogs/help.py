@@ -45,6 +45,8 @@ class HelpCog(commands.Cog):
         if admin:
             admin_cmds1 = (
                 "**/setup** - Configure the bot for this server.\n"
+                "**/setup_hub** - Register this server as the Main Clipper Hub.\n"
+                "**/broadcast_campaign** - Broadcast active campaign to clippers.\n"
                 "**/web** - Get the secure link to the Admin Dashboard.\n"
                 "**/leaderboard** - View the top clippers by total views.\n"
                 "**/review** - Review all pending submissions for a specific user.\n"
