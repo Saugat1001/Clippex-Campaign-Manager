@@ -84,9 +84,14 @@ export async function getAuthorizedCampaigns(
     if (isAuthorized) {
       seenIds.add(gIdStr)
       const name = gs.guild_name || userGuild?.name || `Campaign (${gIdStr})`
-      let icon = gs.guild_icon || ''
-      if (!icon && userGuild?.icon) {
-        icon = `https://cdn.discordapp.com/icons/${gIdStr}/${userGuild.icon}.png`
+      let icon = ''
+      const rawIcon = gs.guild_icon || userGuild?.icon
+      if (rawIcon) {
+        if (rawIcon.startsWith('http://') || rawIcon.startsWith('https://')) {
+          icon = rawIcon
+        } else {
+          icon = `https://cdn.discordapp.com/icons/${gIdStr}/${rawIcon}.png`
+        }
       }
       authorizedList.push({
         id: gIdStr,

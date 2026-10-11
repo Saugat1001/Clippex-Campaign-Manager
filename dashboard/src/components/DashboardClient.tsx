@@ -8,6 +8,7 @@ import AnalyticsChart from './AnalyticsChart';
 import { signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { acceptSubmission, rejectSubmission } from '@/app/actions';
+import { getCampaignIconUrl } from '@/lib/utils';
 
 export interface DashboardProps {
   totalCampaignViews: string;
@@ -148,13 +149,21 @@ export default function DashboardClient({
               className="flex w-full items-center justify-between px-4 py-3 rounded-xl bg-[#18181b] border border-[#27272a] hover:border-[#3f3f46] transition-colors shadow-sm group"
             >
               <div className="flex items-center space-x-3 overflow-hidden">
-                {currentCampaign.icon ? (
-                  <img src={`https://cdn.discordapp.com/icons/${currentCampaign.id}/${currentCampaign.icon}.png`} className="w-7 h-7 rounded-lg" alt="Server Icon" />
-                ) : (
-                  <div className="w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center">
-                    <span className="text-[10px] font-bold text-[#fafafa]">{currentCampaign.name.substring(0,2).toUpperCase()}</span>
-                  </div>
-                )}
+                {getCampaignIconUrl(currentCampaign) ? (
+                  <img 
+                    src={getCampaignIconUrl(currentCampaign)!} 
+                    className="w-7 h-7 rounded-lg object-cover" 
+                    alt="Server Icon"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      const fallback = e.currentTarget.parentElement?.querySelector('.current-icon-fallback') as HTMLElement;
+                      if (fallback) fallback.style.display = 'flex';
+                    }}
+                  />
+                ) : null}
+                <div className={`w-7 h-7 rounded-lg bg-[#27272a] flex items-center justify-center current-icon-fallback ${getCampaignIconUrl(currentCampaign) ? 'hidden' : ''}`}>
+                  <span className="text-[10px] font-bold text-[#fafafa]">{currentCampaign.name.substring(0,2).toUpperCase()}</span>
+                </div>
                 <span className="text-sm font-medium text-[#fafafa] truncate">{currentCampaign.name}</span>
               </div>
               <ChevronDown size={16} className="text-[#a1a1aa] group-hover:text-[#fafafa] transition-colors shrink-0" />
@@ -168,13 +177,21 @@ export default function DashboardClient({
                     href={`/?guild=${campaign.id}`}
                     className={`flex items-center space-x-3 px-4 py-3 hover:bg-[#27272a] transition-colors ${campaign.id === currentCampaign.id ? 'bg-[#27272a]/50' : ''}`}
                   >
-                    {campaign.icon ? (
-                      <img src={`https://cdn.discordapp.com/icons/${campaign.id}/${campaign.icon}.png`} className="w-6 h-6 rounded-md" alt="Server Icon" />
-                    ) : (
-                      <div className="w-6 h-6 rounded-md bg-[#3f3f46] flex items-center justify-center">
-                        <span className="text-[9px] font-bold text-[#fafafa]">{campaign.name.substring(0,2).toUpperCase()}</span>
-                      </div>
-                    )}
+                    {getCampaignIconUrl(campaign) ? (
+                      <img 
+                        src={getCampaignIconUrl(campaign)!} 
+                        className="w-6 h-6 rounded-md object-cover" 
+                        alt="Server Icon"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const fallback = e.currentTarget.parentElement?.querySelector('.list-icon-fallback') as HTMLElement;
+                          if (fallback) fallback.style.display = 'flex';
+                        }}
+                      />
+                    ) : null}
+                    <div className={`w-6 h-6 rounded-md bg-[#3f3f46] flex items-center justify-center list-icon-fallback ${getCampaignIconUrl(campaign) ? 'hidden' : ''}`}>
+                      <span className="text-[9px] font-bold text-[#fafafa]">{campaign.name.substring(0,2).toUpperCase()}</span>
+                    </div>
                     <span className="text-sm font-medium text-[#fafafa] truncate">{campaign.name}</span>
                   </a>
                 ))}
