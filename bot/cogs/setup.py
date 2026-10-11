@@ -16,7 +16,8 @@ class SetupCog(commands.Cog):
                     milestone_channel: discord.TextChannel = None,
                     backup_channel: discord.TextChannel = None,
                     admin_role: discord.Role = None,
-                    submit_channel: discord.TextChannel = None):
+                    submit_channel: discord.TextChannel = None,
+                    campaign_name: str = None):
         
         # Check permissions for bot in channels
         missing = []
@@ -33,11 +34,27 @@ class SetupCog(commands.Cog):
             )
             return
 
+        final_campaign_name = campaign_name.strip() if campaign_name else interaction.guild.name
+        guild_icon = str(interaction.guild.icon.url) if interaction.guild.icon else None
+
         async with db.pool.acquire() as conn:
             await conn.execute("""
-                INSERT INTO guild_settings (guild_id, admin_channel_id, stats_channel_id, backup_channel_id, clipper_role_id, admin_role_id, milestone_channel_id, submit_channel_id)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                INSERT INTO guild_settings (
+                    guild_id, 
+                    guild_name, 
+                    guild_icon, 
+                    admin_channel_id, 
+                    stats_channel_id, 
+                    backup_channel_id, 
+                    clipper_role_id, 
+                    admin_role_id, 
+                    milestone_channel_id, 
+                    submit_channel_id
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                 ON CONFLICT (guild_id) DO UPDATE SET
+                    guild_name = EXCLUDED.guild_name,
+                    guild_icon = EXCLUDED.guild_icon,
                     admin_channel_id = EXCLUDED.admin_channel_id,
                     stats_channel_id = EXCLUDED.stats_channel_id,
                     backup_channel_id = EXCLUDED.backup_channel_id,
@@ -46,14 +63,15 @@ class SetupCog(commands.Cog):
                     milestone_channel_id = EXCLUDED.milestone_channel_id,
                     submit_channel_id = EXCLUDED.submit_channel_id,
                     updated_at = now()
-            """, interaction.guild_id, admin_channel.id, stats_channel.id, 
+            """, interaction.guild_id, final_campaign_name, guild_icon,
+                 admin_channel.id, stats_channel.id, 
                  backup_channel.id if backup_channel else None, 
                  clipper_role.id, 
                  admin_role.id if admin_role else None,
                  milestone_channel.id if milestone_channel else None,
                  submit_channel.id if submit_channel else None)
             
-        await interaction.response.send_message("Server setup complete!", ephemeral=True)
+        await interaction.response.send_message(f"✅ Campaign **{final_campaign_name}** setup complete and synced to web dashboard!", ephemeral=True)
 
 async def setup(bot):
     await bot.add_cog(SetupCog(bot))

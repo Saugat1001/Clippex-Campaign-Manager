@@ -9,6 +9,8 @@ datasource db {
 
 model guild_settings {
   guild_id             BigInt    @id
+  guild_name           String?
+  guild_icon           String?
   admin_channel_id     BigInt?
   stats_channel_id     BigInt?
   backup_channel_id    BigInt?

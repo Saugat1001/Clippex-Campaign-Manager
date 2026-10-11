@@ -3,6 +3,7 @@ import DashboardClient from '@/components/DashboardClient'
 import LoginClient from '@/components/LoginClient'
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
+import { getAuthorizedCampaigns } from '@/lib/campaigns'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,40 +15,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     return <LoginClient />
   }
 
-  // 2. Authorize Admin
-  // @ts-ignore
-  let userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
-  
-  // Backward compatibility: If the session has strings instead of objects
-  if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
-    // @ts-ignore
-    userAdminGuilds = userAdminGuilds.map((id: string) => ({ id, name: "Server", icon: "" }))
-  }
-
-  if (userAdminGuilds.length === 0) {
-    return <LoginClient error="unauthorized" userId="No Admin Guilds" />
-  }
-
-  // Fetch valid guilds from the database that the user is an admin of
-  const guildIds = userAdminGuilds.map(g => BigInt(g.id))
-  const validGuildSettings = await prisma.guild_settings.findMany({
-    where: {
-      guild_id: { in: guildIds }
-    }
-  })
-
-  if (validGuildSettings.length === 0) {
-    return <LoginClient error="unauthorized" userId="No Active Bot Campaign Found" />
-  }
-
-  const activeGuildSettingsIds = validGuildSettings.map(g => g.guild_id.toString())
-  const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
-  
-  // Use selected guild from URL or the first valid guild
+  // 2. Authorize Admin and Resolve Campaigns
   const params = await searchParams;
-  const selectedGuildId = params.guild || activeCampaigns[0].id
-  const activeGuildId = BigInt(selectedGuildId)
-  const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
+  const { activeCampaigns, currentCampaign, activeGuildId, error } = await getAuthorizedCampaigns(session, params.guild)
+
+  if (error || !currentCampaign || !activeGuildId) {
+    return <LoginClient error={error || "unauthorized"} userId="No Active Bot Campaign Found" />
+  }
 
   // Fetch total accepted clips
   const totalAcceptedClips = await prisma.submissions.count({

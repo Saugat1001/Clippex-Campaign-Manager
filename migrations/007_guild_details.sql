@@ -1,0 +1,3 @@
+ALTER TABLE guild_settings 
+ADD COLUMN IF NOT EXISTS guild_name TEXT NULL,
+ADD COLUMN IF NOT EXISTS guild_icon TEXT NULL;

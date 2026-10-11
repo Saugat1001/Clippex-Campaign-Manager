@@ -48,6 +48,39 @@ class ClippexBot(commands.Bot):
 
 bot = ClippexBot()
 
+@bot.event
+async def on_ready():
+    log.info(f"Clippex Campaign Manager logged in as {bot.user} (ID: {bot.user.id})")
+    try:
+        async with db.pool.acquire() as conn:
+            for guild in bot.guilds:
+                icon_url = str(guild.icon.url) if guild.icon else None
+                await conn.execute("""
+                    UPDATE guild_settings
+                    SET guild_name = COALESCE(guild_name, $1),
+                        guild_icon = COALESCE($2, guild_icon),
+                        updated_at = now()
+                    WHERE guild_id = $3
+                """, guild.name, icon_url, guild.id)
+        log.info("Synced guild details to database successfully.")
+    except Exception as e:
+        log.error(f"Error syncing guild details on ready: {e}")
+
+@bot.event
+async def on_guild_update(before: discord.Guild, after: discord.Guild):
+    try:
+        icon_url = str(after.icon.url) if after.icon else None
+        async with db.pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE guild_settings
+                SET guild_name = $1,
+                    guild_icon = $2,
+                    updated_at = now()
+                WHERE guild_id = $3
+            """, after.name, icon_url, after.id)
+    except Exception as e:
+        log.error(f"Error updating guild details on change: {e}")
+
 @bot.tree.error
 async def on_app_command_error(interaction: discord.Interaction, error: discord.app_commands.AppCommandError):
     log.error(f"Command error in {interaction.command.name if interaction.command else 'unknown'}: {error}")

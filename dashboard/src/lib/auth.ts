@@ -11,26 +11,33 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, profile, account }) {
-      if (account && account.providerAccountId) {
-        token.id = account.providerAccountId
+      if (account) {
+        if (account.providerAccountId) token.id = account.providerAccountId
+        if (account.access_token) token.accessToken = account.access_token
       }
       
-      // Fetch user's guilds on initial sign in
-      if (account && account.access_token) {
+      const now = Date.now()
+      const lastFetched = (token.guildsFetchedAt as number) || 0
+      const shouldFetchGuilds = Boolean(token.accessToken && (!token.adminGuilds || now - lastFetched > 30000))
+
+      if (shouldFetchGuilds) {
         try {
           const res = await fetch('https://discord.com/api/users/@me/guilds', {
-            headers: { Authorization: `Bearer ${account.access_token}` },
+            headers: { Authorization: `Bearer ${token.accessToken}` },
           });
-          const guilds = await res.json();
-          if (Array.isArray(guilds)) {
-            // Check for Administrator permission (0x8)
-            const adminGuilds = guilds
-              .filter(g => (Number(g.permissions) & 0x8) === 0x8)
-              .map(g => ({ id: g.id, name: g.name, icon: g.icon }));
-            token.adminGuilds = adminGuilds;
+          if (res.ok) {
+            const guilds = await res.json();
+            if (Array.isArray(guilds)) {
+              // Administrator (0x8), Manage Guild (0x20), or Owner
+              const adminGuilds = guilds
+                .filter(g => g.owner === true || (Number(g.permissions) & 0x8) === 0x8 || (Number(g.permissions) & 0x20) === 0x20)
+                .map(g => ({ id: g.id, name: g.name, icon: g.icon }));
+              token.adminGuilds = adminGuilds;
+              token.guildsFetchedAt = now;
+            }
           }
         } catch (e) {
-          console.error("Failed to fetch guilds", e);
+          console.error("Failed to fetch user guilds", e);
         }
       }
       return token

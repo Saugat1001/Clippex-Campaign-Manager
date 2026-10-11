@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import LoginClient from '@/components/LoginClient'
 import ClipsClient from '@/components/ClipsClient'
+import { getAuthorizedCampaigns } from '@/lib/campaigns'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,34 +16,12 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
   }
 
   // 2. Authorize Admin dynamically
-  // @ts-ignore
-  let userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
-  
-  if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
-    // @ts-ignore
-    userAdminGuilds = userAdminGuilds.map((id: string) => ({ id, name: "Server", icon: "" }))
-  }
-
-  if (userAdminGuilds.length === 0) {
-    return <LoginClient error="no-admin-guilds" />
-  }
-
-  const guildIds = userAdminGuilds.map(g => BigInt(g.id))
-  const validGuildSettings = await prisma.guild_settings.findMany({
-    where: { guild_id: { in: guildIds } }
-  })
-
-  if (validGuildSettings.length === 0) {
-    return <LoginClient error="unauthorized" />
-  }
-
-  const activeGuildSettingsIds = validGuildSettings.map(g => g.guild_id.toString())
-  const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
-  
   const params = await searchParams;
-  const selectedGuildId = params.guild || activeCampaigns[0].id
-  const activeGuildId = BigInt(selectedGuildId)
-  const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
+  const { activeCampaigns, currentCampaign, activeGuildId, error } = await getAuthorizedCampaigns(session, params.guild)
+
+  if (error || !currentCampaign || !activeGuildId) {
+    return <LoginClient error={error || "unauthorized"} />
+  }
 
   // 3. Fetch All Clips
   const allClips = await prisma.submissions.findMany({

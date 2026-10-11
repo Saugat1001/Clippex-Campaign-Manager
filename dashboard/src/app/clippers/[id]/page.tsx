@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth"
 import LoginClient from '@/components/LoginClient'
 import ClipperDetailClient from '@/components/ClipperDetailClient'
 import { getDiscordAvatarUrl } from '@/lib/discord'
+import { getAuthorizedCampaigns } from '@/lib/campaigns'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,34 +17,12 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
   }
 
   // 2. Authorize Admin
-  // @ts-ignore
-  let userAdminGuilds: { id: string, name: string, icon: string }[] = session.user.adminGuilds || []
-  
-  if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
-    // @ts-ignore
-    userAdminGuilds = userAdminGuilds.map((id: string) => ({ id, name: "Server", icon: "" }))
-  }
-
-  if (userAdminGuilds.length === 0) {
-    return <LoginClient error="no-admin-guilds" />
-  }
-
-  const guildIds = userAdminGuilds.map(g => BigInt(g.id))
-  const validGuildSettings = await prisma.guild_settings.findMany({
-    where: { guild_id: { in: guildIds } }
-  })
-
-  if (validGuildSettings.length === 0) {
-    return <LoginClient error="unauthorized" />
-  }
-
-  const activeGuildSettingsIds = validGuildSettings.map(g => g.guild_id.toString())
-  const activeCampaigns = userAdminGuilds.filter(g => activeGuildSettingsIds.includes(g.id))
-  
   const sp = await searchParams;
-  const selectedGuildId = sp.guild || activeCampaigns[0].id
-  const activeGuildId = BigInt(selectedGuildId)
-  const currentCampaign = activeCampaigns.find(c => c.id === selectedGuildId) || activeCampaigns[0]
+  const { activeCampaigns, currentCampaign, activeGuildId, error } = await getAuthorizedCampaigns(session, sp.guild)
+
+  if (error || !currentCampaign || !activeGuildId) {
+    return <LoginClient error={error || "unauthorized"} />
+  }
 
   // 3. Get clipper's Discord ID from URL
   const resolvedParams = await params;
