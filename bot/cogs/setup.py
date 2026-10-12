@@ -8,7 +8,103 @@ from bot.db import db
 
 log = logging.getLogger("clippex.broadcast")
 
-async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, invite_url, notes, announcement_channel_id, admin_user):
+def format_duration(seconds: float) -> str:
+    s = int(seconds)
+    if s < 60:
+        return f"{s}s"
+    m = s // 60
+    s = s % 60
+    if m < 60:
+        return f"{m}m {s}s"
+    h = m // 60
+    m = m % 60
+    return f"{h}h {m}m"
+
+def make_progress_bar(current: int, total: int, length: int = 14) -> str:
+    if total <= 0:
+        return "░" * length
+    frac = min(max(current / total, 0.0), 1.0)
+    filled = int(frac * length)
+    return "█" * filled + "░" * (length - filled)
+
+class BroadcastTracker:
+    def __init__(self, message, total, campaign_name, target_role_name, hub_name):
+        self.message = message
+        self.total = total
+        self.campaign_name = campaign_name
+        self.target_role_name = target_role_name
+        self.hub_name = hub_name
+        self.sent = 0
+        self.failed = 0
+        self.recent = []
+        self.start_time = datetime.now(timezone.utc)
+        self.last_edit = 0.0
+
+    def add_result(self, member_name: str, success: bool, reason: str = ""):
+        if success:
+            self.sent += 1
+            tag = "✅ Sent"
+        else:
+            self.failed += 1
+            tag = f"🚫 {reason}" if reason else "🚫 Closed"
+        
+        self.recent.append(f"• **{member_name}** ({tag})")
+        if len(self.recent) > 5:
+            self.recent.pop(0)
+
+    def build_embed(self, finished: bool = False):
+        current = self.sent + self.failed
+        percent = (current / self.total * 100) if self.total > 0 else 0
+        bar = make_progress_bar(current, self.total, length=14)
+
+        elapsed = datetime.now(timezone.utc) - self.start_time
+        elapsed_str = format_duration(elapsed.total_seconds())
+
+        if current > 0 and not finished:
+            avg_per_item = elapsed.total_seconds() / current
+            remaining_sec = avg_per_item * (self.total - current)
+            remaining_str = format_duration(remaining_sec)
+        else:
+            remaining_str = "Done" if finished else "Estimating..."
+
+        embed = discord.Embed(
+            title=f"📡 Broadcast Live Tracker: {self.campaign_name}",
+            color=discord.Color.green() if finished else discord.Color.blue(),
+            timestamp=datetime.now(timezone.utc)
+        )
+        embed.description = (
+            f"**Status**: {'✅ **Completed!**' if finished else '🟢 **Broadcasting Live...**'}\n"
+            f"**Hub**: {self.hub_name} (`@{self.target_role_name}`)\n\n"
+            f"`[{bar}]` **{current:,} / {self.total:,}** ({percent:.1f}%)\n"
+        )
+
+        embed.add_field(name="Delivered DMs", value=f"✅ **{self.sent:,}**", inline=True)
+        embed.add_field(name="Skipped (Closed)", value=f"🚫 **{self.failed:,}**", inline=True)
+        embed.add_field(name="Elapsed / Est. Left", value=f"⏱️ {elapsed_str} / {remaining_str}", inline=True)
+
+        if self.recent:
+            embed.add_field(
+                name="Recent Live Activity",
+                value="\n".join(self.recent[-5:]),
+                inline=False
+            )
+
+        embed.set_footer(text="Updates live every ~5 seconds • Clippex Manager")
+        return embed
+
+    async def update(self, force: bool = False):
+        now = asyncio.get_event_loop().time()
+        if not force and (now - self.last_edit < 5.0):
+            return
+        if not self.message:
+            return
+        try:
+            self.last_edit = now
+            await self.message.edit(embed=self.build_embed(finished=force))
+        except Exception as e:
+            log.warning(f"Could not edit broadcast tracker message: {e}")
+
+async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, invite_url, notes, announcement_channel_id, admin_user, tracker_msg=None):
     sent_count = 0
     failed_count = 0
 
@@ -32,21 +128,44 @@ async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, c
 
     log.info(f"Starting broadcast for '{campaign_name}' to {len(eligible_members)} clippers.")
 
-    for member in eligible_members:
+    tracker = BroadcastTracker(
+        tracker_msg,
+        len(eligible_members),
+        campaign_name,
+        target_role.name if target_role else "Clippers",
+        hub_guild.name
+    )
+    await tracker.update(force=True)
+
+    for idx, member in enumerate(eligible_members, 1):
+        member_name = member.display_name or member.name
+        success = False
+        fail_reason = ""
         try:
             if view:
                 await member.send(embed=embed, view=view)
             else:
                 await member.send(embed=embed)
+            success = True
             sent_count += 1
+            log.info(f"[{idx}/{len(eligible_members)}] DM to {member_name} ({member.id}) -> ✅ SENT")
         except discord.Forbidden:
             failed_count += 1
+            fail_reason = "Closed DMs"
+            log.info(f"[{idx}/{len(eligible_members)}] DM to {member_name} ({member.id}) -> 🚫 CLOSED DMS")
         except Exception as e:
-            log.warning(f"Could not send broadcast DM to {member.id}: {e}")
             failed_count += 1
+            fail_reason = "Error"
+            log.warning(f"[{idx}/{len(eligible_members)}] DM to {member_name} ({member.id}) -> ⚠️ {e}")
+        
+        tracker.add_result(member_name, success, fail_reason)
+        await tracker.update(force=False)
         
         # 1.5 second throttle to avoid Discord DM spam flags
         await asyncio.sleep(1.5)
+
+    # Final update for tracker
+    await tracker.update(force=True)
 
     # Post in Hub announcement channel if configured
     if announcement_channel_id and hub_guild:
@@ -63,9 +182,9 @@ async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, c
         report_embed = discord.Embed(
             title=f"✅ Broadcast Complete: {campaign_name}",
             description=(
-                f"• **Successfully Delivered**: {sent_count} DMs\n"
-                f"• **Skipped (Closed DMs / Blocked)**: {failed_count}\n"
-                f"• **Total Targeted**: {len(eligible_members)} clippers with {target_role.mention}"
+                f"• **Successfully Delivered**: {sent_count:,} DMs\n"
+                f"• **Skipped (Closed DMs / Blocked)**: {failed_count:,}\n"
+                f"• **Total Targeted**: {len(eligible_members):,} clippers with {target_role.mention}"
             ),
             color=discord.Color.green(),
             timestamp=datetime.now(timezone.utc)
@@ -109,9 +228,26 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
         invite_url = self.invite_input.value.strip() or None
         notes = self.notes_input.value.strip() or None
 
+        # Create tracker message in admin's DM (fallback to interaction.channel)
+        init_embed = discord.Embed(
+            title=f"📡 Broadcast Live Tracker: {self.campaign_name}",
+            description="🔄 Initializing broadcast feed...",
+            color=discord.Color.blue()
+        )
+        tracker_msg = None
+        feed_location = "your DMs"
+        try:
+            tracker_msg = await interaction.user.send(embed=init_embed)
+        except Exception:
+            try:
+                tracker_msg = await interaction.channel.send(content=f"{interaction.user.mention} Live Broadcast Tracker:", embed=init_embed)
+                feed_location = f"#{interaction.channel.name}"
+            except Exception:
+                feed_location = "the background"
+
         await interaction.response.send_message(
-            f"🚀 **Broadcast Started!** Delivering DMs to **{len(self.eligible_members)}** clippers in **{self.hub_guild.name}** in the background.\n"
-            f"You will receive a DM notification once complete.",
+            f"🚀 **Broadcast Started!** Delivering DMs to **{len(self.eligible_members)}** clippers in **{self.hub_guild.name}**.\n"
+            f"📊 Live status tracker is updating in **{feed_location}**.",
             ephemeral=True
         )
 
@@ -127,7 +263,8 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
                 invite_url,
                 notes,
                 self.announcement_channel_id,
-                interaction.user
+                interaction.user,
+                tracker_msg
             )
         )
 
