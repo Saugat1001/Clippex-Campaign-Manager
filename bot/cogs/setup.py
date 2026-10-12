@@ -104,7 +104,7 @@ class BroadcastTracker:
         except Exception as e:
             log.warning(f"Could not edit broadcast tracker message: {e}")
 
-async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, invite_url, notes, announcement_channel_id, admin_user, tracker_msg=None):
+async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, invite_url, notes, admin_user, tracker_msg=None):
     sent_count = 0
     failed_count = 0
 
@@ -161,21 +161,11 @@ async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, c
         tracker.add_result(member_name, success, fail_reason)
         await tracker.update(force=False)
         
-        # 1.5 second throttle to avoid Discord DM spam flags
-        await asyncio.sleep(1.5)
+        # 1.0 second throttle to send DMs safely and quickly
+        await asyncio.sleep(1.0)
 
     # Final update for tracker
     await tracker.update(force=True)
-
-    # Post in Hub announcement channel if configured
-    if announcement_channel_id and hub_guild:
-        try:
-            ch = hub_guild.get_channel(announcement_channel_id)
-            if ch:
-                role_ping = target_role.mention if target_role else ""
-                await ch.send(content=f"📢 {role_ping} A new clipper campaign is live!", embed=embed, view=view)
-        except Exception as e:
-            log.error(f"Failed to post to hub announcement channel: {e}")
 
     # Report back to the admin who initiated the broadcast
     try:
@@ -195,7 +185,7 @@ async def send_broadcast_worker(bot, hub_guild, target_role, eligible_members, c
 
 
 class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
-    def __init__(self, bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, default_invite, announcement_channel_id):
+    def __init__(self, bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, default_invite):
         super().__init__()
         self.bot = bot
         self.hub_guild = hub_guild
@@ -204,7 +194,6 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
         self.campaign_name = campaign_name
         self.guild_name = guild_name
         self.icon_url = icon_url
-        self.announcement_channel_id = announcement_channel_id
 
         self.invite_input = discord.ui.TextInput(
             label="Campaign Server Invite Link",
@@ -246,7 +235,7 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
                 feed_location = "the background"
 
         await interaction.response.send_message(
-            f"🚀 **Broadcast Started!** Delivering DMs to **{len(self.eligible_members)}** clippers in **{self.hub_guild.name}**.\n"
+            f"🚀 **Broadcast Started!** Delivering DMs to **{len(self.eligible_members):,}** clippers in **{self.hub_guild.name}**.\n"
             f"📊 Live status tracker is updating in **{feed_location}**.",
             ephemeral=True
         )
@@ -262,7 +251,6 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
                 self.icon_url,
                 invite_url,
                 notes,
-                self.announcement_channel_id,
                 interaction.user,
                 tracker_msg
             )
@@ -270,7 +258,7 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast to Clippers"):
 
 
 class BroadcastPromptView(discord.ui.View):
-    def __init__(self, bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, default_invite, announcement_channel_id):
+    def __init__(self, bot, hub_guild, target_role, eligible_members, campaign_name, guild_name, icon_url, default_invite):
         super().__init__(timeout=180)
         self.bot = bot
         self.hub_guild = hub_guild
@@ -280,7 +268,6 @@ class BroadcastPromptView(discord.ui.View):
         self.guild_name = guild_name
         self.icon_url = icon_url
         self.default_invite = default_invite
-        self.announcement_channel_id = announcement_channel_id
 
     @discord.ui.button(label="📢 Broadcast DMs to Clippers", style=discord.ButtonStyle.success)
     async def broadcast_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -292,8 +279,7 @@ class BroadcastPromptView(discord.ui.View):
             self.campaign_name,
             self.guild_name,
             self.icon_url,
-            self.default_invite,
-            self.announcement_channel_id
+            self.default_invite
         )
         await interaction.response.send_modal(modal)
         self.stop()
@@ -312,20 +298,18 @@ class SetupCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="setup_hub", description="Configure this server as the Main Clipper Hub for campaign broadcasts.")
+    @app_commands.command(name="setup_hub", description="Configure this server as the Main Clipper Hub for DM campaign broadcasts.")
     @app_commands.default_permissions(manage_guild=True)
     async def setup_hub_cmd(self, interaction: discord.Interaction, 
-                            clipper_role: discord.Role,
-                            announcement_channel: discord.TextChannel = None):
+                            clipper_role: discord.Role):
         async with db.pool.acquire() as conn:
             await conn.execute("""
-                INSERT INTO hub_settings (guild_id, role_id, announcement_channel_id, updated_at)
-                VALUES ($1, $2, $3, now())
+                INSERT INTO hub_settings (guild_id, role_id, updated_at)
+                VALUES ($1, $2, now())
                 ON CONFLICT (guild_id) DO UPDATE SET
                     role_id = EXCLUDED.role_id,
-                    announcement_channel_id = EXCLUDED.announcement_channel_id,
                     updated_at = now()
-            """, interaction.guild_id, clipper_role.id, announcement_channel.id if announcement_channel else None)
+            """, interaction.guild_id, clipper_role.id)
 
         clippers_count = len([m for m in interaction.guild.members if clipper_role in m.roles and not m.bot])
         
@@ -333,9 +317,9 @@ class SetupCog(commands.Cog):
             title="🏢 Main Clipper Hub Configured!",
             description=(
                 f"This server (**{interaction.guild.name}**) is now registered as the **Main Clipper Hub**.\n\n"
-                f"• **Target Role**: {clipper_role.mention} ({clippers_count} members)\n"
-                f"• **Announcement Channel**: {announcement_channel.mention if announcement_channel else 'None'}\n\n"
-                f"Whenever an admin runs `/setup` in any campaign server, the bot will prompt them with an option to automatically DM all clippers holding the **{clipper_role.name}** role!"
+                f"• **Target Role**: {clipper_role.mention} ({clippers_count:,} members)\n"
+                f"• **Broadcast Mode**: Direct Messages (DMs) only (no channel announcements)\n\n"
+                f"Whenever an admin runs `/setup` or `/broadcast_campaign`, the bot will prompt them to automatically DM all clippers holding the **{clipper_role.name}** role with real-time live progress tracking!"
             ),
             color=discord.Color.blue()
         )
@@ -412,8 +396,7 @@ class SetupCog(commands.Cog):
             campaign_name,
             interaction.guild.name,
             icon_url,
-            default_invite,
-            hub_row['announcement_channel_id']
+            default_invite
         )
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
@@ -523,8 +506,7 @@ class SetupCog(commands.Cog):
                 final_campaign_name,
                 interaction.guild.name,
                 guild_icon,
-                default_invite,
-                hub_row['announcement_channel_id']
+                default_invite
             )
             await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
         else:
