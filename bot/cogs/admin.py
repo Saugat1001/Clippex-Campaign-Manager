@@ -472,12 +472,6 @@ class AdminCog(commands.Cog):
             
         await interaction.followup.send(f"✅ <#{channel.id}> is now unlocked. Users can chat normally.")
 
-    @app_commands.command(name="set_budget", description="Set a campaign budget and CPM rate to create a live tracker channel.")
-    @app_commands.describe(
-        total_budget="Total budget amount (e.g. 5000)", 
-        cpm="How much you pay per 1,000 views (e.g. 1.50)",
-        currency="Currency symbol (default is $)"
-    )
     @app_commands.command(name="reopen_campaign", description="[Admin] Reopen campaign for a new season with a new budget & reset views.")
     @app_commands.describe(
         new_budget="Budget amount for the new season (e.g. 500 or 1000)",
@@ -584,6 +578,11 @@ class AdminCog(commands.Cog):
             await interaction.followup.send(embed=report_embed)
 
     @app_commands.command(name="set_budget", description="[Admin] Set a total campaign budget and track it live in a voice channel.")
+    @app_commands.describe(
+        total_budget="Total budget amount (e.g. 5000)",
+        cpm="How much you pay per 1,000 views (e.g. 1.50)",
+        currency="Currency symbol (default is $)"
+    )
     @app_commands.default_permissions(manage_guild=True)
     async def set_budget(self, interaction: discord.Interaction, total_budget: float, cpm: float, currency: str = "$"):
         await interaction.response.defer(ephemeral=True)
