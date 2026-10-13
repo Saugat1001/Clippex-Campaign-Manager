@@ -113,3 +113,39 @@ export async function deleteDiscordReviewMessage(channelId: string, messageId: s
     return false;
   }
 }
+
+// Send a message to a Discord channel
+export async function sendDiscordChannelMessage(
+  channelId: string, 
+  content: string, 
+  embed?: Record<string, unknown>
+): Promise<boolean> {
+  const botToken = process.env.DISCORD_TOKEN;
+  if (!botToken) return false;
+
+  try {
+    const body: Record<string, unknown> = { content };
+    if (embed) {
+      body.embeds = [embed];
+    }
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${botToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      console.error("Failed to send Discord channel message:", await res.text());
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Error sending Discord channel message:", err);
+    return false;
+  }
+}
+

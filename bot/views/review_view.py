@@ -78,10 +78,24 @@ class RejectModal(discord.ui.Modal, title="Reject Clip"):
         try:
             clipper = await interaction.client.fetch_user(sub['user_id'])
             await clipper.send(f"❌ Your clip submission ({sub['url']}) in **{interaction.guild.name}** was rejected. Reason: {self.reason.value}")
-        except discord.Forbidden:
-            await interaction.channel.send(f"Notice: Could not DM <@{sub['user_id']}> about their rejection.")
-        except discord.NotFound:
+        except Exception:
             pass
+
+        # Post review notification in stats/notifications channel for clippers
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT stats_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+        if gs and gs['stats_channel_id']:
+            stats_ch = interaction.guild.get_channel(gs['stats_channel_id'])
+            if stats_ch:
+                embed_notify = discord.Embed(
+                    title="❌ Clip Submission Rejected",
+                    description=f"<@{sub['user_id']}> your clip submission was rejected.\n\n**Reason:** {self.reason.value}\n**Link:** {sub['url']}",
+                    color=discord.Color.red()
+                )
+                try:
+                    await stats_ch.send(content=f"<@{sub['user_id']}>", embed=embed_notify)
+                except Exception as e:
+                    log.warning(f"Failed to send rejection to stats channel: {e}")
             
         await interaction.followup.send("Clip rejected.", ephemeral=True)
 
@@ -130,10 +144,24 @@ async def _handle_accept(interaction: discord.Interaction, sub_id: int, feedback
         if feedback:
             dm_msg += f"\n\n💬 **Feedback:** {feedback}"
         await clipper.send(dm_msg)
-    except discord.Forbidden:
+    except Exception:
         pass
-    except discord.NotFound:
-        pass
+
+    # Post review notification in stats/notifications channel for clippers
+    async with db.pool.acquire() as conn:
+        gs = await conn.fetchrow("SELECT stats_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+    if gs and gs['stats_channel_id']:
+        stats_ch = interaction.guild.get_channel(gs['stats_channel_id'])
+        if stats_ch:
+            embed_notify = discord.Embed(
+                title="✅ Clip Submission Accepted",
+                description=f"<@{sub['user_id']}> your clip submission has been accepted!\n\n**Views at accept:** {views_text}\n**Link:** {sub['url']}" + (f"\n\n💬 **Feedback:** {feedback}" if feedback else ""),
+                color=discord.Color.green()
+            )
+            try:
+                await stats_ch.send(content=f"<@{sub['user_id']}>", embed=embed_notify)
+            except Exception as e:
+                log.warning(f"Failed to send accept to stats channel: {e}")
             
     await interaction.followup.send("Clip accepted.", ephemeral=True)
 
@@ -229,10 +257,24 @@ class RequestChangesModal(discord.ui.Modal, title="Request Changes"):
                 f"*Click the button below when you have fixed the issue.*",
                 view=dm_view
             )
-        except discord.Forbidden:
+        except Exception:
             pass
-        except discord.NotFound:
-            pass
+
+        # Post review notification in stats/notifications channel for clippers
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT stats_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+        if gs and gs['stats_channel_id']:
+            stats_ch = interaction.guild.get_channel(gs['stats_channel_id'])
+            if stats_ch:
+                embed_notify = discord.Embed(
+                    title="⚠️ Changes Requested on Clip",
+                    description=f"<@{sub['user_id']}> an admin requested changes on your clip submission.\n\n**Feedback:** {feedback_text}\n**Link:** {sub['url']}",
+                    color=discord.Color.gold()
+                )
+                try:
+                    await stats_ch.send(content=f"<@{sub['user_id']}>", embed=embed_notify)
+                except Exception as e:
+                    log.warning(f"Failed to send changes requested to stats channel: {e}")
             
         await interaction.followup.send("Changes requested and user notified.", ephemeral=True)
 

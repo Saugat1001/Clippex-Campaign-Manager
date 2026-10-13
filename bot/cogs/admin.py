@@ -333,6 +333,21 @@ class AdminCog(commands.Cog):
             )
             await interaction.followup.send(f"✅ Feedback sent to <@{sub['user_id']}> for submission #{submission_id}.", ephemeral=True)
         except discord.Forbidden:
+            async with db.pool.acquire() as conn:
+                gs = await conn.fetchrow("SELECT stats_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            if gs and gs['stats_channel_id']:
+                stats_ch = interaction.guild.get_channel(gs['stats_channel_id'])
+                if stats_ch:
+                    await stats_ch.send(
+                        content=f"<@{sub['user_id']}>",
+                        embed=discord.Embed(
+                            title="💬 Feedback from Admin",
+                            description=f"<@{sub['user_id']}> an admin left feedback on your clip:\n> {message}\n\n**Clip:** {sub['url']}",
+                            color=discord.Color.blue()
+                        )
+                    )
+                    await interaction.followup.send(f"⚠️ Could not DM <@{sub['user_id']}> (DMs closed), but posted feedback in {stats_ch.mention}.", ephemeral=True)
+                    return
             await interaction.followup.send(f"❌ Could not DM <@{sub['user_id']}>. They may have DMs disabled.", ephemeral=True)
 
     @app_commands.command(name="review", description="Review all pending submissions for a specific user.")
@@ -1024,6 +1039,25 @@ class AdminCog(commands.Cog):
             await interaction.followup.send(f"❌ Error playing audio: {e}")
             if os.path.exists(filename):
                 os.remove(filename)
+
+    @app_commands.command(name="set_stats_channel", description="[Admin] Set the stats/notifications channel where clipper review updates are sent.")
+    @app_commands.describe(channel="The channel where review notifications will be sent to clippers")
+    @app_commands.default_permissions(manage_guild=True)
+    async def set_stats_channel(self, interaction: discord.Interaction, channel: discord.TextChannel):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
+            return
+
+        perms = channel.permissions_for(interaction.guild.me)
+        if not perms.view_channel or not perms.send_messages or not perms.embed_links:
+            await interaction.followup.send(f"❌ I am missing permissions (View Channel, Send Messages, Embed Links) in {channel.mention}.", ephemeral=True)
+            return
+
+        async with db.pool.acquire() as conn:
+            await conn.execute("UPDATE guild_settings SET stats_channel_id = $1 WHERE guild_id = $2", channel.id, interaction.guild_id)
+
+        await interaction.followup.send(f"✅ Review notifications and stats channel updated to {channel.mention}!\nClippers will be tagged in that channel whenever clips are accepted, rejected, or changes are requested.", ephemeral=True)
 
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
