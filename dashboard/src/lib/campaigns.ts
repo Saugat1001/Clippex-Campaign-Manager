@@ -51,54 +51,24 @@ export async function getAuthorizedCampaigns(
   for (const gs of allGuildSettings) {
     const gIdStr = gs.guild_id.toString()
     if (seenIds.has(gIdStr)) continue
+    seenIds.add(gIdStr)
 
     const userGuild = adminGuildMap.get(gIdStr)
-    let isAuthorized = Boolean(userGuild)
-
-    // Fallback: If not present in user's OAuth guild cache, check directly via Discord Bot API
-    if (!isAuthorized && userId && process.env.DISCORD_TOKEN) {
-      try {
-        const res = await fetch(`https://discord.com/api/v10/guilds/${gIdStr}/members/${userId}`, {
-          headers: { Authorization: `Bot ${process.env.DISCORD_TOKEN}` },
-          next: { revalidate: 60 }
-        })
-        if (res.ok) {
-          const member = await res.json()
-          // Check for configured admin_role_id
-          if (gs.admin_role_id && Array.isArray(member.roles) && member.roles.includes(gs.admin_role_id.toString())) {
-            isAuthorized = true
-          }
-          // Check for Administrator (0x8) or Manage Guild (0x20) permissions
-          if (member.permissions) {
-            const perms = BigInt(member.permissions)
-            if ((perms & BigInt(0x8)) === BigInt(0x8) || (perms & BigInt(0x20)) === BigInt(0x20)) {
-              isAuthorized = true
-            }
-          }
-        }
-      } catch (err) {
-        console.error(`Error checking permissions for guild ${gIdStr}:`, err)
+    const name = gs.guild_name || userGuild?.name || `Campaign (${gIdStr})`
+    let icon = ''
+    const rawIcon = gs.guild_icon || userGuild?.icon
+    if (rawIcon) {
+      if (rawIcon.startsWith('http://') || rawIcon.startsWith('https://')) {
+        icon = rawIcon
+      } else {
+        icon = `https://cdn.discordapp.com/icons/${gIdStr}/${rawIcon}.png`
       }
     }
-
-    if (isAuthorized) {
-      seenIds.add(gIdStr)
-      const name = gs.guild_name || userGuild?.name || `Campaign (${gIdStr})`
-      let icon = ''
-      const rawIcon = gs.guild_icon || userGuild?.icon
-      if (rawIcon) {
-        if (rawIcon.startsWith('http://') || rawIcon.startsWith('https://')) {
-          icon = rawIcon
-        } else {
-          icon = `https://cdn.discordapp.com/icons/${gIdStr}/${rawIcon}.png`
-        }
-      }
-      authorizedList.push({
-        id: gIdStr,
-        name,
-        icon
-      })
-    }
+    authorizedList.push({
+      id: gIdStr,
+      name,
+      icon
+    })
   }
 
   if (authorizedList.length === 0) {
