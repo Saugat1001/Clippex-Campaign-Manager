@@ -526,6 +526,15 @@ class AdminCog(commands.Cog):
                 WHERE guild_id = $6
             """, next_season, final_name, new_budget, final_cpm, final_curr, interaction.guild_id)
 
+            # Auto-reject any remaining pending clips from previous season(s)
+            await conn.execute("""
+                UPDATE submissions
+                SET status = 'rejected',
+                    reject_reason = 'Season ended',
+                    updated_at = now()
+                WHERE guild_id = $1 AND status = 'pending' AND season <= $2
+            """, interaction.guild_id, current_season)
+
             # Update voice budget channel if configured
             b_channel_id = gs['budget_channel_id']
             if b_channel_id:
@@ -778,7 +787,16 @@ class AdminCog(commands.Cog):
             # Mark budget as finished (which automatically stops views from updating via our queries.py join logic)
             await conn.execute("UPDATE guild_settings SET budget_finished = true WHERE guild_id = $1", interaction.guild_id)
 
-            msg = "✅ Budget has been manually marked as **FINISHED**! The bot has now permanently **STOPPED** scraping view counts for this campaign."
+            # Auto-reject all pending clips as the season has ended
+            await conn.execute("""
+                UPDATE submissions
+                SET status = 'rejected',
+                    reject_reason = 'Season ended',
+                    updated_at = now()
+                WHERE guild_id = $1 AND status = 'pending'
+            """, interaction.guild_id)
+
+            msg = "✅ Budget has been manually marked as **FINISHED**! The bot has now permanently **STOPPED** scraping view counts for this campaign, and all remaining pending clips have been rejected."
 
             if settings['budget_channel_id']:
                 channel = interaction.guild.get_channel(settings['budget_channel_id'])

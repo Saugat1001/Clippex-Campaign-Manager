@@ -235,6 +235,13 @@ class LevelingCog(commands.Cog):
                         await m_channel.send(f"🚨 **Attention {role_mention}!** 🚨\n\nThe Total Budget for this Campaign ({curr}{limit:,.0f}) has been completely used up! Thank you everyone for your amazing clips! 🎉")
                         async with db.pool.acquire() as conn:
                             await conn.execute("UPDATE guild_settings SET budget_finished = true WHERE guild_id = $1", guild_id)
+                            await conn.execute("""
+                                UPDATE submissions
+                                SET status = 'rejected',
+                                    reject_reason = 'Season ended',
+                                    updated_at = now()
+                                WHERE guild_id = $1 AND status = 'pending'
+                            """, guild_id)
                     except discord.Forbidden:
                         pass
 

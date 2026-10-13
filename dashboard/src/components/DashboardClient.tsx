@@ -26,6 +26,9 @@ export interface DashboardProps {
     views: string;
     url: string;
   }>;
+  currentSeason?: number;
+  selectedSeason?: number | 'all';
+  availableSeasons?: number[];
 }
 
 export default function DashboardClient({ 
@@ -36,7 +39,10 @@ export default function DashboardClient({
   chartData,
   adminProfile,
   activeCampaigns,
-  currentCampaign
+  currentCampaign,
+  currentSeason = 1,
+  selectedSeason = 1,
+  availableSeasons = [1]
 }: DashboardProps) {
   const router = useRouter();
   const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
@@ -130,13 +136,13 @@ export default function DashboardClient({
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href={`/?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href={`/?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href={`/clippers?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/clippers?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href={`/clips?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Film size={18} className="mr-3" /> All Clips
             </a>
           </nav>
@@ -228,6 +234,53 @@ export default function DashboardClient({
         {/* Dashboard Content */}
         <div className="p-12 pt-16 max-w-[1600px] w-full mx-auto">
 
+          {/* Campaign Header & Season Toggle Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+              <div className="flex items-center space-x-3">
+                <h1 className="text-2xl font-bold text-[#fafafa] tracking-tight">{currentCampaign.name}</h1>
+                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#27272a] text-[#a1a1aa] border border-[#3f3f46]">
+                  {selectedSeason === 'all' ? 'All Seasons' : `Season ${selectedSeason}`}
+                </span>
+              </div>
+              <p className="text-xs text-[#a1a1aa] mt-1">
+                {selectedSeason === 'all'
+                  ? '🌐 Combined All-Time History'
+                  : selectedSeason === currentSeason
+                    ? '🟢 Active Campaign Phase'
+                    : '📁 Archived Season History'}
+              </p>
+            </div>
+
+            {/* Season Toggle Bar - Always visible */}
+            <div className="flex items-center space-x-1.5 bg-[#18181b] p-1.5 rounded-xl border border-[#27272a] shadow-sm">
+              <span className="text-xs font-medium text-[#71717a] px-2.5">Season:</span>
+              {availableSeasons && availableSeasons.map(s => (
+                <a
+                  key={s}
+                  href={`/?guild=${currentCampaign.id}&season=${s}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    selectedSeason === s 
+                      ? 'bg-[#fafafa] text-[#09090b] shadow-md scale-[1.02]' 
+                      : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]'
+                  }`}
+                >
+                  Season {s} {s === currentSeason ? '🔥' : ''}
+                </a>
+              ))}
+              <a
+                href={`/?guild=${currentCampaign.id}&season=all`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  selectedSeason === 'all' 
+                    ? 'bg-[#fafafa] text-[#09090b] shadow-md scale-[1.02]' 
+                    : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]'
+                }`}
+              >
+                All Seasons
+              </a>
+            </div>
+          </div>
+
           {/* Metric Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
             
@@ -269,17 +322,23 @@ export default function DashboardClient({
                 <div className="w-12 h-12 rounded-xl bg-[#fafafa] flex items-center justify-center text-[#09090b]">
                   <Film size={20} />
                 </div>
-                <span className="flex items-center text-xs font-medium px-3 py-1.5 border border-[#fafafa]/20 text-[#fafafa] rounded-full bg-[#fafafa]/10">
+                <a 
+                  href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}&filter=pending`}
+                  className="flex items-center text-xs font-medium px-3 py-1.5 border border-[#fafafa]/20 text-[#fafafa] rounded-full bg-[#fafafa]/10 hover:bg-[#fafafa]/20 transition-colors"
+                >
                   Action Required
-                </span>
+                </a>
               </div>
               <div className="relative z-10">
                 <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide mb-1">Pending Review Queue</h3>
                 <div className="flex items-center justify-between">
                   <p className="text-[2.75rem] font-semibold tracking-tight text-[#fafafa] leading-none">{pendingReviewQueue}</p>
-                  <button className="flex items-center justify-center w-10 h-10 rounded-full bg-[#27272a] border border-[#3f3f46] text-[#fafafa] group-hover:bg-[#fafafa] group-hover:text-[#09090b] transition-all duration-300">
+                  <a 
+                    href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}&filter=pending`}
+                    className="flex items-center justify-center w-10 h-10 rounded-full bg-[#27272a] border border-[#3f3f46] text-[#fafafa] group-hover:bg-[#fafafa] group-hover:text-[#09090b] transition-all duration-300"
+                  >
                     <ChevronRight size={18} />
-                  </button>
+                  </a>
                 </div>
               </div>
             </motion.div>
@@ -301,7 +360,7 @@ export default function DashboardClient({
               className="glass-panel p-8">
               <div className="flex items-center justify-between mb-8">
                 <h3 className="font-medium text-lg text-[#fafafa] tracking-tight">Recent Submissions</h3>
-                <a href={`/clips?guild=${currentCampaign.id}`} className="text-xs font-medium text-[#a1a1aa] hover:text-[#fafafa] transition-colors">View All</a>
+                <a href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}`} className="text-xs font-medium text-[#a1a1aa] hover:text-[#fafafa] transition-colors">View All</a>
               </div>
               
               <div className="space-y-3">

@@ -18,15 +18,29 @@ export interface ClipsProps {
     views: string;
     date: string;
     rejectReason: string | null;
+    season?: number;
   }>;
   adminProfile: { name: string; image: string };
   activeCampaigns: { id: string; name: string; icon: string }[];
   currentCampaign: { id: string; name: string; icon: string };
+  currentSeason?: number;
+  selectedSeason?: number | 'all';
+  availableSeasons?: number[];
+  initialFilter?: 'all' | 'accepted' | 'pending' | 'rejected';
 }
 
-export default function ClipsClient({ clips, adminProfile, activeCampaigns, currentCampaign }: ClipsProps) {
+export default function ClipsClient({ 
+  clips, 
+  adminProfile, 
+  activeCampaigns, 
+  currentCampaign,
+  currentSeason = 1,
+  selectedSeason = 1,
+  availableSeasons = [1],
+  initialFilter = 'all'
+}: ClipsProps) {
   const router = useRouter();
-  const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>('all');
+  const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>(initialFilter);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [rejectModal, setRejectModal] = useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
   const [rejectReason, setRejectReason] = useState("Did not meet requirements");
@@ -86,13 +100,13 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href={`/?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href={`/clippers?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/clippers?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href={`/clips?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <Film size={18} className="mr-3" /> All Clips
             </a>
           </nav>
@@ -180,26 +194,68 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-y-auto relative z-10 p-12 pt-16 max-w-[1400px] mx-auto w-full">
-        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-[#fafafa] mb-2">Campaign Clips</h1>
-            <p className="text-[#a1a1aa] text-sm">View and filter all submitted clips for {currentCampaign.name}.</p>
+            <div className="flex items-center space-x-3 mb-1.5">
+              <h1 className="text-3xl font-bold tracking-tight text-[#fafafa]">{currentCampaign.name}</h1>
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#27272a] text-[#a1a1aa] border border-[#3f3f46]">
+                {selectedSeason === 'all' ? 'All Seasons' : `Season ${selectedSeason}`}
+              </span>
+            </div>
+            <p className="text-[#a1a1aa] text-sm">
+              {selectedSeason === 'all' 
+                ? '🌐 Showing submissions across all seasons' 
+                : selectedSeason === currentSeason 
+                  ? '🟢 Showing active season clips only' 
+                  : `📁 Showing archived Season ${selectedSeason} clips`}
+            </p>
           </div>
           
-          <div className="flex items-center space-x-2 bg-[#18181b] p-1.5 rounded-xl border border-[#27272a]">
-            {(['all', 'accepted', 'pending', 'rejected'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  filter === f 
-                    ? 'bg-[#27272a] text-[#fafafa] shadow-sm' 
-                    : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50'
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Season Toggle Bar */}
+            <div className="flex items-center space-x-1.5 bg-[#18181b] p-1.5 rounded-xl border border-[#27272a] shadow-sm">
+              <span className="text-xs font-medium text-[#71717a] px-2">Season:</span>
+              {availableSeasons && availableSeasons.map(s => (
+                <a
+                  key={s}
+                  href={`/clips?guild=${currentCampaign.id}&season=${s}${filter !== 'all' ? `&filter=${filter}` : ''}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    selectedSeason === s 
+                      ? 'bg-[#fafafa] text-[#09090b] shadow-md scale-[1.02]' 
+                      : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]'
+                  }`}
+                >
+                  Season {s} {s === currentSeason ? '🔥' : ''}
+                </a>
+              ))}
+              <a
+                href={`/clips?guild=${currentCampaign.id}&season=all${filter !== 'all' ? `&filter=${filter}` : ''}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  selectedSeason === 'all' 
+                    ? 'bg-[#fafafa] text-[#09090b] shadow-md scale-[1.02]' 
+                    : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]'
                 }`}
               >
-                {f.charAt(0).toUpperCase() + f.slice(1)}
-              </button>
-            ))}
+                All Seasons
+              </a>
+            </div>
+
+            {/* Status Filter Tabs */}
+            <div className="flex items-center space-x-1.5 bg-[#18181b] p-1.5 rounded-xl border border-[#27272a]">
+              {(['all', 'accepted', 'pending', 'rejected'] as const).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    filter === f 
+                      ? 'bg-[#27272a] text-[#fafafa] shadow-sm' 
+                      : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50'
+                  }`}
+                >
+                  {f.charAt(0).toUpperCase() + f.slice(1)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -243,7 +299,12 @@ export default function ClipsClient({ clips, adminProfile, activeCampaigns, curr
                         <span className="text-sm font-medium text-[#fafafa]">{clip.name}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm text-[#a1a1aa]">{clip.platform}</span>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-[#a1a1aa]">{clip.platform}</span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#27272a] text-[#a1a1aa] border border-[#3f3f46]">
+                            S{clip.season || 1}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${

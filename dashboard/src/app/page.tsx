@@ -29,20 +29,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     select: { current_season: true }
   })
   const currentSeason = guildSetting?.current_season || 1
+  const isAllSeasons = params.season === 'all'
+  const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
+  const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
+  const availableSeasons = Array.from({ length: currentSeason }, (_, i) => currentSeason - i)
 
-  // Fetch total accepted clips for active season
+  const seasonCondition = selectedSeason === 'all' ? {} : { season: Number(selectedSeason) }
+
+  // Fetch total accepted clips for selected season
   const totalAcceptedClips = await prisma.submissions.count({
-    where: { status: 'accepted', guild_id: activeGuildId, season: currentSeason }
+    where: { status: 'accepted', guild_id: activeGuildId, ...seasonCondition }
   })
 
-  // Fetch pending review queue count for active season
+  // Fetch pending review queue count for selected season
   const pendingReviewQueue = await prisma.submissions.count({
-    where: { status: 'pending', guild_id: activeGuildId, season: currentSeason }
+    where: { status: 'pending', guild_id: activeGuildId, ...seasonCondition }
   })
 
-  // Calculate total campaign views and views over time for active season
+  // Calculate total campaign views and views over time for selected season
   const acceptedClips = await prisma.submissions.findMany({
-    where: { status: 'accepted', guild_id: activeGuildId, season: currentSeason },
+    where: { status: 'accepted', guild_id: activeGuildId, ...seasonCondition },
     select: { current_views: true, created_at: true }
   })
   
@@ -78,9 +84,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     return num.toString()
   }
 
-  // Fetch 5 most recent submissions
+  // Fetch 5 most recent submissions for selected season
   const recent = await prisma.submissions.findMany({
-    where: { status: 'pending', guild_id: activeGuildId },
+    where: { status: 'pending', guild_id: activeGuildId, ...seasonCondition },
     orderBy: { created_at: 'desc' },
     take: 5
   })
@@ -114,6 +120,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
       activeCampaigns={activeCampaigns}
       currentCampaign={currentCampaign}
+      currentSeason={currentSeason}
+      selectedSeason={selectedSeason}
+      availableSeasons={availableSeasons}
     />
   )
 }

@@ -30,10 +30,16 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     select: { current_season: true }
   })
   const currentSeason = guildSetting?.current_season || 1
+  const isAllSeasons = params.season === 'all'
+  const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
+  const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
+  const availableSeasons = Array.from({ length: currentSeason }, (_, i) => currentSeason - i)
 
-  // 3. Fetch Leaderboard Data from Submissions for current season
+  const seasonCondition = selectedSeason === 'all' ? {} : { season: Number(selectedSeason) }
+
+  // 3. Fetch Leaderboard Data from Submissions for selected season
   const acceptedClips = await prisma.submissions.findMany({
-    where: { guild_id: activeGuildId, status: 'accepted', season: currentSeason },
+    where: { guild_id: activeGuildId, status: 'accepted', ...seasonCondition },
     select: { user_id: true, user_name: true, current_views: true }
   })
 
@@ -69,5 +75,8 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
     activeCampaigns={activeCampaigns}
     currentCampaign={currentCampaign}
+    currentSeason={currentSeason}
+    selectedSeason={selectedSeason}
+    availableSeasons={availableSeasons}
   />
 }

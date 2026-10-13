@@ -28,6 +28,17 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
   const resolvedParams = await params;
   const clipperId = BigInt(resolvedParams.id)
 
+  // Fetch current season
+  const guildSetting = await prisma.guild_settings.findUnique({
+    where: { guild_id: activeGuildId },
+    select: { current_season: true }
+  })
+  const currentSeason = guildSetting?.current_season || 1
+  const isAllSeasons = sp.season === 'all'
+  const selectedSeasonNum = sp.season && !isAllSeasons ? parseInt(sp.season) : currentSeason
+  const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
+  const availableSeasons = Array.from({ length: currentSeason }, (_, i) => currentSeason - i)
+
   // 4. Fetch all submissions by this clipper for this guild
   const clipperSubmissions = await prisma.submissions.findMany({
     where: { guild_id: activeGuildId, user_id: clipperId },
@@ -80,5 +91,7 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
     activeCampaigns={activeCampaigns}
     currentCampaign={currentCampaign}
+    currentSeason={currentSeason}
+    selectedSeason={selectedSeason}
   />
 }

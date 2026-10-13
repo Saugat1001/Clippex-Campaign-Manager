@@ -31,9 +31,22 @@ export interface ClipperDetailProps {
   adminProfile: { name: string; image: string };
   activeCampaigns: { id: string; name: string; icon: string }[];
   currentCampaign: { id: string; name: string; icon: string };
+  currentSeason?: number;
+  selectedSeason?: number | 'all';
 }
 
-export default function ClipperDetailClient({ clipperName, clipperId, clipperAvatar, clips, stats, adminProfile, activeCampaigns, currentCampaign }: ClipperDetailProps) {
+export default function ClipperDetailClient({ 
+  clipperName, 
+  clipperId, 
+  clipperAvatar, 
+  clips, 
+  stats, 
+  adminProfile, 
+  activeCampaigns, 
+  currentCampaign,
+  currentSeason = 1,
+  selectedSeason = 1
+}: ClipperDetailProps) {
   const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>('all');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -63,13 +76,13 @@ export default function ClipperDetailClient({ clipperName, clipperId, clipperAva
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href={`/?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href={`/clippers?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href={`/clippers?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href={`/clips?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Film size={18} className="mr-3" /> All Clips
             </a>
           </nav>

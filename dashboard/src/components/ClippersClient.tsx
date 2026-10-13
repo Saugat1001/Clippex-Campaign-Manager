@@ -19,9 +19,20 @@ export interface ClippersProps {
   adminProfile: { name: string; image: string };
   activeCampaigns: { id: string; name: string; icon: string }[];
   currentCampaign: { id: string; name: string; icon: string };
+  currentSeason?: number;
+  selectedSeason?: number | 'all';
+  availableSeasons?: number[];
 }
 
-export default function ClippersClient({ clippers, adminProfile, activeCampaigns, currentCampaign }: ClippersProps) {
+export default function ClippersClient({ 
+  clippers, 
+  adminProfile, 
+  activeCampaigns, 
+  currentCampaign,
+  currentSeason = 1,
+  selectedSeason = 1,
+  availableSeasons = [1]
+}: ClippersProps) {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#fafafa] font-sans overflow-hidden relative">
@@ -41,13 +52,13 @@ export default function ClippersClient({ clippers, adminProfile, activeCampaigns
             </div>
           </div>
           <nav className="p-6 space-y-2 mt-2">
-            <a href={`/?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <LayoutDashboard size={18} className="mr-3" /> Dashboard
             </a>
-            <a href={`/clippers?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
+            <a href={`/clippers?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 bg-[#fafafa] text-[#09090b] rounded-xl font-semibold transition-transform hover:scale-[1.02] shadow-md">
               <Users size={18} className="mr-3" /> Clippers
             </a>
-            <a href={`/clips?guild=${currentCampaign.id}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
+            <a href={`/clips?guild=${currentCampaign.id}&season=${selectedSeason}`} className="flex items-center px-4 py-3 text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]/50 rounded-xl font-medium transition-all duration-300">
               <Film size={18} className="mr-3" /> All Clips
             </a>
           </nav>
@@ -135,9 +146,50 @@ export default function ClippersClient({ clippers, adminProfile, activeCampaigns
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-y-auto relative z-10 p-12 pt-16 max-w-[1200px] mx-auto w-full">
-        <div className="mb-12">
-          <h1 className="text-3xl font-bold tracking-tight text-[#fafafa] mb-2">Clipper Leaderboard</h1>
-          <p className="text-[#a1a1aa] text-sm">Rankings based on total campaign views and accepted clips.</p>
+        <div className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <div className="flex items-center space-x-3 mb-1.5">
+              <h1 className="text-3xl font-bold tracking-tight text-[#fafafa]">{currentCampaign.name}</h1>
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#27272a] text-[#a1a1aa] border border-[#3f3f46]">
+                {selectedSeason === 'all' ? 'All Seasons' : `Season ${selectedSeason}`}
+              </span>
+            </div>
+            <p className="text-[#a1a1aa] text-sm">
+              {selectedSeason === 'all' 
+                ? '🌐 Leaderboard across all seasons' 
+                : selectedSeason === currentSeason 
+                  ? '🟢 Active Season Leaderboard' 
+                  : `📁 Archived Season ${selectedSeason} Leaderboard`}
+            </p>
+          </div>
+
+          {/* Season Toggle Bar */}
+          <div className="flex items-center space-x-1.5 bg-[#18181b] p-1.5 rounded-xl border border-[#27272a] shadow-sm">
+            <span className="text-xs font-medium text-[#71717a] px-2">Season:</span>
+            {availableSeasons && availableSeasons.map(s => (
+              <a
+                key={s}
+                href={`/clippers?guild=${currentCampaign.id}&season=${s}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  selectedSeason === s 
+                    ? 'bg-[#fafafa] text-[#09090b] shadow-md scale-[1.02]' 
+                    : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]'
+                }`}
+              >
+                Season {s} {s === currentSeason ? '🔥' : ''}
+              </a>
+            ))}
+            <a
+              href={`/clippers?guild=${currentCampaign.id}&season=all`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                selectedSeason === 'all' 
+                  ? 'bg-[#fafafa] text-[#09090b] shadow-md scale-[1.02]' 
+                  : 'text-[#a1a1aa] hover:text-[#fafafa] hover:bg-[#27272a]'
+              }`}
+            >
+              All Seasons
+            </a>
+          </div>
         </div>
 
         <div className="glass-panel p-2">

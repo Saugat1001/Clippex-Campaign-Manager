@@ -23,9 +23,22 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
     return <LoginClient error={error || "unauthorized"} />
   }
 
-  // 3. Fetch All Clips
-  const allClips = await prisma.submissions.findMany({
+  // Fetch current season for this campaign
+  const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
+    select: { current_season: true }
+  })
+  const currentSeason = guildSetting?.current_season || 1
+  const isAllSeasons = params.season === 'all'
+  const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
+  const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
+  const availableSeasons = Array.from({ length: currentSeason }, (_, i) => currentSeason - i)
+
+  const seasonCondition = selectedSeason === 'all' ? {} : { season: Number(selectedSeason) }
+
+  // 3. Fetch All Clips for Selected Season
+  const allClips = await prisma.submissions.findMany({
+    where: { guild_id: activeGuildId, ...seasonCondition },
     orderBy: { created_at: 'desc' },
     select: { 
       id: true, 
@@ -35,7 +48,8 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
       status: true, 
       current_views: true,
       created_at: true,
-      reject_reason: true
+      reject_reason: true,
+      season: true
     }
   })
 
@@ -47,7 +61,8 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
     status: clip.status,
     views: clip.current_views ? clip.current_views.toString() : '0',
     date: clip.created_at ? clip.created_at.toLocaleDateString() : 'Unknown',
-    rejectReason: clip.reject_reason
+    rejectReason: clip.reject_reason,
+    season: clip.season || 1
   }))
 
   return <ClipsClient 
@@ -55,5 +70,9 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
     activeCampaigns={activeCampaigns}
     currentCampaign={currentCampaign}
+    currentSeason={currentSeason}
+    selectedSeason={selectedSeason}
+    availableSeasons={availableSeasons}
+    initialFilter={params.filter as 'all' | 'accepted' | 'pending' | 'rejected' | undefined}
   />
 }
