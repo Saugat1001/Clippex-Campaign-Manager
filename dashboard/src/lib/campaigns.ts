@@ -51,24 +51,73 @@ export async function getAuthorizedCampaigns(
   for (const gs of allGuildSettings) {
     const gIdStr = gs.guild_id.toString()
     if (seenIds.has(gIdStr)) continue
-    seenIds.add(gIdStr)
 
     const userGuild = adminGuildMap.get(gIdStr)
-    const name = gs.guild_name || userGuild?.name || `Campaign (${gIdStr})`
-    let icon = ''
-    const rawIcon = gs.guild_icon || userGuild?.icon
-    if (rawIcon) {
-      if (rawIcon.startsWith('http://') || rawIcon.startsWith('https://')) {
-        icon = rawIcon
-      } else {
-        icon = `https://cdn.discordapp.com/icons/${gIdStr}/${rawIcon}.png`
+    let isAuthorized = Boolean(userGuild)
+
+    // Fallback: If not present in user's OAuth guild cache, verify directly via Discord Bot API for this specific server
+    if (!isAuthorized && userId && process.env.DISCORD_TOKEN) {
+      try {
+        const res = await fetch(`https://discord.com/api/v10/guilds/${gIdStr}/members/${userId}`, {
+          headers: { Authorization: `Bot ${process.env.DISCORD_TOKEN}` },
+          next: { revalidate: 60 }
+        })
+        if (res.ok) {
+          const member = await res.json()
+          // Check 1: User has configured admin_role_id for this campaign
+          if (gs.admin_role_id && Array.isArray(member.roles) && member.roles.includes(gs.admin_role_id.toString())) {
+            isAuthorized = true
+          }
+
+          // Check 2: Check server owner or role administrator permissions
+          if (!isAuthorized) {
+            const guildRes = await fetch(`https://discord.com/api/v10/guilds/${gIdStr}`, {
+              headers: { Authorization: `Bot ${process.env.DISCORD_TOKEN}` },
+              next: { revalidate: 300 }
+            })
+            if (guildRes.ok) {
+              const guildData = await guildRes.json()
+              if (guildData.owner_id === userId) {
+                isAuthorized = true
+              } else if (Array.isArray(guildData.roles) && Array.isArray(member.roles)) {
+                const memberRoleSet = new Set(member.roles)
+                for (const role of guildData.roles) {
+                  if (memberRoleSet.has(role.id) && role.permissions) {
+                    const p = BigInt(role.permissions)
+                    if ((p & BigInt(0x8)) === BigInt(0x8) || (p & BigInt(0x20)) === BigInt(0x20)) {
+                      isAuthorized = true
+                      break
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.error(`Error checking permissions for guild ${gIdStr}:`, err)
       }
     }
-    authorizedList.push({
-      id: gIdStr,
-      name,
-      icon
-    })
+
+    // Strictly authorize ONLY if user is verified as an admin for this specific campaign
+    if (isAuthorized) {
+      seenIds.add(gIdStr)
+      const name = gs.guild_name || userGuild?.name || `Campaign (${gIdStr})`
+      let icon = ''
+      const rawIcon = gs.guild_icon || userGuild?.icon
+      if (rawIcon) {
+        if (rawIcon.startsWith('http://') || rawIcon.startsWith('https://')) {
+          icon = rawIcon
+        } else {
+          icon = `https://cdn.discordapp.com/icons/${gIdStr}/${rawIcon}.png`
+        }
+      }
+      authorizedList.push({
+        id: gIdStr,
+        name,
+        icon
+      })
+    }
   }
 
   if (authorizedList.length === 0) {

@@ -30,7 +30,7 @@ export const authOptions: NextAuthOptions = {
             if (Array.isArray(guilds)) {
               // Administrator (0x8), Manage Guild (0x20), or Owner
               const adminGuilds = guilds
-                .filter(g => g.owner === true || (Number(g.permissions) & 0x8) === 0x8 || (Number(g.permissions) & 0x20) === 0x20)
+                .filter(g => g.owner === true || (BigInt(g.permissions || 0) & BigInt(0x8)) === BigInt(0x8) || (BigInt(g.permissions || 0) & BigInt(0x20)) === BigInt(0x20))
                 .map(g => ({ id: g.id, name: g.name, icon: g.icon }));
               token.adminGuilds = adminGuilds;
               token.guildsFetchedAt = now;
