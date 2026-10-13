@@ -24,9 +24,16 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     return <LoginClient error={error || "unauthorized"} />
   }
 
-  // 3. Fetch Leaderboard Data from Submissions
+  // Fetch current season
+  const guildSetting = await prisma.guild_settings.findUnique({
+    where: { guild_id: activeGuildId },
+    select: { current_season: true }
+  })
+  const currentSeason = guildSetting?.current_season || 1
+
+  // 3. Fetch Leaderboard Data from Submissions for current season
   const acceptedClips = await prisma.submissions.findMany({
-    where: { guild_id: activeGuildId, status: 'accepted' },
+    where: { guild_id: activeGuildId, status: 'accepted', season: currentSeason },
     select: { user_id: true, user_name: true, current_views: true }
   })
 

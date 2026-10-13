@@ -5,7 +5,8 @@ from bot.db import db
 from bot.views.pagination import PaginationView
 from bot.services.export import generate_csv, generate_xlsx, generate_pdf
 import logging
-from datetime import datetime
+import re
+from datetime import datetime, timezone
 
 log = logging.getLogger(__name__)
 
@@ -477,15 +478,123 @@ class AdminCog(commands.Cog):
         cpm="How much you pay per 1,000 views (e.g. 1.50)",
         currency="Currency symbol (default is $)"
     )
+    @app_commands.command(name="reopen_campaign", description="[Admin] Reopen campaign for a new season with a new budget & reset views.")
+    @app_commands.describe(
+        new_budget="Budget amount for the new season (e.g. 500 or 1000)",
+        cpm="CPM rate (e.g. 1.50). If omitted, keeps previous CPM",
+        currency="Currency symbol (default: $ or NPR)",
+        new_campaign_name="Updated name for this season (e.g. 'Zeven Clippers - Season 2')",
+        announce="Whether to announce the new season in the milestone channel (default: True)"
+    )
+    @app_commands.default_permissions(manage_guild=True)
+    async def reopen_campaign(
+        self, 
+        interaction: discord.Interaction, 
+        new_budget: float, 
+        cpm: float = None, 
+        currency: str = None, 
+        new_campaign_name: str = None,
+        announce: bool = True
+    ):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT * FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            if not gs:
+                await interaction.followup.send("❌ Server not set up yet. Run `/setup` first.")
+                return
+
+            current_season = gs['current_season'] or 1
+            next_season = current_season + 1
+
+            final_cpm = float(cpm) if cpm is not None else (float(gs['budget_cpm']) if gs['budget_cpm'] else 1.0)
+            final_curr = currency or gs['budget_currency'] or "$"
+            base_name = gs['guild_name'] or interaction.guild.name
+            
+            # Clean up base name if it already ends in (Season X)
+            cleaned_base = re.sub(r'\s*\(Season\s*\d+\)', '', base_name, flags=re.IGNORECASE).strip()
+            final_name = new_campaign_name.strip() if new_campaign_name else f"{cleaned_base} (Season {next_season})"
+
+            # Update guild settings: increment season, set new budget, re-enable submissions, unmark finished
+            await conn.execute("""
+                UPDATE guild_settings
+                SET current_season = $1,
+                    guild_name = $2,
+                    budget_limit = $3,
+                    budget_cpm = $4,
+                    budget_currency = $5,
+                    budget_finished = false,
+                    submissions_enabled = true,
+                    updated_at = now()
+                WHERE guild_id = $6
+            """, next_season, final_name, new_budget, final_cpm, final_curr, interaction.guild_id)
+
+            # Update voice budget channel if configured
+            b_channel_id = gs['budget_channel_id']
+            if b_channel_id:
+                ch = interaction.guild.get_channel(b_channel_id)
+                if ch:
+                    new_ch_name = f"💰 Budget ({final_curr}) : 0 / {new_budget:,.0f}"
+                    try:
+                        await ch.edit(name=new_ch_name)
+                    except discord.Forbidden:
+                        pass
+
+            # Announce in milestone/announcement channel if requested
+            announcement_sent = False
+            m_channel_id = gs['milestone_channel_id']
+            if announce and m_channel_id:
+                m_ch = interaction.guild.get_channel(m_channel_id)
+                if m_ch:
+                    role_mention = f"<@&{gs['clipper_role_id']}>" if gs['clipper_role_id'] else "@everyone"
+                    embed = discord.Embed(
+                        title=f"🚀 {final_name} IS NOW LIVE! (Season {next_season})",
+                        description=(
+                            f"We have officially reopened the campaign for **Season {next_season}**! 🎉\n\n"
+                            f"• **New Budget**: {final_curr}{new_budget:,.0f} (CPM: {final_curr}{final_cpm:.2f})\n"
+                            f"• **Submissions**: Now **OPEN**! Drop your clips using `/submit`\n"
+                            f"• **Leaderboard**: Reset to 0 views for Season {next_season} — anyone can claim #1! 🏆\n\n"
+                            f"Get your clips in and let's crush Season {next_season}! 🔥"
+                        ),
+                        color=discord.Color.gold(),
+                        timestamp=datetime.now(timezone.utc)
+                    )
+                    try:
+                        await m_ch.send(content=f"📢 {role_mention}", embed=embed)
+                        announcement_sent = True
+                    except discord.Forbidden:
+                        pass
+
+            report_embed = discord.Embed(
+                title=f"✅ Campaign Reopened: {final_name}",
+                description=(
+                    f"• **Active Season**: Season {next_season}\n"
+                    f"• **New Budget**: {final_curr}{new_budget:,.0f} (CPM: {final_curr}{final_cpm:.2f})\n"
+                    f"• **Submissions**: Re-enabled (OPEN)\n"
+                    f"• **View Tracking**: Reset to 0 for Season {next_season}\n"
+                    f"• **Previous Season {current_season}**: Safely archived in database & dashboard\n"
+                    f"• **Milestone Announcement**: {'Sent ✅' if announcement_sent else 'Skipped/No channel'}"
+                ),
+                color=discord.Color.green(),
+                timestamp=datetime.now(timezone.utc)
+            )
+            await interaction.followup.send(embed=report_embed)
+
+    @app_commands.command(name="set_budget", description="[Admin] Set a total campaign budget and track it live in a voice channel.")
+    @app_commands.default_permissions(manage_guild=True)
     async def set_budget(self, interaction: discord.Interaction, total_budget: float, cpm: float, currency: str = "$"):
         await interaction.response.defer(ephemeral=True)
         async with db.pool.acquire() as conn:
-            settings = await conn.fetchrow("SELECT budget_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            settings = await conn.fetchrow("SELECT budget_channel_id, current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             if not settings:
                 await interaction.followup.send("Please run `/setup` first!")
                 return
                 
             channel_id = settings['budget_channel_id']
+            season = settings['current_season'] or 1
             channel = None
             if channel_id:
                 channel = interaction.guild.get_channel(channel_id)
@@ -493,8 +602,8 @@ class AdminCog(commands.Cog):
             row = await conn.fetchrow("""
                 SELECT SUM(current_views) as total_views
                 FROM submissions
-                WHERE status = 'accepted' AND guild_id = $1
-            """, interaction.guild_id)
+                WHERE status = 'accepted' AND guild_id = $1 AND season = $2
+            """, interaction.guild_id, season)
             
             total_views = float(row['total_views']) if row and row['total_views'] else 0.0
             spent = (total_views / 1000.0) * float(cpm)
@@ -555,9 +664,10 @@ class AdminCog(commands.Cog):
             return
             
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT budget_limit, budget_cpm, budget_currency FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT budget_limit, budget_cpm, budget_currency, current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            season = gs['current_season'] if gs and gs['current_season'] else 1
             
-            row = await conn.fetchrow("SELECT SUM(current_views) as total_views FROM submissions WHERE guild_id = $1 AND status = 'accepted'", interaction.guild_id)
+            row = await conn.fetchrow("SELECT SUM(current_views) as total_views FROM submissions WHERE guild_id = $1 AND status = 'accepted' AND season = $2", interaction.guild_id, season)
             total_views = float(row['total_views']) if row and row['total_views'] else 0.0
             
             embed = discord.Embed(title="🔥 CAMPAIGN HYPE 🔥", description=f"**{quote}**", color=discord.Color.red())
@@ -596,12 +706,13 @@ class AdminCog(commands.Cog):
             return
 
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, clipper_role_id, milestone_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, clipper_role_id, milestone_channel_id, current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             if not gs or not gs['budget_channel_id'] or not gs['budget_limit']:
                 await interaction.followup.send("❌ No budget tracker is currently set up. Run `/set_budget` first.")
                 return
 
-            row = await conn.fetchrow("SELECT SUM(current_views) as total_views FROM submissions WHERE guild_id = $1 AND status = 'accepted'", interaction.guild_id)
+            season = gs['current_season'] if gs and gs['current_season'] else 1
+            row = await conn.fetchrow("SELECT SUM(current_views) as total_views FROM submissions WHERE guild_id = $1 AND status = 'accepted' AND season = $2", interaction.guild_id, season)
             total_views = float(row['total_views']) if row and row['total_views'] else 0.0
 
             limit = gs['budget_limit']

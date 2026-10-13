@@ -9,6 +9,7 @@ def build_refresh_query(refresh_hours: int, max_age_days: int) -> str:
         JOIN guild_settings gs ON s.guild_id = gs.guild_id
         WHERE s.status IN ('accepted', 'pending')
         AND (gs.budget_finished IS NULL OR gs.budget_finished = false)
+        AND COALESCE(s.season, 1) = COALESCE(gs.current_season, 1)
         {max_age_sql}
         AND (
             s.views_updated_at IS NULL

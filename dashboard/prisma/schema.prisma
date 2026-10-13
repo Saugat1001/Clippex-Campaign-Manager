@@ -28,6 +28,7 @@ model guild_settings {
   budget_currency      String?   @default("$")
   budget_channel_id    BigInt?
   budget_finished      Boolean?  @default(false)
+  current_season       Int       @default(1)
 }
 
 model submissions {
@@ -54,10 +55,12 @@ model submissions {
   views_fail_count Int       @default(0)
   last_milestone   Int?      @default(0)
   feedback         String?
+  season           Int       @default(1)
 
   @@index([guild_id, status, created_at], map: "idx_submissions_guild_status_date")
   @@index([guild_id, user_id], map: "idx_submissions_guild_user")
   @@index([status, views_updated_at], map: "idx_submissions_views_refresh")
+  @@index([guild_id, season, status], map: "idx_submissions_guild_season_status")
 }
 
 model audit_log {

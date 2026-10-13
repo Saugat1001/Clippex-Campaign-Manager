@@ -191,6 +191,9 @@ class MySubmissionsCog(commands.Cog):
             return
         
         async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            season = gs['current_season'] if gs and gs['current_season'] else 1
+
             rows = await conn.fetch("""
                 SELECT 
                     user_id,
@@ -198,19 +201,19 @@ class MySubmissionsCog(commands.Cog):
                     COUNT(*) as total_clips,
                     SUM(current_views) as total_views
                 FROM submissions
-                WHERE guild_id = $1 AND status = 'accepted'
+                WHERE guild_id = $1 AND status = 'accepted' AND season = $2
                 GROUP BY user_id
                 ORDER BY total_views DESC NULLS LAST
                 LIMIT 10
-            """, interaction.guild_id)
+            """, interaction.guild_id, season)
             
         if not rows:
-            await interaction.followup.send("No accepted clips yet! Be the first to get on the board! 🚀")
+            await interaction.followup.send(f"No accepted clips yet for Season {season}! Be the first to get on the board! 🚀")
             return
             
         embed = discord.Embed(
-            title="🏆 Global View Leaderboard 🏆", 
-            description="The top 10 clippers with the most views in this server!",
+            title=f"🏆 View Leaderboard (Season {season}) 🏆", 
+            description=f"The top 10 clippers with the most views in Season {season}!",
             color=discord.Color.gold()
         )
         
@@ -234,6 +237,9 @@ class MySubmissionsCog(commands.Cog):
         await interaction.response.defer(ephemeral=True)
 
         async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            season = gs['current_season'] if gs and gs['current_season'] else 1
+
             row = await conn.fetchrow("""
                 WITH user_stats AS (
                     SELECT 
@@ -242,7 +248,7 @@ class MySubmissionsCog(commands.Cog):
                         SUM(current_views) as total_views,
                         COUNT(*) as total_clips
                     FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted'
+                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
                     GROUP BY user_id
                 ),
                 ranked_users AS (
@@ -254,11 +260,11 @@ class MySubmissionsCog(commands.Cog):
                         RANK() OVER(ORDER BY total_views DESC NULLS LAST) as rank
                     FROM user_stats
                 )
-                SELECT * FROM ranked_users WHERE user_id = $2
-            """, interaction.guild_id, interaction.user.id)
+                SELECT * FROM ranked_users WHERE user_id = $3
+            """, interaction.guild_id, season, interaction.user.id)
 
         if not row:
-            await interaction.followup.send("You don't have any accepted clips yet! Keep clipping! 🎬")
+            await interaction.followup.send(f"You don't have any accepted clips in Season {season} yet! Keep clipping! 🎬")
             return
 
         rank = row['rank']

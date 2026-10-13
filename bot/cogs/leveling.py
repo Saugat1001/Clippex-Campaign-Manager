@@ -91,23 +91,36 @@ class LevelingCog(commands.Cog):
 
         # Fetch stats
         async with db.pool.acquire() as conn:
-            row = await conn.fetchrow("""
+            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            season = gs['current_season'] if gs and gs['current_season'] else 1
+
+            season_row = await conn.fetchrow("""
                 SELECT 
-                    SUM(current_views) as total_views,
-                    COUNT(*) as total_clips
+                    SUM(current_views) as season_views,
+                    COUNT(*) as season_clips
+                FROM submissions
+                WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted' AND season = $3
+            """, interaction.guild_id, target.id, season)
+
+            all_time_row = await conn.fetchrow("""
+                SELECT 
+                    SUM(current_views) as all_time_views,
+                    COUNT(*) as all_time_clips
                 FROM submissions
                 WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted'
             """, interaction.guild_id, target.id)
 
-        views = int(row['total_views'] or 0)
-        clips = int(row['total_clips'] or 0)
+        season_views = int(season_row['season_views'] or 0)
+        season_clips = int(season_row['season_clips'] or 0)
+        all_time_views = int(all_time_row['all_time_views'] or 0)
+        all_time_clips = int(all_time_row['all_time_clips'] or 0)
         
-        current_level = get_level(views)
+        current_level = get_level(all_time_views)
         current_level_views = get_xp_for_level(current_level)
         next_level_views = get_xp_for_level(current_level + 1)
         
         # Calculate percentage for progress bar
-        views_into_level = views - current_level_views
+        views_into_level = all_time_views - current_level_views
         views_needed = next_level_views - current_level_views
         percentage = (views_into_level / views_needed) * 100 if views_needed > 0 else 0
 
@@ -117,8 +130,8 @@ class LevelingCog(commands.Cog):
         )
         embed.set_thumbnail(url=target.display_avatar.url)
         embed.add_field(name="Level", value=f"**{current_level}**", inline=True)
-        embed.add_field(name="Total Views", value=f"{views:,}", inline=True)
-        embed.add_field(name="Total Clips", value=f"{clips}", inline=True)
+        embed.add_field(name=f"Season {season} Views", value=f"**{season_views:,}** ({season_clips} clips)", inline=True)
+        embed.add_field(name="All-Time Views", value=f"{all_time_views:,} ({all_time_clips} clips)", inline=True)
         
         # Text progress bar
         filled = int((percentage / 100) * 15)
@@ -130,17 +143,18 @@ class LevelingCog(commands.Cog):
         
         # Also sync their role while they view their profile
         if isinstance(target, discord.Member):
-            await sync_member_rank_role(interaction.guild, target, views)
+            await sync_member_rank_role(interaction.guild, target, all_time_views)
 
     @tasks.loop(hours=1.0)
     async def rank_sync_task(self):
         """Periodically syncs rank roles for all clippers across all guilds."""
         async with db.pool.acquire() as conn:
             rows = await conn.fetch("""
-                SELECT guild_id, user_id, SUM(current_views) as total_views
-                FROM submissions
-                WHERE status = 'accepted'
-                GROUP BY guild_id, user_id
+                SELECT s.guild_id, s.user_id, SUM(s.current_views) as total_views
+                FROM submissions s
+                JOIN guild_settings gs ON s.guild_id = gs.guild_id
+                WHERE s.status = 'accepted' AND COALESCE(s.season, 1) = COALESCE(gs.current_season, 1)
+                GROUP BY s.guild_id, s.user_id
             """)
             
             guild_settings = await conn.fetch("""

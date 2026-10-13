@@ -65,6 +65,7 @@ class HelpCog(commands.Cog):
                 "**/set_budget** - Set a campaign budget & live tracker channel.\n"
                 "**/update_budget** - Manually recalculate the budget channel.\n"
                 "**/stop_budget** - Declare the budget finished and stop counting views.\n"
+                "**/reopen_campaign** - Reopen campaign for a new season with fresh views & budget.\n"
                 "**/payment list** - List all users' payment methods (masked).\n"
                 "**/payment view** - View a specific user's full unmasked payment details.\n"
                 "**/payment export** - Export all payment methods to Excel via DM.\n"

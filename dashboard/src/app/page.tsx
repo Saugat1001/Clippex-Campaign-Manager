@@ -23,19 +23,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     return <LoginClient error={error || "unauthorized"} userId="No Active Bot Campaign Found" />
   }
 
-  // Fetch total accepted clips
+  // Fetch current season for this campaign
+  const guildSetting = await prisma.guild_settings.findUnique({
+    where: { guild_id: activeGuildId },
+    select: { current_season: true }
+  })
+  const currentSeason = guildSetting?.current_season || 1
+
+  // Fetch total accepted clips for active season
   const totalAcceptedClips = await prisma.submissions.count({
-    where: { status: 'accepted', guild_id: activeGuildId }
+    where: { status: 'accepted', guild_id: activeGuildId, season: currentSeason }
   })
 
-  // Fetch pending review queue count
+  // Fetch pending review queue count for active season
   const pendingReviewQueue = await prisma.submissions.count({
-    where: { status: 'pending', guild_id: activeGuildId }
+    where: { status: 'pending', guild_id: activeGuildId, season: currentSeason }
   })
 
-  // Calculate total campaign views and views over time
+  // Calculate total campaign views and views over time for active season
   const acceptedClips = await prisma.submissions.findMany({
-    where: { status: 'accepted', guild_id: activeGuildId },
+    where: { status: 'accepted', guild_id: activeGuildId, season: currentSeason },
     select: { current_views: true, created_at: true }
   })
   

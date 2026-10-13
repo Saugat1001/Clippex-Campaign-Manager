@@ -55,13 +55,15 @@ async def process_submission(interaction: discord.Interaction, url: str, setting
     except ValueError as e:
         return f"❌ {url}: {e}"
 
+    current_season = settings.get('current_season') or 1
+
     async with db.pool.acquire() as conn:
         try:
             row = await conn.fetchrow("""
-                INSERT INTO submissions (guild_id, user_id, user_name, url, normalized_url, platform)
-                VALUES ($1, $2, $3, $4, $5, $6)
+                INSERT INTO submissions (guild_id, user_id, user_name, url, normalized_url, platform, season)
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
                 RETURNING id
-            """, interaction.guild_id, interaction.user.id, interaction.user.name, url, norm_url, platform)
+            """, interaction.guild_id, interaction.user.id, interaction.user.name, url, norm_url, platform, current_season)
             sub_id = row['id']
         except asyncpg.UniqueViolationError:
             existing = await conn.fetchrow("""
