@@ -42,11 +42,12 @@ def normalize_url(url: str) -> tuple[str, str]:
         return platform, normalized
 
     # TikTok
-    if host in ('tiktok.com', 'www.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com'):
+    if host in ('tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com', 'tt.site', 'www.tt.site'):
         platform = 'tiktok'
-        if host in ('vm.tiktok.com', 'vt.tiktok.com') or path.startswith('/t/'):
-            # Short links: just rebuild with https:// and host/path
-            normalized = f"https://{host}{path}"
+        if host in ('vm.tiktok.com', 'vt.tiktok.com', 'tt.site', 'www.tt.site') or path.startswith('/t/'):
+            # Short links: just rebuild with https:// and clean host/path
+            clean_host = host.replace('www.', '')
+            normalized = f"https://{clean_host}{path}"
         elif '/video/' in path:
             # https://www.tiktok.com/@user/video/ID
             # Ensure it matches /@user/video/ID
