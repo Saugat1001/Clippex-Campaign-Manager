@@ -32,15 +32,9 @@ class ClippexBot(commands.Bot):
         self.add_dynamic_items(ReReviewButton)
         self.add_dynamic_items(RejectButton)
 
-        # Sync slash commands
-        if DEV_GUILD_ID:
-            guild = discord.Object(id=int(DEV_GUILD_ID))
-            self.tree.copy_global_to(guild=guild)
-            await self.tree.sync(guild=guild)
-            log.info(f"Synced commands to dev guild {DEV_GUILD_ID}")
-        else:
-            await self.tree.sync()
-            log.info("Synced commands globally")
+        # Sync slash commands globally
+        synced = await self.tree.sync()
+        log.info(f"Synced {len(synced)} slash commands globally")
 
     async def close(self):
         await db.close()
@@ -51,6 +45,18 @@ bot = ClippexBot()
 @bot.event
 async def on_ready():
     log.info(f"Clippex Campaign Manager logged in as {bot.user} (ID: {bot.user.id})")
+    
+    # Clear any residual guild-level commands to prevent duplicate display in servers
+    for guild in bot.guilds:
+        try:
+            guild_cmds = await bot.tree.fetch_commands(guild=guild)
+            if guild_cmds:
+                bot.tree.clear_commands(guild=guild)
+                await bot.tree.sync(guild=guild)
+                log.info(f"Cleared {len(guild_cmds)} duplicate guild-scoped commands in {guild.name}")
+        except Exception as e:
+            log.warning(f"Could not check guild commands for {guild.name}: {e}")
+
     try:
         async with db.pool.acquire() as conn:
             for guild in bot.guilds:
