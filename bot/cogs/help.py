@@ -63,6 +63,8 @@ class HelpCog(commands.Cog):
 
             admin_cmds2 = (
                 "**/set_budget** - Set a campaign budget & live tracker channel.\n"
+                "**/set_min_views** - Set minimum view threshold for video payout.\n"
+                "**/filter_views** - Breakdown views, budget & clippers by view threshold.\n"
                 "**/update_budget** - Manually recalculate the budget channel.\n"
                 "**/stop_budget** - Declare the budget finished and stop counting views.\n"
                 "**/reopen_campaign** - Reopen campaign for a new season with fresh views & budget.\n"

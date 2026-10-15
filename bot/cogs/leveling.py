@@ -91,16 +91,19 @@ class LevelingCog(commands.Cog):
 
         # Fetch stats
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             season = gs['current_season'] if gs and gs['current_season'] else 1
+            threshold = gs['min_views_threshold'] or 0 if gs else 0
 
             season_row = await conn.fetchrow("""
                 SELECT 
                     SUM(current_views) as season_views,
+                    SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END) as qualifying_views,
+                    COUNT(CASE WHEN $4 <= 0 OR current_views >= $4 THEN 1 END) as qualifying_clips,
                     COUNT(*) as season_clips
                 FROM submissions
                 WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted' AND season = $3
-            """, interaction.guild_id, target.id, season)
+            """, interaction.guild_id, target.id, season, threshold)
 
             all_time_row = await conn.fetchrow("""
                 SELECT 
@@ -111,6 +114,8 @@ class LevelingCog(commands.Cog):
             """, interaction.guild_id, target.id)
 
         season_views = int(season_row['season_views'] or 0)
+        qualifying_views = int(season_row['qualifying_views'] or 0)
+        qualifying_clips = int(season_row['qualifying_clips'] or 0)
         season_clips = int(season_row['season_clips'] or 0)
         all_time_views = int(all_time_row['all_time_views'] or 0)
         all_time_clips = int(all_time_row['all_time_clips'] or 0)
@@ -130,8 +135,12 @@ class LevelingCog(commands.Cog):
         )
         embed.set_thumbnail(url=target.display_avatar.url)
         embed.add_field(name="Level", value=f"**{current_level}**", inline=True)
-        embed.add_field(name=f"Season {season} Views", value=f"**{season_views:,}** ({season_clips} clips)", inline=True)
-        embed.add_field(name="All-Time Views", value=f"{all_time_views:,} ({all_time_clips} clips)", inline=True)
+        if threshold > 0:
+            embed.add_field(name=f"Season {season} Qualifying Views", value=f"**{qualifying_views:,}** ({qualifying_clips} clips ≥ {threshold:,})", inline=True)
+            embed.add_field(name=f"Season {season} Total Views", value=f"{season_views:,} ({season_clips} clips)", inline=True)
+        else:
+            embed.add_field(name=f"Season {season} Views", value=f"**{season_views:,}** ({season_clips} clips)", inline=True)
+            embed.add_field(name="All-Time Views", value=f"{all_time_views:,} ({all_time_clips} clips)", inline=True)
         
         # Text progress bar
         filled = int((percentage / 100) * 15)
@@ -153,7 +162,9 @@ class LevelingCog(commands.Cog):
                 SELECT s.guild_id, s.user_id, SUM(s.current_views) as total_views
                 FROM submissions s
                 JOIN guild_settings gs ON s.guild_id = gs.guild_id
-                WHERE s.status = 'accepted' AND COALESCE(s.season, 1) = COALESCE(gs.current_season, 1)
+                WHERE s.status = 'accepted' 
+                  AND COALESCE(s.season, 1) = COALESCE(gs.current_season, 1)
+                  AND (gs.min_views_threshold IS NULL OR gs.min_views_threshold <= 0 OR s.current_views >= gs.min_views_threshold)
                 GROUP BY s.guild_id, s.user_id
             """)
             

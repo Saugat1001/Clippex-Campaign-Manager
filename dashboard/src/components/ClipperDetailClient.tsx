@@ -27,12 +27,15 @@ export interface ClipperDetailProps {
     pendingClips: number;
     rejectedClips: number;
     totalViews: number;
+    qualifyingViews?: number;
+    qualifyingClips?: number;
   };
   adminProfile: { name: string; image: string };
   activeCampaigns: { id: string; name: string; icon: string }[];
   currentCampaign: { id: string; name: string; icon: string };
   currentSeason?: number;
   selectedSeason?: number | 'all';
+  minViewsThreshold?: number;
 }
 
 export default function ClipperDetailClient({ 
@@ -45,7 +48,8 @@ export default function ClipperDetailClient({
   activeCampaigns, 
   currentCampaign,
   currentSeason = 1,
-  selectedSeason = 1
+  selectedSeason = 1,
+  minViewsThreshold = 0
 }: ClipperDetailProps) {
   const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>('all');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -236,10 +240,29 @@ export default function ClipperDetailClient({
             className="glass-panel p-5">
             <div className="flex items-center space-x-2 mb-2">
               <Eye size={14} className="text-[#a1a1aa]" />
-              <p className="text-xs text-[#a1a1aa] font-medium">Total Views</p>
+              <p className="text-xs text-[#a1a1aa] font-medium">Total Raw Views</p>
             </div>
             <p className="text-2xl font-bold text-[#fafafa]">{formatViews(stats.totalViews)}</p>
           </motion.div>
+
+          {minViewsThreshold > 0 && stats.qualifyingViews !== undefined && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+              className="glass-panel p-5 border-emerald-500/20 bg-emerald-500/[0.03]">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center space-x-2">
+                  <Eye size={14} className="text-emerald-400" />
+                  <p className="text-xs text-emerald-400 font-medium">Qualifying Views</p>
+                </div>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-semibold">
+                  ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold}
+                </span>
+              </div>
+              <p className="text-2xl font-bold text-emerald-400">{formatViews(stats.qualifyingViews)}</p>
+              {stats.qualifyingClips !== undefined && (
+                <p className="text-[11px] text-[#71717a] mt-1">{stats.qualifyingClips} clips qualified</p>
+              )}
+            </motion.div>
+          )}
         </div>
 
         {/* Filter Bar */}

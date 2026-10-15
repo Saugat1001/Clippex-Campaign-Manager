@@ -191,29 +191,56 @@ class MySubmissionsCog(commands.Cog):
             return
         
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             season = gs['current_season'] if gs and gs['current_season'] else 1
+            threshold = gs['min_views_threshold'] or 0 if gs else 0
 
-            rows = await conn.fetch("""
-                SELECT 
-                    user_id,
-                    MAX(user_name) as display_name,
-                    COUNT(*) as total_clips,
-                    SUM(current_views) as total_views
-                FROM submissions
-                WHERE guild_id = $1 AND status = 'accepted' AND season = $2
-                GROUP BY user_id
-                ORDER BY total_views DESC NULLS LAST
-                LIMIT 10
-            """, interaction.guild_id, season)
+            if threshold > 0:
+                rows = await conn.fetch("""
+                    SELECT 
+                        user_id,
+                        MAX(user_name) as display_name,
+                        COUNT(CASE WHEN current_views >= $3 THEN 1 END) as qualifying_clips,
+                        COUNT(*) as total_clips,
+                        SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) as qualifying_views,
+                        SUM(current_views) as total_views
+                    FROM submissions
+                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                    GROUP BY user_id
+                    HAVING SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) > 0
+                    ORDER BY qualifying_views DESC NULLS LAST
+                    LIMIT 10
+                """, interaction.guild_id, season, threshold)
+            else:
+                rows = await conn.fetch("""
+                    SELECT 
+                        user_id,
+                        MAX(user_name) as display_name,
+                        COUNT(*) as total_clips,
+                        SUM(current_views) as total_views
+                    FROM submissions
+                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                    GROUP BY user_id
+                    ORDER BY total_views DESC NULLS LAST
+                    LIMIT 10
+                """, interaction.guild_id, season)
             
         if not rows:
-            await interaction.followup.send(f"No accepted clips yet for Season {season}! Be the first to get on the board! 🚀")
+            if threshold > 0:
+                await interaction.followup.send(f"No clippers have reached the **{threshold:,}+ views** threshold for Season {season} yet! Keep clipping! 🚀")
+            else:
+                await interaction.followup.send(f"No accepted clips yet for Season {season}! Be the first to get on the board! 🚀")
             return
             
+        title = f"🏆 View Leaderboard (Season {season}) 🏆"
+        if threshold > 0:
+            desc = f"Top 10 clippers ranked strictly by qualifying views (**≥ {threshold:,} views** per clip)!"
+        else:
+            desc = f"The top 10 clippers with the most views in Season {season}!"
+
         embed = discord.Embed(
-            title=f"🏆 View Leaderboard (Season {season}) 🏆", 
-            description=f"The top 10 clippers with the most views in Season {season}!",
+            title=title, 
+            description=desc,
             color=discord.Color.gold()
         )
         
@@ -221,8 +248,13 @@ class MySubmissionsCog(commands.Cog):
             rank = i + 1
             medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"`#{rank}`"
             
-            views = r['total_views'] or 0
-            val = f"👀 **{views:,} Views** across {r['total_clips']} clips"
+            if threshold > 0:
+                q_views = r['qualifying_views'] or 0
+                total_views = r['total_views'] or 0
+                val = f"👀 **{q_views:,} Qualifying Views** ({r['qualifying_clips']} clips ≥ {threshold:,})\n📊 Total: {total_views:,} views ({r['total_clips']} clips)"
+            else:
+                views = r['total_views'] or 0
+                val = f"👀 **{views:,} Views** across {r['total_clips']} clips"
             
             embed.add_field(
                 name=f"{medal} {r['display_name']}", 
@@ -237,38 +269,49 @@ class MySubmissionsCog(commands.Cog):
         await interaction.response.defer(ephemeral=True)
 
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             season = gs['current_season'] if gs and gs['current_season'] else 1
+            threshold = gs['min_views_threshold'] or 0 if gs else 0
 
             row = await conn.fetchrow("""
                 WITH user_stats AS (
                     SELECT 
                         user_id,
                         MAX(user_name) as display_name,
+                        SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END) as score,
                         SUM(current_views) as total_views,
+                        COUNT(CASE WHEN $4 <= 0 OR current_views >= $4 THEN 1 END) as qualifying_clips,
                         COUNT(*) as total_clips
                     FROM submissions
                     WHERE guild_id = $1 AND status = 'accepted' AND season = $2
                     GROUP BY user_id
+                    HAVING SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END) > 0 OR $4 <= 0
                 ),
                 ranked_users AS (
                     SELECT 
                         user_id,
                         display_name,
+                        score,
                         total_views,
+                        qualifying_clips,
                         total_clips,
-                        RANK() OVER(ORDER BY total_views DESC NULLS LAST) as rank
+                        RANK() OVER(ORDER BY score DESC NULLS LAST) as rank
                     FROM user_stats
                 )
                 SELECT * FROM ranked_users WHERE user_id = $3
-            """, interaction.guild_id, season, interaction.user.id)
+            """, interaction.guild_id, season, interaction.user.id, threshold)
 
         if not row:
-            await interaction.followup.send(f"You don't have any accepted clips in Season {season} yet! Keep clipping! 🎬")
+            if threshold > 0:
+                await interaction.followup.send(f"You don't have any accepted clips reaching the **{threshold:,}+ views** threshold in Season {season} yet! Keep clipping! 🎬")
+            else:
+                await interaction.followup.send(f"You don't have any accepted clips in Season {season} yet! Keep clipping! 🎬")
             return
 
         rank = row['rank']
-        views = row['total_views'] or 0
+        score = row['score'] or 0
+        total_views = row['total_views'] or 0
+        q_clips = row['qualifying_clips'] or 0
         clips = row['total_clips'] or 0
 
         medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else "🏅"
@@ -278,8 +321,12 @@ class MySubmissionsCog(commands.Cog):
             description=f"You are currently ranked **#{rank}** in the server!",
             color=discord.Color.blurple()
         )
-        embed.add_field(name="Total Views", value=f"{views:,}", inline=True)
-        embed.add_field(name="Total Clips", value=f"{clips}", inline=True)
+        if threshold > 0:
+            embed.add_field(name=f"Qualifying Views (≥ {threshold:,})", value=f"**{score:,}** ({q_clips} clips)", inline=True)
+            embed.add_field(name="Total Views", value=f"{total_views:,} ({clips} clips)", inline=True)
+        else:
+            embed.add_field(name="Total Views", value=f"{total_views:,}", inline=True)
+            embed.add_field(name="Total Clips", value=f"{clips}", inline=True)
         
         await interaction.followup.send(embed=embed)
 

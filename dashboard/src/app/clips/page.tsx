@@ -26,9 +26,10 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
   // Fetch current season for this campaign
   const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
-    select: { current_season: true }
+    select: { current_season: true, min_views_threshold: true }
   })
   const currentSeason = guildSetting?.current_season || 1
+  const minViewsThreshold = Number(guildSetting?.min_views_threshold || 0)
   const isAllSeasons = params.season === 'all'
   const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
   const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
@@ -74,5 +75,6 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
     selectedSeason={selectedSeason}
     availableSeasons={availableSeasons}
     initialFilter={params.filter as 'all' | 'accepted' | 'pending' | 'rejected' | undefined}
+    minViewsThreshold={minViewsThreshold}
   />
 }

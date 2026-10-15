@@ -24,12 +24,13 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     return <LoginClient error={error || "unauthorized"} />
   }
 
-  // Fetch current season
+  // Fetch current season and threshold
   const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
-    select: { current_season: true }
+    select: { current_season: true, min_views_threshold: true }
   })
   const currentSeason = guildSetting?.current_season || 1
+  const minViewsThreshold = Number(guildSetting?.min_views_threshold || 0)
   const isAllSeasons = params.season === 'all'
   const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
   const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
@@ -43,7 +44,7 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     select: { user_id: true, user_name: true, current_views: true }
   })
 
-  const userStats = new Map<string, { discordId: string; name: string; score: number; wallet: string; totalClips: number }>()
+  const userStats = new Map<string, { discordId: string; name: string; score: number; rawViews: number; wallet: string; totalClips: number; qualifyingClips: number }>()
 
   for (const clip of acceptedClips) {
     const idStr = clip.user_id.toString()
@@ -52,19 +53,27 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
         discordId: idStr,
         name: clip.user_name || idStr,
         score: 0,
+        rawViews: 0,
         wallet: 'Not set',
-        totalClips: 0
+        totalClips: 0,
+        qualifyingClips: 0
       })
     }
     const stats = userStats.get(idStr)!
     stats.totalClips += 1
-    if (clip.current_views) {
-      stats.score += Number(clip.current_views)
+    const viewsNum = clip.current_views ? Number(clip.current_views) : 0
+    stats.rawViews += viewsNum
+
+    if (minViewsThreshold <= 0 || viewsNum >= minViewsThreshold) {
+      stats.score += viewsNum
+      if (viewsNum >= minViewsThreshold) {
+        stats.qualifyingClips += 1
+      }
     }
   }
 
-  // Convert to array and sort by score
-  const formattedClippers = Array.from(userStats.values()).sort((a, b) => b.score - a.score).slice(0, 50)
+  // Convert to array and sort strictly by score (qualifying threshold views)
+  const formattedClippers = Array.from(userStats.values()).sort((a, b) => b.score - a.score || b.rawViews - a.rawViews).slice(0, 50)
 
   // Fetch Discord avatars for all clippers
   const clipperIds = formattedClippers.map(c => c.discordId)
@@ -78,5 +87,6 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     currentSeason={currentSeason}
     selectedSeason={selectedSeason}
     availableSeasons={availableSeasons}
+    minViewsThreshold={minViewsThreshold}
   />
 }

@@ -29,6 +29,7 @@ export interface DashboardProps {
   currentSeason?: number;
   selectedSeason?: number | 'all';
   availableSeasons?: number[];
+  minViewsThreshold?: number;
 }
 
 export default function DashboardClient({ 
@@ -42,7 +43,8 @@ export default function DashboardClient({
   currentCampaign,
   currentSeason = 1,
   selectedSeason = 1,
-  availableSeasons = [1]
+  availableSeasons = [1],
+  minViewsThreshold = 0
 }: DashboardProps) {
   const router = useRouter();
   const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
@@ -295,8 +297,18 @@ export default function DashboardClient({
                 </span>
               </div>
               <div>
-                <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide mb-1">Total Campaign Views</h3>
+                <div className="flex items-center justify-between mb-1">
+                  <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide">Total Campaign Views</h3>
+                  {minViewsThreshold > 0 && (
+                    <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold} Views
+                    </span>
+                  )}
+                </div>
                 <p className="text-[2.75rem] font-semibold tracking-tight text-[#fafafa] leading-none">{totalCampaignViews}</p>
+                {minViewsThreshold > 0 && (
+                  <p className="text-xs text-[#71717a] mt-2">Only counting payout-eligible videos (≥ {minViewsThreshold.toLocaleString()} views)</p>
+                )}
               </div>
             </motion.div>
             

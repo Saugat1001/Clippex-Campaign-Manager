@@ -28,12 +28,13 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
   const resolvedParams = await params;
   const clipperId = BigInt(resolvedParams.id)
 
-  // Fetch current season
+  // Fetch current season and threshold
   const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
-    select: { current_season: true }
+    select: { current_season: true, min_views_threshold: true }
   })
   const currentSeason = guildSetting?.current_season || 1
+  const minViewsThreshold = Number(guildSetting?.min_views_threshold || 0)
   const isAllSeasons = sp.season === 'all'
   const selectedSeasonNum = sp.season && !isAllSeasons ? parseInt(sp.season) : currentSeason
   const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
@@ -66,6 +67,11 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
   const pendingClips = clipperSubmissions.filter(c => c.status === 'pending').length
   const rejectedClips = clipperSubmissions.filter(c => c.status === 'rejected').length
   const totalViews = clipperSubmissions.reduce((sum, c) => sum + Number(c.current_views || 0), 0)
+  const qualifyingViews = clipperSubmissions
+    .filter(c => c.status === 'accepted' && (minViewsThreshold <= 0 || Number(c.current_views || 0) >= minViewsThreshold))
+    .reduce((sum, c) => sum + Number(c.current_views || 0), 0)
+  const qualifyingClips = clipperSubmissions
+    .filter(c => c.status === 'accepted' && (minViewsThreshold <= 0 || Number(c.current_views || 0) >= minViewsThreshold)).length
 
   const formattedClips = clipperSubmissions.map(clip => ({
     id: clip.id.toString(),
@@ -87,11 +93,12 @@ export default async function ClipperDetailPage({ params, searchParams }: { para
     clipperId={resolvedParams.id}
     clipperAvatar={clipperAvatar}
     clips={formattedClips}
-    stats={{ totalClips, acceptedClips, pendingClips, rejectedClips, totalViews }}
+    stats={{ totalClips, acceptedClips, pendingClips, rejectedClips, totalViews, qualifyingViews, qualifyingClips }}
     adminProfile={{ name: session.user.name || 'Admin', image: session.user.image || '' }}
     activeCampaigns={activeCampaigns}
     currentCampaign={currentCampaign}
     currentSeason={currentSeason}
     selectedSeason={selectedSeason}
+    minViewsThreshold={minViewsThreshold}
   />
 }

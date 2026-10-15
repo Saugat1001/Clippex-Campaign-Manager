@@ -27,6 +27,7 @@ export interface ClipsProps {
   selectedSeason?: number | 'all';
   availableSeasons?: number[];
   initialFilter?: 'all' | 'accepted' | 'pending' | 'rejected';
+  minViewsThreshold?: number;
 }
 
 export default function ClipsClient({ 
@@ -37,7 +38,8 @@ export default function ClipsClient({
   currentSeason = 1,
   selectedSeason = 1,
   availableSeasons = [1],
-  initialFilter = 'all'
+  initialFilter = 'all',
+  minViewsThreshold = 0
 }: ClipsProps) {
   const router = useRouter();
   const [filter, setFilter] = useState<'all' | 'accepted' | 'pending' | 'rejected'>(initialFilter);
@@ -326,6 +328,17 @@ export default function ClipsClient({
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <span className="text-sm font-medium text-[#fafafa]">{Number(clip.views).toLocaleString()}</span>
+                        {minViewsThreshold > 0 && clip.status === 'accepted' && (
+                          Number(clip.views) >= minViewsThreshold ? (
+                            <span className="block text-[10px] font-semibold text-emerald-400">
+                              🎯 Payout Eligible
+                            </span>
+                          ) : (
+                            <span className="block text-[10px] text-[#71717a]">
+                              ⏳ Below {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold}
+                            </span>
+                          )
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <a 

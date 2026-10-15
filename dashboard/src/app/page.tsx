@@ -23,12 +23,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     return <LoginClient error={error || "unauthorized"} userId="No Active Bot Campaign Found" />
   }
 
-  // Fetch current season for this campaign
+  // Fetch current season and threshold for this campaign
   const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
-    select: { current_season: true }
+    select: { current_season: true, min_views_threshold: true }
   })
   const currentSeason = guildSetting?.current_season || 1
+  const minViewsThreshold = Number(guildSetting?.min_views_threshold || 0)
   const isAllSeasons = params.season === 'all'
   const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
   const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
@@ -46,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     where: { status: 'pending', guild_id: activeGuildId, ...seasonCondition }
   })
 
-  // Calculate total campaign views and views over time for selected season
+  // Calculate total campaign views and views over time for selected season (filtered by threshold if set)
   const acceptedClips = await prisma.submissions.findMany({
     where: { status: 'accepted', guild_id: activeGuildId, ...seasonCondition },
     select: { current_views: true, created_at: true }
@@ -56,11 +57,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
   let totalViews = BigInt(0)
   for (const clip of acceptedClips) {
     if (clip.current_views) {
-      totalViews += clip.current_views
-      if (clip.created_at) {
-        // Group by YYYY-MM-DD for correct sorting
-        const dateStr = clip.created_at.toISOString().split('T')[0]
-        dateViews[dateStr] = (dateViews[dateStr] || 0) + Number(clip.current_views)
+      if (minViewsThreshold <= 0 || clip.current_views >= BigInt(minViewsThreshold)) {
+        totalViews += clip.current_views
+        if (clip.created_at) {
+          // Group by YYYY-MM-DD for correct sorting
+          const dateStr = clip.created_at.toISOString().split('T')[0]
+          dateViews[dateStr] = (dateViews[dateStr] || 0) + Number(clip.current_views)
+        }
       }
     }
   }
@@ -123,6 +126,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       currentSeason={currentSeason}
       selectedSeason={selectedSeason}
       availableSeasons={availableSeasons}
+      minViewsThreshold={minViewsThreshold}
     />
   )
 }

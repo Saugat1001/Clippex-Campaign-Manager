@@ -13,8 +13,10 @@ export interface ClippersProps {
     name: string;
     avatar: string;
     score: number;
+    rawViews?: number;
     wallet: string;
     totalClips: number;
+    qualifyingClips?: number;
   }>;
   adminProfile: { name: string; image: string };
   activeCampaigns: { id: string; name: string; icon: string }[];
@@ -22,6 +24,7 @@ export interface ClippersProps {
   currentSeason?: number;
   selectedSeason?: number | 'all';
   availableSeasons?: number[];
+  minViewsThreshold?: number;
 }
 
 export default function ClippersClient({ 
@@ -31,7 +34,8 @@ export default function ClippersClient({
   currentCampaign,
   currentSeason = 1,
   selectedSeason = 1,
-  availableSeasons = [1]
+  availableSeasons = [1],
+  minViewsThreshold = 0
 }: ClippersProps) {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   return (
@@ -161,6 +165,14 @@ export default function ClippersClient({
                   ? '🟢 Active Season Leaderboard' 
                   : `📁 Archived Season ${selectedSeason} Leaderboard`}
             </p>
+            {minViewsThreshold > 0 && (
+              <div className="flex items-center space-x-2 mt-2">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  🎯 Payout Threshold: ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold} views
+                </span>
+                <span className="text-xs text-[#71717a]">Rankings strictly count videos meeting threshold</span>
+              </div>
+            )}
           </div>
 
           {/* Season Toggle Bar */}
@@ -201,7 +213,9 @@ export default function ClippersClient({
                 <tr className="border-b border-[#27272a]">
                   <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Rank</th>
                   <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Clipper Name</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">Score / Views</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider">
+                    {minViewsThreshold > 0 ? `Qualifying Views (≥${minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold})` : 'Score / Views'}
+                  </th>
                   <th className="px-6 py-4 text-xs font-semibold text-[#a1a1aa] uppercase tracking-wider text-right">Wallet</th>
                 </tr>
               </thead>
@@ -233,11 +247,27 @@ export default function ClippersClient({
                             {clipper.name.substring(0, 2).toUpperCase()}
                           </div>
                         )}
-                        <span className="text-sm font-medium text-[#fafafa]">{clipper.name}</span>
+                        <div>
+                          <span className="text-sm font-medium text-[#fafafa] block">{clipper.name}</span>
+                          {minViewsThreshold > 0 && clipper.qualifyingClips !== undefined && (
+                            <span className="text-[11px] text-[#71717a] block">
+                              {clipper.qualifyingClips} of {clipper.totalClips} clips qualified
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-semibold text-[#fafafa] bg-[#27272a] px-3 py-1 rounded-full">{clipper.score.toLocaleString()}</span>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-[#fafafa] bg-[#27272a] px-3 py-1 rounded-full w-fit">
+                          {clipper.score.toLocaleString()}
+                        </span>
+                        {minViewsThreshold > 0 && clipper.rawViews !== undefined && clipper.rawViews !== clipper.score && (
+                          <span className="text-[11px] text-[#71717a] mt-1 pl-1">
+                            {clipper.rawViews.toLocaleString()} total raw views
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-[#a1a1aa] font-mono">
                       {clipper.wallet !== 'Not set' ? (
