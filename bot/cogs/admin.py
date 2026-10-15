@@ -27,15 +27,21 @@ class AdminCog(commands.Cog):
 
     @commands.command(name="sync")
     @commands.has_permissions(manage_guild=True)
-    async def sync(self, ctx: commands.Context):
-        """Syncs all slash commands globally and clears any guild-level duplicates."""
-        # 1. Clear any duplicate guild-scoped commands
-        self.bot.tree.clear_commands(guild=ctx.guild)
-        await self.bot.tree.sync(guild=ctx.guild)
-        
-        # 2. Sync global commands
-        synced = await self.bot.tree.sync()
-        await ctx.send(f"✅ Synced {len(synced)} global slash commands!\nAny duplicate guild commands have been removed.")
+    async def sync(self, ctx: commands.Context, scope: str = None):
+        """
+        Syncs slash commands.
+        - `!sync` or `!sync global`: Syncs commands globally and clears duplicate guild commands.
+        - `!sync guild`: Force-syncs commands directly to this server immediately.
+        """
+        if scope and scope.lower() == "guild":
+            self.bot.tree.copy_global_to(guild=ctx.guild)
+            synced = await self.bot.tree.sync(guild=ctx.guild)
+            await ctx.send(f"⚡ **Instantly synced {len(synced)} slash commands directly to this server!**\nThey will appear immediately in your slash command menu.")
+        else:
+            self.bot.tree.clear_commands(guild=ctx.guild)
+            await self.bot.tree.sync(guild=ctx.guild)
+            synced = await self.bot.tree.sync()
+            await ctx.send(f"✅ Synced {len(synced)} global slash commands!\nAny duplicate guild commands have been removed.")
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if not await is_admin(interaction):
@@ -989,82 +995,6 @@ class AdminCog(commands.Cog):
             )
         await interaction.followup.send(msg, ephemeral=True)
 
-
-class ApplyThresholdButtonView(discord.ui.View):
-    def __init__(self, cog, threshold: int, timeout: float = 300.0):
-        super().__init__(timeout=timeout)
-        self.cog = cog
-        self.threshold = threshold
-
-    @discord.ui.button(label="Apply to Campaign Budget", style=discord.ButtonStyle.green, emoji="🚀")
-    async def apply_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await interaction.response.defer(ephemeral=True)
-        if not await is_admin(interaction):
-            await interaction.followup.send("❌ Only admins can apply this threshold.", ephemeral=True)
-            return
-
-        button.disabled = True
-        button.label = "Applied to Budget"
-        button.style = discord.ButtonStyle.secondary
-        self.stop()
-        try:
-            await interaction.message.edit(view=self)
-        except Exception:
-            pass
-
-        async with db.pool.acquire() as conn:
-            await conn.execute("UPDATE guild_settings SET min_views_threshold = $1 WHERE guild_id = $2", self.threshold, interaction.guild_id)
-            gs = await conn.fetchrow("""
-                SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, current_season
-                FROM guild_settings WHERE guild_id = $1
-            """, interaction.guild_id)
-
-        budget_updated_msg = ""
-        if gs and gs['budget_channel_id'] and gs['budget_limit'] and gs['budget_cpm']:
-            season = gs['current_season'] or 1
-            async with db.pool.acquire() as conn:
-                row = await conn.fetchrow("""
-                    SELECT SUM(current_views) as total_views
-                    FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
-                      AND ($3 <= 0 OR current_views >= $3)
-                """, interaction.guild_id, season, self.threshold)
-            qualifying_views = float(row['total_views']) if row and row['total_views'] else 0.0
-            spent = (qualifying_views / 1000.0) * float(gs['budget_cpm'])
-            limit = float(gs['budget_limit'])
-            curr = gs['budget_currency'] or "$"
-            if spent < limit:
-                if gs.get('budget_finished', False):
-                    async with db.pool.acquire() as conn:
-                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", interaction.guild_id)
-            else:
-                spent = limit
-
-            channel = interaction.guild.get_channel(gs['budget_channel_id'])
-            if not channel:
-                try:
-                    channel = await self.cog.bot.fetch_channel(gs['budget_channel_id'])
-                except Exception:
-                    channel = None
-
-            if channel:
-                new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
-                try:
-                    await channel.edit(name=new_name)
-                    budget_updated_msg = f"\n💰 Budget tracker voice channel updated: `{new_name}`"
-                except Exception as e:
-                    budget_updated_msg = f"\n⚠️ Failed to update voice channel: {e}"
-
-        await interaction.followup.send(
-            f"✅ **Minimum Views Threshold Set to {self.threshold:,} views!** 🎯\n\n"
-            f"• **Budget Spending:** Only views from accepted clips with **≥ {self.threshold:,} views** consume campaign budget.\n"
-            f"• **Leaderboard & Ranks:** Clippers on `/leaderboard` and `/rank` are ranked strictly by qualifying views.\n"
-            f"• **Web Dashboard:** Scores and metrics filter clips below {self.threshold:,} views."
-            f"{budget_updated_msg}",
-            ephemeral=True
-        )
-
-
     @app_commands.command(name="filter_views", description="[Admin] Breakdown views, budget, and clippers by minimum view threshold.")
     @app_commands.describe(
         min_views="View threshold to simulate or filter (e.g. 10000). Defaults to server setting.",
@@ -1502,6 +1432,80 @@ class ApplyThresholdButtonView(discord.ui.View):
             await interaction.followup.send(content="✅ **Payout Manifest generated and sent to your DMs!** (Also attached below):", embed=embed, file=file, ephemeral=True)
         else:
             await interaction.followup.send(embed=embed, file=file, ephemeral=True)
+
+class ApplyThresholdButtonView(discord.ui.View):
+    def __init__(self, cog, threshold: int, timeout: float = 300.0):
+        super().__init__(timeout=timeout)
+        self.cog = cog
+        self.threshold = threshold
+
+    @discord.ui.button(label="Apply to Campaign Budget", style=discord.ButtonStyle.green, emoji="🚀")
+    async def apply_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can apply this threshold.", ephemeral=True)
+            return
+
+        button.disabled = True
+        button.label = "Applied to Budget"
+        button.style = discord.ButtonStyle.secondary
+        self.stop()
+        try:
+            await interaction.message.edit(view=self)
+        except Exception:
+            pass
+
+        async with db.pool.acquire() as conn:
+            await conn.execute("UPDATE guild_settings SET min_views_threshold = $1 WHERE guild_id = $2", self.threshold, interaction.guild_id)
+            gs = await conn.fetchrow("""
+                SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, current_season
+                FROM guild_settings WHERE guild_id = $1
+            """, interaction.guild_id)
+
+        budget_updated_msg = ""
+        if gs and gs['budget_channel_id'] and gs['budget_limit'] and gs['budget_cpm']:
+            season = gs['current_season'] or 1
+            async with db.pool.acquire() as conn:
+                row = await conn.fetchrow("""
+                    SELECT SUM(current_views) as total_views
+                    FROM submissions
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
+                      AND ($3 <= 0 OR current_views >= $3)
+                """, interaction.guild_id, season, self.threshold)
+            qualifying_views = float(row['total_views']) if row and row['total_views'] else 0.0
+            spent = (qualifying_views / 1000.0) * float(gs['budget_cpm'])
+            limit = float(gs['budget_limit'])
+            curr = gs['budget_currency'] or "$"
+            if spent < limit:
+                if gs.get('budget_finished', False):
+                    async with db.pool.acquire() as conn:
+                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", interaction.guild_id)
+            else:
+                spent = limit
+
+            channel = interaction.guild.get_channel(gs['budget_channel_id'])
+            if not channel:
+                try:
+                    channel = await self.cog.bot.fetch_channel(gs['budget_channel_id'])
+                except Exception:
+                    channel = None
+
+            if channel:
+                new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+                try:
+                    await channel.edit(name=new_name)
+                    budget_updated_msg = f"\n💰 Budget tracker voice channel updated: `{new_name}`"
+                except Exception as e:
+                    budget_updated_msg = f"\n⚠️ Failed to update voice channel: {e}"
+
+        await interaction.followup.send(
+            f"✅ **Minimum Views Threshold Set to {self.threshold:,} views!** 🎯\n\n"
+            f"• **Budget Spending:** Only views from accepted clips with **≥ {self.threshold:,} views** consume campaign budget.\n"
+            f"• **Leaderboard & Ranks:** Clippers on `/leaderboard` and `/rank` are ranked strictly by qualifying views.\n"
+            f"• **Web Dashboard:** Scores and metrics filter clips below {self.threshold:,} views."
+            f"{budget_updated_msg}",
+            ephemeral=True
+        )
 
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
