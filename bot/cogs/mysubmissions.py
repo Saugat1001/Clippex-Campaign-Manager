@@ -181,9 +181,10 @@ class MySubmissionsCog(commands.Cog):
             view = MySubmissionsPaginationView(get_page, count, pending_subs)
             await interaction.followup.send(embed=embed, view=view)
 
-    @app_commands.command(name="leaderboard", description="[Admin] View the top clippers by total views!")
+    @app_commands.command(name="leaderboard", description="View the top clippers by qualifying or total views!")
+    @app_commands.describe(season="Optional season number (defaults to current season)")
     @app_commands.default_permissions(manage_guild=True)
-    async def leaderboard(self, interaction: discord.Interaction):
+    async def leaderboard(self, interaction: discord.Interaction, season: int = None):
         await interaction.response.defer()
         
         if not await is_admin(interaction):
@@ -192,7 +193,15 @@ class MySubmissionsCog(commands.Cog):
         
         async with db.pool.acquire() as conn:
             gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
-            season = gs['current_season'] if gs and gs['current_season'] else 1
+            current_season = gs['current_season'] if gs and gs['current_season'] else 1
+            if season is not None:
+                if season < 1 or season > current_season:
+                    await interaction.followup.send(f"❌ Invalid season. Please enter a season between 1 and {current_season}.", ephemeral=True)
+                    return
+                target_season = season
+            else:
+                target_season = current_season
+
             threshold = gs['min_views_threshold'] or 0 if gs else 0
 
             if threshold > 0:
@@ -210,7 +219,7 @@ class MySubmissionsCog(commands.Cog):
                     HAVING SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) > 0
                     ORDER BY qualifying_views DESC NULLS LAST
                     LIMIT 10
-                """, interaction.guild_id, season, threshold)
+                """, interaction.guild_id, target_season, threshold)
             else:
                 rows = await conn.fetch("""
                     SELECT 
@@ -223,20 +232,20 @@ class MySubmissionsCog(commands.Cog):
                     GROUP BY user_id
                     ORDER BY total_views DESC NULLS LAST
                     LIMIT 10
-                """, interaction.guild_id, season)
+                """, interaction.guild_id, target_season)
             
         if not rows:
             if threshold > 0:
-                await interaction.followup.send(f"No clippers have reached the **{threshold:,}+ views** threshold for Season {season} yet! Keep clipping! 🚀")
+                await interaction.followup.send(f"No clippers have reached the **{threshold:,}+ views** threshold for Season {target_season} yet! 🚀")
             else:
-                await interaction.followup.send(f"No accepted clips yet for Season {season}! Be the first to get on the board! 🚀")
+                await interaction.followup.send(f"No accepted clips found for Season {target_season}! 🚀")
             return
             
-        title = f"🏆 View Leaderboard (Season {season}) 🏆"
+        title = f"🏆 View Leaderboard (Season {target_season}) 🏆"
         if threshold > 0:
             desc = f"Top 10 clippers ranked strictly by qualifying views (**≥ {threshold:,} views** per clip)!"
         else:
-            desc = f"The top 10 clippers with the most views in Season {season}!"
+            desc = f"The top 10 clippers with the most views in Season {target_season}!"
 
         embed = discord.Embed(
             title=title, 
@@ -262,15 +271,25 @@ class MySubmissionsCog(commands.Cog):
                 inline=False
             )
             
+        embed.set_footer(text=f"Season {target_season} of {current_season} • Clippex Campaign Manager")
         await interaction.followup.send(embed=embed)
 
     @app_commands.command(name="rank", description="Check your global rank based on total views!")
-    async def rank(self, interaction: discord.Interaction):
+    @app_commands.describe(season="Optional season number (defaults to current season)")
+    async def rank(self, interaction: discord.Interaction, season: int = None):
         await interaction.response.defer(ephemeral=True)
 
         async with db.pool.acquire() as conn:
             gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
-            season = gs['current_season'] if gs and gs['current_season'] else 1
+            current_season = gs['current_season'] if gs and gs['current_season'] else 1
+            if season is not None:
+                if season < 1 or season > current_season:
+                    await interaction.followup.send(f"❌ Invalid season. Please enter a season between 1 and {current_season}.", ephemeral=True)
+                    return
+                target_season = season
+            else:
+                target_season = current_season
+
             threshold = gs['min_views_threshold'] or 0 if gs else 0
 
             row = await conn.fetchrow("""
@@ -299,13 +318,13 @@ class MySubmissionsCog(commands.Cog):
                     FROM user_stats
                 )
                 SELECT * FROM ranked_users WHERE user_id = $3
-            """, interaction.guild_id, season, interaction.user.id, threshold)
+            """, interaction.guild_id, target_season, interaction.user.id, threshold)
 
         if not row:
             if threshold > 0:
-                await interaction.followup.send(f"You don't have any accepted clips reaching the **{threshold:,}+ views** threshold in Season {season} yet! Keep clipping! 🎬")
+                await interaction.followup.send(f"You don't have any accepted clips reaching the **{threshold:,}+ views** threshold in Season {target_season} yet! Keep clipping! 🎬")
             else:
-                await interaction.followup.send(f"You don't have any accepted clips in Season {season} yet! Keep clipping! 🎬")
+                await interaction.followup.send(f"You don't have any accepted clips in Season {target_season} yet! Keep clipping! 🎬")
             return
 
         rank = row['rank']
@@ -317,8 +336,8 @@ class MySubmissionsCog(commands.Cog):
         medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else "🏅"
         
         embed = discord.Embed(
-            title=f"{medal} Your Global Rank",
-            description=f"You are currently ranked **#{rank}** in the server!",
+            title=f"{medal} Your Global Rank (Season {target_season})",
+            description=f"You are currently ranked **#{rank}** in Season {target_season}!",
             color=discord.Color.blurple()
         )
         if threshold > 0:
@@ -328,6 +347,129 @@ class MySubmissionsCog(commands.Cog):
             embed.add_field(name="Total Views", value=f"{total_views:,}", inline=True)
             embed.add_field(name="Total Clips", value=f"{clips}", inline=True)
         
+        embed.set_footer(text=f"Season {target_season} of {current_season} • Clippex Campaign Manager")
+        await interaction.followup.send(embed=embed)
+
+    @app_commands.command(name="myearnings", description="Check your estimated campaign payout, qualifying clips & threshold progress.")
+    @app_commands.describe(season="Optional season number (defaults to current season)")
+    async def myearnings(self, interaction: discord.Interaction, season: int = None):
+        await interaction.response.defer(ephemeral=True)
+
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("""
+                SELECT budget_cpm, budget_currency, current_season, min_views_threshold, budget_limit
+                FROM guild_settings WHERE guild_id = $1
+            """, interaction.guild_id)
+            
+            current_season = gs['current_season'] if gs and gs['current_season'] else 1
+            if season is not None:
+                if season < 1 or season > current_season:
+                    await interaction.followup.send(f"❌ Invalid season. Please enter a season between 1 and {current_season}.", ephemeral=True)
+                    return
+                target_season = season
+            else:
+                target_season = current_season
+
+            threshold = gs['min_views_threshold'] or 0 if gs else 0
+            cpm = float(gs['budget_cpm'] or 0) if gs else 0.0
+            curr = gs['budget_currency'] or "$" if gs else "$"
+
+            # Fetch user clips in target season
+            clips = await conn.fetch("""
+                SELECT id, url, platform, status, current_views, created_at
+                FROM submissions
+                WHERE guild_id = $1 AND user_id = $2 AND COALESCE(season, 1) = $3
+                ORDER BY current_views DESC NULLS LAST, created_at DESC
+            """, interaction.guild_id, interaction.user.id, target_season)
+
+            # Fetch user's default payment method
+            payment = await conn.fetchrow("""
+                SELECT platform, account_name, account_number, is_default
+                FROM payment_methods
+                WHERE user_id = $1
+                ORDER BY is_default DESC, created_at DESC
+                LIMIT 1
+            """, interaction.user.id)
+
+        if not clips:
+            await interaction.followup.send(f"You have not submitted any clips in Season {target_season} yet. Use `/submit` to start earning! 🎬", ephemeral=True)
+            return
+
+        accepted_clips = [c for c in clips if c['status'] == 'accepted']
+        qualifying_clips = [c for c in accepted_clips if (threshold <= 0 or (c['current_views'] or 0) >= threshold)]
+        below_threshold_clips = [c for c in accepted_clips if threshold > 0 and (c['current_views'] or 0) < threshold]
+        pending_clips = [c for c in clips if c['status'] == 'pending']
+        rejected_clips = [c for c in clips if c['status'] == 'rejected']
+
+        qualifying_views = sum((c['current_views'] or 0) for c in qualifying_clips)
+        total_accepted_views = sum((c['current_views'] or 0) for c in accepted_clips)
+        earnings = (qualifying_views / 1000.0) * cpm if cpm > 0 else 0.0
+
+        embed = discord.Embed(
+            title=f"💰 Your Campaign Earnings (Season {target_season})",
+            color=discord.Color.green() if earnings > 0 else discord.Color.blurple()
+        )
+
+        # Estimated Payout
+        if cpm > 0:
+            embed.add_field(
+                name="💵 Total Estimated Payout",
+                value=(
+                    f"**{curr}{earnings:,.2f}**\n"
+                    f"• **{qualifying_views:,}** qualifying views @ {curr}{cpm:,.2f}/1K CPM\n"
+                    f"• **{len(qualifying_clips)}** of {len(accepted_clips)} accepted clips qualify"
+                ),
+                inline=False
+            )
+        else:
+            embed.add_field(
+                name="👀 Qualifying Views",
+                value=f"**{qualifying_views:,}** views across **{len(qualifying_clips)}** qualifying clips",
+                inline=False
+            )
+
+        # Overview Stats
+        stats_line = f"✅ **{len(accepted_clips)}** Accepted | ⏳ **{len(pending_clips)}** Pending | ❌ **{len(rejected_clips)}** Rejected"
+        embed.add_field(name="📊 Clip Submission Status", value=stats_line, inline=False)
+
+        # Threshold Radar / Close to Qualifying
+        if below_threshold_clips and threshold > 0:
+            radar_lines = []
+            # Sort by highest views first (closest to threshold)
+            close_clips = sorted(below_threshold_clips, key=lambda c: (c['current_views'] or 0), reverse=True)[:4]
+            for c in close_clips:
+                v = c['current_views'] or 0
+                needed = threshold - v
+                pct = min(100.0, (v / threshold) * 100) if threshold > 0 else 0
+                filled = int(pct / 10)
+                bar = f"[{'█' * filled}{'░' * (10 - filled)}]"
+                radar_lines.append(
+                    f"• [Clip #{c['id']}]({c['url']}) ({c['platform'].title()}): `{bar}` **{v:,} / {threshold:,}** views *(need {needed:,} more!)*"
+                )
+            
+            embed.add_field(
+                name=f"🚀 Push These Clips To Qualify! (Threshold: {threshold:,}+)",
+                value="\n".join(radar_lines),
+                inline=False
+            )
+
+        # Payment details
+        if payment:
+            acc = payment['account_number']
+            masked = ("*" * (len(acc) - 4) + acc[-4:]) if len(acc) > 4 else ("*" * len(acc))
+            embed.add_field(
+                name="💳 Saved Payout Method",
+                value=f"• **{payment['platform']}**: `{masked}` ({payment['account_name']})\n• To change, use `/payment manage`",
+                inline=False
+            )
+        else:
+            embed.add_field(
+                name="⚠️ No Payment Method Configured",
+                value="You haven't set up a payout method yet! Run **/payment add** to register your eSewa, Khalti, or Bank details.",
+                inline=False
+            )
+
+        embed.set_footer(text=f"Season {target_season} of {current_season} • Clippex Campaign Manager")
         await interaction.followup.send(embed=embed)
 
 async def setup(bot):

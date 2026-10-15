@@ -1460,6 +1460,49 @@ class ApplyThresholdButtonView(discord.ui.View):
 
         await interaction.followup.send(f"✅ Review notifications and stats channel updated to {channel.mention}!\nClippers will be tagged in that channel whenever clips are accepted, rejected, or changes are requested.", ephemeral=True)
 
+    @app_commands.command(name="payouts", description="[Admin] Export complete campaign payout payroll with earnings & payment methods")
+    @app_commands.describe(season="Optional season number (defaults to current season)")
+    @app_commands.default_permissions(manage_guild=True)
+    async def payouts(self, interaction: discord.Interaction, season: int = None):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
+            return
+
+        from bot.cogs.payments import generate_payout_manifest_file
+        import io
+
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            current_season = gs['current_season'] if gs and gs['current_season'] else 1
+            if season is not None:
+                if season < 1 or season > current_season:
+                    await interaction.followup.send(f"❌ Invalid season. Current season is {current_season}.", ephemeral=True)
+                    return
+                target_season = season
+            else:
+                target_season = current_season
+
+        output, embed, filename_or_msg = await generate_payout_manifest_file(interaction.guild_id, target_season)
+        if not output:
+            await interaction.followup.send(filename_or_msg, ephemeral=True)
+            return
+
+        file = discord.File(fp=output, filename=filename_or_msg)
+        dm_sent = False
+        try:
+            output_dm = io.BytesIO(output.getvalue())
+            dm_file = discord.File(fp=output_dm, filename=filename_or_msg)
+            await interaction.user.send(content="📦 **Here is your Campaign Payout Manifest (Excel):**", embed=embed, file=dm_file)
+            dm_sent = True
+        except Exception:
+            pass
+
+        if dm_sent:
+            await interaction.followup.send(content="✅ **Payout Manifest generated and sent to your DMs!** (Also attached below):", embed=embed, file=file, ephemeral=True)
+        else:
+            await interaction.followup.send(embed=embed, file=file, ephemeral=True)
+
 class ConfirmDeleteView(discord.ui.View):
     def __init__(self, guild_id: int, member: discord.Member, count: int):
         super().__init__(timeout=30)

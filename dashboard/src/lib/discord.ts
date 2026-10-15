@@ -149,3 +149,30 @@ export async function sendDiscordChannelMessage(
   }
 }
 
+// Update the name of a Discord channel (e.g. Budget Voice Channel tracker)
+export async function updateDiscordChannelName(channelId: string, newName: string): Promise<boolean> {
+  const botToken = process.env.DISCORD_TOKEN;
+  if (!botToken) return false;
+
+  try {
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bot ${botToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name: newName }),
+    });
+
+    if (!res.ok) {
+      console.error("Failed to update Discord channel name:", await res.text());
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Error updating Discord channel name:", err);
+    return false;
+  }
+}
+

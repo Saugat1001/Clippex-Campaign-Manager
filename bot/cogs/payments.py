@@ -235,5 +235,204 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
         except discord.Forbidden:
             await interaction.followup.send("❌ I cannot send you a DM. Please enable DMs from server members.")
 
+    @app_commands.command(name="payouts", description="[Admin] Export complete campaign payout payroll with earnings & payment methods")
+    @app_commands.describe(season="Optional season number (defaults to current season)")
+    @app_commands.default_permissions(manage_guild=True)
+    async def payouts(self, interaction: discord.Interaction, season: int = None):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.")
+            return
+
+        async with db.pool.acquire() as conn:
+            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            current_season = gs['current_season'] if gs and gs['current_season'] else 1
+            if season is not None:
+                if season < 1 or season > current_season:
+                    await interaction.followup.send(f"❌ Invalid season. Current season is {current_season}.")
+                    return
+                target_season = season
+            else:
+                target_season = current_season
+
+        output, embed, filename_or_msg = await generate_payout_manifest_file(interaction.guild_id, target_season)
+        if not output:
+            await interaction.followup.send(filename_or_msg)
+            return
+
+        file = discord.File(fp=output, filename=filename_or_msg)
+        
+        # Try sending to DM, fallback to channel
+        dm_sent = False
+        try:
+            output_dm = io.BytesIO(output.getvalue())
+            dm_file = discord.File(fp=output_dm, filename=filename_or_msg)
+            await interaction.user.send(content="📦 **Here is your Campaign Payout Manifest (Excel):**", embed=embed, file=dm_file)
+            dm_sent = True
+        except Exception:
+            pass
+
+        if dm_sent:
+            await interaction.followup.send(content="✅ **Payout Manifest generated and sent to your DMs!** (Also attached below):", embed=embed, file=file)
+        else:
+            await interaction.followup.send(embed=embed, file=file)
+
+
+async def generate_payout_manifest_file(guild_id: int, target_season: int):
+    async with db.pool.acquire() as conn:
+        gs = await conn.fetchrow("""
+            SELECT budget_cpm, budget_currency, current_season, min_views_threshold, guild_name
+            FROM guild_settings WHERE guild_id = $1
+        """, guild_id)
+        
+        cpm = float(gs['budget_cpm'] or 0) if gs else 0.0
+        curr = gs['budget_currency'] or "$" if gs else "$"
+        threshold = gs['min_views_threshold'] or 0 if gs else 0
+        guild_name = gs['guild_name'] or "Campaign" if gs else "Campaign"
+
+        rows = await conn.fetch("""
+            WITH clipper_stats AS (
+                SELECT 
+                    s.user_id,
+                    MAX(s.user_name) as display_name,
+                    COUNT(*) as total_clips,
+                    COUNT(CASE WHEN s.status = 'accepted' THEN 1 END) as accepted_clips,
+                    COUNT(CASE WHEN s.status = 'accepted' AND ($3 <= 0 OR s.current_views >= $3) THEN 1 END) as qualifying_clips,
+                    COALESCE(SUM(CASE WHEN s.status = 'accepted' AND ($3 <= 0 OR s.current_views >= $3) THEN s.current_views ELSE 0 END), 0) as qualifying_views,
+                    COALESCE(SUM(CASE WHEN s.status = 'accepted' THEN s.current_views ELSE 0 END), 0) as total_accepted_views
+                FROM submissions s
+                WHERE s.guild_id = $1 AND COALESCE(s.season, 1) = $2
+                GROUP BY s.user_id
+                HAVING COALESCE(SUM(CASE WHEN s.status = 'accepted' AND ($3 <= 0 OR s.current_views >= $3) THEN s.current_views ELSE 0 END), 0) > 0
+                   OR COALESCE(SUM(CASE WHEN s.status = 'accepted' THEN s.current_views ELSE 0 END), 0) > 0
+            )
+            SELECT 
+                cs.*,
+                pm.platform as payment_platform,
+                pm.account_name,
+                pm.account_number,
+                pm.qr_url,
+                pm.notes as payment_notes
+            FROM clipper_stats cs
+            LEFT JOIN LATERAL (
+                SELECT platform, account_name, account_number, qr_url, notes
+                FROM payment_methods
+                WHERE user_id = cs.user_id
+                ORDER BY is_default DESC, created_at DESC
+                LIMIT 1
+            ) pm ON true
+            ORDER BY cs.qualifying_views DESC, cs.accepted_clips DESC
+        """, guild_id, target_season, threshold)
+
+    if not rows:
+        return None, None, f"No accepted clippers found for Season {target_season}."
+
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill, Alignment
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Season {target_season} Payouts"
+
+    headers = [
+        'Rank', 'Discord Username', 'Discord User ID', 'Qualifying Clips',
+        'Total Accepted Clips', 'Qualifying Views', f'Rate CPM ({curr})',
+        f'Total Payout Due ({curr})', 'Currency', 'Payment Method',
+        'Account Name', 'Account Number', 'QR Code Link', 'Payment Notes', 'Payment Status'
+    ]
+    ws.append(headers)
+
+    header_fill = PatternFill(start_color="1F2937", end_color="1F2937", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    for col_num in range(1, len(headers) + 1):
+        cell = ws.cell(row=1, column=col_num)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+
+    total_payout = 0.0
+    total_q_views = 0
+    has_payment = 0
+    missing_payment = 0
+
+    for idx, r in enumerate(rows):
+        rank = idx + 1
+        q_views = int(r['qualifying_views'] or 0)
+        total_q_views += q_views
+        payout = (q_views / 1000.0) * cpm if cpm > 0 else 0.0
+        total_payout += payout
+
+        pm_platform = r['payment_platform'] or "⚠️ NOT CONFIGURED"
+        if r['payment_platform']:
+            has_payment += 1
+        else:
+            missing_payment += 1
+
+        ws.append([
+            rank,
+            r['display_name'],
+            str(r['user_id']),
+            r['qualifying_clips'],
+            r['accepted_clips'],
+            q_views,
+            cpm,
+            round(payout, 2),
+            curr,
+            pm_platform,
+            r['account_name'] or "",
+            r['account_number'] or "",
+            "Link" if r['qr_url'] else "",
+            r['payment_notes'] or "",
+            "Pending"
+        ])
+
+        if r['qr_url']:
+            qr_cell = ws.cell(row=ws.max_row, column=13)
+            qr_cell.hyperlink = r['qr_url']
+            qr_cell.style = "Hyperlink"
+
+    # Totals row
+    tot_row = [
+        'TOTAL', f"{len(rows)} Clippers", '', sum(r['qualifying_clips'] for r in rows),
+        sum(r['accepted_clips'] for r in rows), total_q_views, cpm, round(total_payout, 2),
+        curr, f"{has_payment} Configured / {missing_payment} Missing", '', '', '', '', ''
+    ]
+    ws.append(tot_row)
+    tot_fill = PatternFill(start_color="E5E7EB", end_color="E5E7EB", fill_type="solid")
+    tot_font = Font(name="Calibri", size=11, bold=True)
+    for col_num in range(1, len(headers) + 1):
+        cell = ws.cell(row=ws.max_row, column=col_num)
+        cell.fill = tot_fill
+        cell.font = tot_font
+
+    for col in ws.columns:
+        max_len = max(len(str(cell.value or '')) for cell in col)
+        col_letter = col[0].column_letter
+        ws.column_dimensions[col_letter].width = max(max_len + 3, 12)
+
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    filename = f"payouts_{guild_id}_season{target_season}_{datetime.datetime.now().strftime('%Y%m%d')}.xlsx"
+
+    embed = discord.Embed(
+        title=f"💳 Campaign Payout Manifest (Season {target_season})",
+        color=discord.Color.green(),
+        description=f"Generated payroll manifest for **{guild_name}**."
+    )
+    embed.add_field(name="👥 Total Eligible Clippers", value=f"**{len(rows)}** clippers", inline=True)
+    embed.add_field(name="👀 Total Qualifying Views", value=f"**{total_q_views:,}** views", inline=True)
+    embed.add_field(name="💰 Total Payout Due", value=f"**{curr}{total_payout:,.2f}** (@ {curr}{cpm:,.2f} CPM)", inline=True)
+    embed.add_field(
+        name="📋 Payment Methods Readiness",
+        value=f"• ✅ **{has_payment}** clippers have payment info configured\n• ⚠️ **{missing_payment}** clippers missing payment method",
+        inline=False
+    )
+    if threshold > 0:
+        embed.set_footer(text=f"Calculated strictly for videos ≥ {threshold:,} views threshold.")
+
+    return output, embed, filename
+
 async def setup(bot):
     await bot.add_cog(PaymentsCog(bot))
