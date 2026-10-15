@@ -205,7 +205,7 @@ class MySubmissionsCog(commands.Cog):
                         SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) as qualifying_views,
                         SUM(current_views) as total_views
                     FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                     GROUP BY user_id
                     HAVING SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) > 0
                     ORDER BY qualifying_views DESC NULLS LAST
@@ -219,7 +219,7 @@ class MySubmissionsCog(commands.Cog):
                         COUNT(*) as total_clips,
                         SUM(current_views) as total_views
                     FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                     GROUP BY user_id
                     ORDER BY total_views DESC NULLS LAST
                     LIMIT 10
@@ -283,7 +283,7 @@ class MySubmissionsCog(commands.Cog):
                         COUNT(CASE WHEN $4 <= 0 OR current_views >= $4 THEN 1 END) as qualifying_clips,
                         COUNT(*) as total_clips
                     FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                     GROUP BY user_id
                     HAVING SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END) > 0 OR $4 <= 0
                 ),

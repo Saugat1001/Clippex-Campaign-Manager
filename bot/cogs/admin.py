@@ -11,7 +11,9 @@ from datetime import datetime, timezone
 log = logging.getLogger(__name__)
 
 async def is_admin(interaction: discord.Interaction) -> bool:
-    if interaction.user.guild_permissions.manage_guild:
+    if interaction.guild and interaction.guild.owner_id == interaction.user.id:
+        return True
+    if interaction.user.guild_permissions.manage_guild or interaction.user.guild_permissions.administrator:
         return True
     async with db.pool.acquire() as conn:
         settings = await conn.fetchrow("SELECT admin_role_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
@@ -637,7 +639,7 @@ class AdminCog(commands.Cog):
             row = await conn.fetchrow("""
                 SELECT SUM(current_views) as total_views
                 FROM submissions
-                WHERE status = 'accepted' AND guild_id = $1 AND season = $2
+                WHERE status = 'accepted' AND guild_id = $1 AND COALESCE(season, 1) = $2
                   AND ($3 <= 0 OR current_views >= $3)
             """, interaction.guild_id, season, threshold)
             
@@ -709,7 +711,7 @@ class AdminCog(commands.Cog):
                     SUM(current_views) as raw_views,
                     SUM(CASE WHEN $3 <= 0 OR current_views >= $3 THEN current_views ELSE 0 END) as qualifying_views
                 FROM submissions 
-                WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
             """, interaction.guild_id, season, threshold)
             
             qualifying_views = float(row['qualifying_views']) if row and row['qualifying_views'] else 0.0
@@ -737,7 +739,7 @@ class AdminCog(commands.Cog):
             if threshold > 0:
                 embed.add_field(name=f"🎯 Qualifying Views (≥ {threshold:,})", value=f"**{qualifying_views:,.0f}** (of {raw_views:,.0f} total)", inline=False)
             else:
-                embed.add_field(name="👀 Total Server Views", value=f"**{total_views:,.0f}**", inline=False)
+                embed.add_field(name="👀 Total Server Views", value=f"**{raw_views:,.0f}**", inline=False)
             
             try:
                 await interaction.channel.send(embed=embed)
@@ -764,23 +766,36 @@ class AdminCog(commands.Cog):
             row = await conn.fetchrow("""
                 SELECT SUM(current_views) as total_views 
                 FROM submissions 
-                WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                   AND ($3 <= 0 OR current_views >= $3)
             """, interaction.guild_id, season, threshold)
             total_views = float(row['total_views']) if row and row['total_views'] else 0.0
 
-            limit = gs['budget_limit']
-            cpm = gs['budget_cpm']
+            limit = float(gs['budget_limit'])
+            cpm = float(gs['budget_cpm'])
             curr = gs['budget_currency'] or "$"
             channel_id = gs['budget_channel_id']
             finished = gs.get('budget_finished', False)
             clipper_role = gs.get('clipper_role_id')
             milestone_channel = gs.get('milestone_channel_id')
 
-            spent = (total_views / 1000.0) * float(cpm)
+            spent = (total_views / 1000.0) * cpm
+            if spent < limit:
+                if finished:
+                    await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", interaction.guild_id)
+                    finished = False
+            else:
+                spent = limit
+
             new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
 
             channel = interaction.guild.get_channel(channel_id)
+            if not channel:
+                try:
+                    channel = await self.bot.fetch_channel(channel_id)
+                except Exception:
+                    channel = None
+
             if channel:
                 if channel.name != new_name:
                     try:
@@ -796,6 +811,11 @@ class AdminCog(commands.Cog):
 
             if spent >= limit and not finished and milestone_channel:
                 m_channel = interaction.guild.get_channel(milestone_channel)
+                if not m_channel:
+                    try:
+                        m_channel = await self.bot.fetch_channel(milestone_channel)
+                    except Exception:
+                        m_channel = None
                 if m_channel:
                     role_mention = f"<@&{clipper_role}>" if clipper_role else "@everyone"
                     try:
@@ -901,17 +921,27 @@ class AdminCog(commands.Cog):
                 row = await conn.fetchrow("""
                     SELECT SUM(current_views) as total_views
                     FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                       AND ($3 <= 0 OR current_views >= $3)
                 """, interaction.guild_id, season, amount)
             qualifying_views = float(row['total_views']) if row and row['total_views'] else 0.0
             spent = (qualifying_views / 1000.0) * float(gs['budget_cpm'])
-            limit = gs['budget_limit']
+            limit = float(gs['budget_limit'])
             curr = gs['budget_currency'] or "$"
-            if gs.get('budget_finished', False) or spent > limit:
+            if spent < limit:
+                if gs.get('budget_finished', False):
+                    async with db.pool.acquire() as conn:
+                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", interaction.guild_id)
+            else:
                 spent = limit
 
             channel = interaction.guild.get_channel(gs['budget_channel_id'])
+            if not channel:
+                try:
+                    channel = await self.bot.fetch_channel(gs['budget_channel_id'])
+                except Exception:
+                    channel = None
+
             if channel:
                 new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
                 try:
@@ -919,6 +949,7 @@ class AdminCog(commands.Cog):
                     budget_updated_msg = f"\n💰 Budget tracker voice channel updated: `{new_name}`"
                 except Exception as e:
                     log.error(f"Failed to update budget channel: {e}")
+                    budget_updated_msg = f"\n⚠️ Failed to update voice channel: {e}"
 
         if amount > 0:
             msg = (
@@ -936,10 +967,89 @@ class AdminCog(commands.Cog):
             )
         await interaction.followup.send(msg, ephemeral=True)
 
+
+class ApplyThresholdButtonView(discord.ui.View):
+    def __init__(self, cog, threshold: int, timeout: float = 300.0):
+        super().__init__(timeout=timeout)
+        self.cog = cog
+        self.threshold = threshold
+
+    @discord.ui.button(label="Apply to Campaign Budget", style=discord.ButtonStyle.green, emoji="🚀")
+    async def apply_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can apply this threshold.", ephemeral=True)
+            return
+
+        button.disabled = True
+        button.label = "Applied to Budget"
+        button.style = discord.ButtonStyle.secondary
+        self.stop()
+        try:
+            await interaction.message.edit(view=self)
+        except Exception:
+            pass
+
+        async with db.pool.acquire() as conn:
+            await conn.execute("UPDATE guild_settings SET min_views_threshold = $1 WHERE guild_id = $2", self.threshold, interaction.guild_id)
+            gs = await conn.fetchrow("""
+                SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, current_season
+                FROM guild_settings WHERE guild_id = $1
+            """, interaction.guild_id)
+
+        budget_updated_msg = ""
+        if gs and gs['budget_channel_id'] and gs['budget_limit'] and gs['budget_cpm']:
+            season = gs['current_season'] or 1
+            async with db.pool.acquire() as conn:
+                row = await conn.fetchrow("""
+                    SELECT SUM(current_views) as total_views
+                    FROM submissions
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
+                      AND ($3 <= 0 OR current_views >= $3)
+                """, interaction.guild_id, season, self.threshold)
+            qualifying_views = float(row['total_views']) if row and row['total_views'] else 0.0
+            spent = (qualifying_views / 1000.0) * float(gs['budget_cpm'])
+            limit = float(gs['budget_limit'])
+            curr = gs['budget_currency'] or "$"
+            if spent < limit:
+                if gs.get('budget_finished', False):
+                    async with db.pool.acquire() as conn:
+                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", interaction.guild_id)
+            else:
+                spent = limit
+
+            channel = interaction.guild.get_channel(gs['budget_channel_id'])
+            if not channel:
+                try:
+                    channel = await self.cog.bot.fetch_channel(gs['budget_channel_id'])
+                except Exception:
+                    channel = None
+
+            if channel:
+                new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+                try:
+                    await channel.edit(name=new_name)
+                    budget_updated_msg = f"\n💰 Budget tracker voice channel updated: `{new_name}`"
+                except Exception as e:
+                    budget_updated_msg = f"\n⚠️ Failed to update voice channel: {e}"
+
+        await interaction.followup.send(
+            f"✅ **Minimum Views Threshold Set to {self.threshold:,} views!** 🎯\n\n"
+            f"• **Budget Spending:** Only views from accepted clips with **≥ {self.threshold:,} views** consume campaign budget.\n"
+            f"• **Leaderboard & Ranks:** Clippers on `/leaderboard` and `/rank` are ranked strictly by qualifying views.\n"
+            f"• **Web Dashboard:** Scores and metrics filter clips below {self.threshold:,} views."
+            f"{budget_updated_msg}",
+            ephemeral=True
+        )
+
+
     @app_commands.command(name="filter_views", description="[Admin] Breakdown views, budget, and clippers by minimum view threshold.")
-    @app_commands.describe(min_views="Optional threshold to simulate/filter (defaults to server setting)")
+    @app_commands.describe(
+        min_views="View threshold to simulate or filter (e.g. 10000). Defaults to server setting.",
+        apply="If True, immediately sets this threshold and updates the budget channel"
+    )
     @app_commands.default_permissions(manage_guild=True)
-    async def filter_views(self, interaction: discord.Interaction, min_views: int = None):
+    async def filter_views(self, interaction: discord.Interaction, min_views: int = None, apply: bool = False):
         await interaction.response.defer(ephemeral=True)
         if not await is_admin(interaction):
             await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
@@ -947,13 +1057,19 @@ class AdminCog(commands.Cog):
 
         async with db.pool.acquire() as conn:
             gs = await conn.fetchrow("""
-                SELECT budget_limit, budget_cpm, budget_currency, current_season, min_views_threshold
+                SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, current_season, min_views_threshold
                 FROM guild_settings WHERE guild_id = $1
             """, interaction.guild_id)
 
         season = gs['current_season'] if gs and gs['current_season'] else 1
         active_threshold = gs['min_views_threshold'] or 0 if gs else 0
         threshold = min_views if min_views is not None else active_threshold
+
+        applied_msg = ""
+        if apply and min_views is not None:
+            async with db.pool.acquire() as conn:
+                await conn.execute("UPDATE guild_settings SET min_views_threshold = $1 WHERE guild_id = $2", threshold, interaction.guild_id)
+            active_threshold = threshold
 
         async with db.pool.acquire() as conn:
             # Overall season stats
@@ -966,7 +1082,7 @@ class AdminCog(commands.Cog):
                     COUNT(CASE WHEN current_views < $3 THEN 1 END) as below_clips,
                     COALESCE(SUM(CASE WHEN current_views < $3 THEN current_views ELSE 0 END), 0) as below_views
                 FROM submissions
-                WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
             """, interaction.guild_id, season, threshold)
 
             # Top qualifying clippers
@@ -978,7 +1094,7 @@ class AdminCog(commands.Cog):
                     COALESCE(SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END), 0) as q_views,
                     COALESCE(SUM(current_views), 0) as total_views
                 FROM submissions
-                WHERE guild_id = $1 AND status = 'accepted' AND season = $2
+                WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                 GROUP BY user_id
                 HAVING COALESCE(SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END), 0) > 0
                 ORDER BY q_views DESC
@@ -999,9 +1115,34 @@ class AdminCog(commands.Cog):
         q_spent = (q_views / 1000.0) * cpm if cpm > 0 else 0
         raw_spent = (total_views / 1000.0) * cpm if cpm > 0 else 0
 
+        if apply and min_views is not None and gs and gs['budget_channel_id'] and limit > 0:
+            spent_val = q_spent
+            if spent_val < limit:
+                if gs.get('budget_finished', False):
+                    async with db.pool.acquire() as conn:
+                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", interaction.guild_id)
+            else:
+                spent_val = limit
+
+            channel = interaction.guild.get_channel(gs['budget_channel_id'])
+            if not channel:
+                try:
+                    channel = await self.bot.fetch_channel(gs['budget_channel_id'])
+                except Exception:
+                    channel = None
+            if channel:
+                new_name = f"💰 Budget ({curr}) : {spent_val:,.0f} / {limit:,.0f}"
+                try:
+                    await channel.edit(name=new_name)
+                    applied_msg = f"🚀 **Applied to Budget!** Live channel updated to `{new_name}`\n"
+                except Exception as e:
+                    applied_msg = f"⚠️ Applied threshold, but failed to edit channel: {e}\n"
+
         is_simulated = min_views is not None and min_views != active_threshold
         title = f"🔍 Views Filter Breakdown (Season {season})"
-        if is_simulated:
+        if apply:
+            title += f" [Applied: {threshold:,}+ Views]"
+        elif is_simulated:
             title += f" [Simulating {threshold:,}+ Views]"
         elif threshold > 0:
             title += f" [Threshold: {threshold:,}+ Views]"
@@ -1009,6 +1150,8 @@ class AdminCog(commands.Cog):
             title += " [No Threshold Set (All Clips)]"
 
         embed = discord.Embed(title=title, color=discord.Color.brand_green(), timestamp=datetime.now(timezone.utc))
+        if applied_msg:
+            embed.description = applied_msg
         
         pct_views = (q_views / total_views * 100) if total_views > 0 else 0
         pct_clips = (q_clips / total_clips * 100) if total_clips > 0 else 0
@@ -1065,14 +1208,18 @@ class AdminCog(commands.Cog):
                 inline=False
             )
 
-        if is_simulated:
-            embed.set_footer(text=f"Server active threshold is {active_threshold:,} views. Run /set_min_views {threshold} to apply.")
+        view = None
+        if apply:
+            embed.set_footer(text=f"Active threshold is now set to {threshold:,} views. Run /set_min_views 0 to remove.")
+        elif is_simulated:
+            embed.set_footer(text=f"Server active threshold is {active_threshold:,} views. Click button below to apply.")
+            view = ApplyThresholdButtonView(self, threshold)
         elif threshold > 0:
             embed.set_footer(text=f"Active threshold: {threshold:,} views. Run /set_min_views 0 to disable.")
         else:
-            embed.set_footer(text="Tip: Use /set_min_views <amount> to set a minimum payout threshold.")
+            embed.set_footer(text="Tip: Use /set_min_views <amount> or /filter_views <amount> apply:True to set a threshold.")
 
-        await interaction.followup.send(embed=embed, ephemeral=True)
+        await interaction.followup.send(embed=embed, view=view, ephemeral=True)
 
     @app_commands.command(name="talk", description="[Admin] Make the bot join a voice channel and speak a message")
     @app_commands.describe(channel="The voice channel to join", message="The message to speak")

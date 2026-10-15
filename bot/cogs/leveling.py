@@ -102,7 +102,7 @@ class LevelingCog(commands.Cog):
                     COUNT(CASE WHEN $4 <= 0 OR current_views >= $4 THEN 1 END) as qualifying_clips,
                     COUNT(*) as season_clips
                 FROM submissions
-                WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted' AND season = $3
+                WHERE guild_id = $1 AND user_id = $2 AND status = 'accepted' AND COALESCE(season, 1) = $3
             """, interaction.guild_id, target.id, season, threshold)
 
             all_time_row = await conn.fetchrow("""
@@ -220,13 +220,23 @@ class LevelingCog(commands.Cog):
                 
             channel = guild.get_channel(channel_id)
             if not channel:
+                try:
+                    channel = await self.bot.fetch_channel(channel_id)
+                except Exception:
+                    channel = None
+            if not channel:
                 continue
                 
             total_views = float(guild_totals.get(guild_id, 0))
             spent = (total_views / 1000.0) * float(cpm)
             
-            # If the budget is finished, or spent exceeds limit, cap it at the limit so it shows Total/Total
-            if finished or spent > limit:
+            # If spent is less than limit, unfreeze budget_finished so views resume scraping
+            if spent < limit:
+                if finished:
+                    async with db.pool.acquire() as conn:
+                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", guild_id)
+                    finished = False
+            else:
                 spent = limit
             
             new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
@@ -240,6 +250,11 @@ class LevelingCog(commands.Cog):
                     
             if spent >= limit and not finished and milestone_channel:
                 m_channel = guild.get_channel(milestone_channel)
+                if not m_channel:
+                    try:
+                        m_channel = await self.bot.fetch_channel(milestone_channel)
+                    except Exception:
+                        m_channel = None
                 if m_channel:
                     role_mention = f"<@&{clipper_role}>" if clipper_role else "@everyone"
                     try:
