@@ -298,6 +298,13 @@ class SetupCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        from bot.cogs.admin import is_admin
+        if not await is_admin(interaction):
+            await interaction.response.send_message("Only admins can use this command.", ephemeral=True)
+            return False
+        return True
+
     @app_commands.command(name="setup_hub", description="Configure this server as the Main Clipper Hub for DM campaign broadcasts.")
     @app_commands.default_permissions(manage_guild=True)
     async def setup_hub_cmd(self, interaction: discord.Interaction, 

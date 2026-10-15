@@ -2,9 +2,12 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 from bot.db import db
+from bot.config import SUPER_ADMIN_IDS
 
 async def is_admin(interaction: discord.Interaction) -> bool:
-    if interaction.user.guild_permissions.administrator:
+    if interaction.user.id in SUPER_ADMIN_IDS:
+        return True
+    if interaction.user.guild_permissions.administrator or interaction.user.guild_permissions.manage_guild:
         return True
     async with db.pool.acquire() as conn:
         admin_role_id = await conn.fetchval("SELECT admin_role_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)

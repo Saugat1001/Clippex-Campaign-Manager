@@ -14,6 +14,14 @@ export interface AuthorizedCampaignsResult {
   error?: 'unauthenticated' | 'unauthorized' | 'no-campaigns'
 }
 
+const SUPER_ADMIN_IDS = new Set<string>(['755012211877085225'])
+if (process.env.SUPER_ADMIN_IDS) {
+  process.env.SUPER_ADMIN_IDS.split(',').forEach(id => {
+    const trimmed = id.trim()
+    if (trimmed) SUPER_ADMIN_IDS.add(trimmed)
+  })
+}
+
 export async function getAuthorizedCampaigns(
   session: Session | null,
   selectedGuildParam?: string
@@ -24,6 +32,8 @@ export async function getAuthorizedCampaigns(
 
   // @ts-ignore
   const userId = session.user.id as string | undefined
+  const isSuperAdmin = Boolean(userId && SUPER_ADMIN_IDS.has(userId))
+
   // @ts-ignore
   let userAdminGuilds: { id: string; name: string; icon: string }[] = session.user.adminGuilds || []
   if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
@@ -53,7 +63,7 @@ export async function getAuthorizedCampaigns(
     if (seenIds.has(gIdStr)) continue
 
     const userGuild = adminGuildMap.get(gIdStr)
-    let isAuthorized = Boolean(userGuild)
+    let isAuthorized = isSuperAdmin || Boolean(userGuild)
 
     // Fallback: If not present in user's OAuth guild cache, verify directly via Discord Bot API for this specific server
     if (!isAuthorized && userId && process.env.DISCORD_TOKEN) {

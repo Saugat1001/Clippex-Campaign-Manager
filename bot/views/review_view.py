@@ -1,12 +1,15 @@
 import discord
 from bot.db import db
+from bot.config import SUPER_ADMIN_IDS
 import logging
 import re
 
 log = logging.getLogger(__name__)
 
 async def is_admin(interaction: discord.Interaction, guild_id: int) -> bool:
-    if interaction.user.guild_permissions.manage_guild:
+    if interaction.user.id in SUPER_ADMIN_IDS:
+        return True
+    if interaction.user.guild_permissions.manage_guild or interaction.user.guild_permissions.administrator:
         return True
     
     async with db.pool.acquire() as conn:

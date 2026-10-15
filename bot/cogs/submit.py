@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from bot.db import db
+from bot.config import SUPER_ADMIN_IDS
 from bot.services.urls import normalize_url
 from bot.views.review_view import ReviewView
 import asyncpg
@@ -22,6 +23,9 @@ async def check_clipper(interaction: discord.Interaction) -> bool:
         else:
             await interaction.followup.send(msg, ephemeral=True)
         return False
+    
+    if interaction.user.id in SUPER_ADMIN_IDS:
+        return True
     
     if not settings.get('submissions_enabled', True):
         msg = "🔒 Submissions are currently **disabled** for this server."

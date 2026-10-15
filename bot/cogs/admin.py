@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from bot.db import db
+from bot.config import SUPER_ADMIN_IDS
 from bot.views.pagination import PaginationView
 from bot.services.export import generate_csv, generate_xlsx, generate_pdf
 import logging
@@ -11,6 +12,8 @@ from datetime import datetime, timezone
 log = logging.getLogger(__name__)
 
 async def is_admin(interaction: discord.Interaction) -> bool:
+    if interaction.user.id in SUPER_ADMIN_IDS:
+        return True
     if interaction.guild and interaction.guild.owner_id == interaction.user.id:
         return True
     if interaction.user.guild_permissions.manage_guild or interaction.user.guild_permissions.administrator:
@@ -26,13 +29,16 @@ class AdminCog(commands.Cog):
         self.bot = bot
 
     @commands.command(name="sync")
-    @commands.has_permissions(manage_guild=True)
     async def sync(self, ctx: commands.Context, scope: str = None):
         """
         Syncs slash commands.
         - `!sync` or `!sync global`: Syncs commands globally and clears duplicate guild commands.
         - `!sync guild`: Force-syncs commands directly to this server immediately.
         """
+        if ctx.author.id not in SUPER_ADMIN_IDS and not ctx.author.guild_permissions.manage_guild and not ctx.author.guild_permissions.administrator:
+            await ctx.send("❌ You don't have permission to use this command.")
+            return
+
         if scope and scope.lower() == "guild":
             self.bot.tree.copy_global_to(guild=ctx.guild)
             synced = await self.bot.tree.sync(guild=ctx.guild)
