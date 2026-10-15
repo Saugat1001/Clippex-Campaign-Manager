@@ -147,15 +147,25 @@ class AdminCog(commands.Cog):
 
 
     @app_commands.command(name="users", description="List all users and their submission stats.")
-    async def users_list(self, interaction: discord.Interaction):
+    @app_commands.describe(all_time="Show all-time stats across all seasons instead of current season (default: False)")
+    async def users_list(self, interaction: discord.Interaction, all_time: bool = False):
         await interaction.response.defer(ephemeral=True)
         
         async with db.pool.acquire() as conn:
-            count = await conn.fetchval("""
+            gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            season = gs['current_season'] if gs and gs['current_season'] else 1
+
+            season_clause = ""
+            args = [interaction.guild_id]
+            if not all_time:
+                args.append(season)
+                season_clause = f"AND COALESCE(season, 1) = ${len(args)}"
+
+            count = await conn.fetchval(f"""
                 SELECT COUNT(DISTINCT user_id) 
                 FROM submissions 
-                WHERE guild_id = $1
-            """, interaction.guild_id)
+                WHERE guild_id = $1 {season_clause}
+            """, *args)
             
             if count == 0:
                 await interaction.followup.send("No users have submitted clips yet.")
@@ -163,7 +173,10 @@ class AdminCog(commands.Cog):
 
             async def get_page(page: int):
                 offset = (page - 1) * 10
-                rows = await db.pool.fetch("""
+                q_args = list(args)
+                q_args.append(offset)
+                offset_param = f"${len(q_args)}"
+                rows = await db.pool.fetch(f"""
                     SELECT 
                         user_id,
                         MAX(user_name) as display_name,
@@ -171,16 +184,18 @@ class AdminCog(commands.Cog):
                         COUNT(CASE WHEN status = 'accepted' THEN 1 END) as accepted,
                         COUNT(CASE WHEN status = 'rejected' THEN 1 END) as rejected,
                         COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending,
-                        SUM(current_views) as total_views
+                        COALESCE(SUM(CASE WHEN status = 'accepted' THEN current_views ELSE 0 END), 0) as accepted_views,
+                        COALESCE(SUM(current_views), 0) as total_views
                     FROM submissions
-                    WHERE guild_id = $1
+                    WHERE guild_id = $1 {season_clause}
                     GROUP BY user_id
-                    ORDER BY total_views DESC NULLS LAST, accepted DESC
-                    LIMIT 10 OFFSET $2
-                """, interaction.guild_id, offset)
+                    ORDER BY accepted_views DESC NULLS LAST, accepted DESC
+                    LIMIT 10 OFFSET {offset_param}
+                """, *q_args)
                 
+                title = f"🏆 User Submission Leaderboard (Season {season})" if not all_time else "🏆 User Submission Leaderboard (All-Time)"
                 embed = discord.Embed(
-                    title="🏆 User Submission Leaderboard", 
+                    title=title, 
                     description=f"Total Active Clippers: **{count}**", 
                     color=discord.Color.gold()
                 )
@@ -189,10 +204,17 @@ class AdminCog(commands.Cog):
                     rank = offset + i + 1
                     medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"`#{rank}`"
                     
+                    acc_views = r['accepted_views'] or 0
+                    tot_views = r['total_views'] or 0
+                    if tot_views > acc_views:
+                        views_str = f"👀 **{acc_views:,}** Accepted Views *({tot_views:,} all submissions)*"
+                    else:
+                        views_str = f"👀 **{acc_views:,}** Accepted Views"
+
                     val = (
                         f"<@{r['user_id']}>\n"
                         f"✅ **{r['accepted']}** Accepted  |  ❌ **{r['rejected']}** Rejected  |  ⏳ **{r['pending']}** Pending\n"
-                        f"📊 **{r['total']}** Total Submissions  |  👀 **{r['total_views'] or 0:,}** Total Views"
+                        f"📊 **{r['total']}** Total Submissions  |  {views_str}"
                     )
                     
                     embed.add_field(
