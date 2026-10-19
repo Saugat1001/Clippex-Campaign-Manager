@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
   const session = await getServerSession(authOptions)
   
   if (!session || !session.user) {
-    return <LoginClient error={params.error} />
+    return <LoginClient error={params.error} errorDetails={params.details || params.error_description || params.message} />
   }
 
   // 2. Authorize Admin and Resolve Campaigns

@@ -15,7 +15,7 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
   const session = await getServerSession(authOptions)
   
   if (!session || !session.user) {
-    return <LoginClient error={params.error} />
+    return <LoginClient error={params.error} errorDetails={params.details || params.error_description || params.message} />
   }
 
   // 2. Authorize Admin dynamically

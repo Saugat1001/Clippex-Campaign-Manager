@@ -5,14 +5,32 @@ const clientId = (process.env.DISCORD_CLIENT_ID || '1553928211052757103').trim()
 const clientSecret = (process.env.DISCORD_CLIENT_SECRET || '8g9hfiXwXBf8e77ab2fgHMXpBwl4f7ax').trim().replace(/^["']|["']$/g, '')
 const nextAuthSecret = (process.env.NEXTAUTH_SECRET || 'super-secret-clippex-key-123').trim().replace(/^["']|["']$/g, '')
 
+process.env.NEXTAUTH_SECRET = nextAuthSecret
+
+if (!process.env.NEXTAUTH_URL || process.env.NEXTAUTH_URL.includes("localhost")) {
+  if (process.env.VERCEL_URL) {
+    process.env.NEXTAUTH_URL = `https://${process.env.VERCEL_URL}`
+  } else if (process.env.NODE_ENV === "production") {
+    process.env.NEXTAUTH_URL = "https://clippex-campaign-manager.vercel.app"
+  }
+}
+if (process.env.NEXTAUTH_URL) {
+  process.env.NEXTAUTH_URL = process.env.NEXTAUTH_URL.replace(/\/$/, '')
+}
+
+export let lastAuthError = ""
+
 export const authOptions: NextAuthOptions = {
   secret: nextAuthSecret,
+  useSecureCookies: process.env.NODE_ENV === "production",
   providers: [
     DiscordProvider({
       clientId,
       clientSecret,
       authorization: { params: { scope: 'identify guilds' } },
-      checks: ["none"],
+      client: {
+        token_endpoint_auth_method: 'client_secret_post',
+      },
     }),
   ],
   cookies: {
@@ -42,6 +60,26 @@ export const authOptions: NextAuthOptions = {
         secure: process.env.NODE_ENV === "production",
       },
     },
+    state: {
+      name: `next-auth.state`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 900,
+      },
+    },
+    pkceCodeVerifier: {
+      name: `next-auth.pkce.code_verifier`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 900,
+      },
+    },
   },
   callbacks: {
     async jwt({ token, profile, account }) {
@@ -61,7 +99,10 @@ export const authOptions: NextAuthOptions = {
           const controller = new AbortController()
           const timer = setTimeout(() => controller.abort(), 3500)
           const res = await fetch('https://discord.com/api/users/@me/guilds', {
-            headers: { Authorization: `Bearer ${token.accessToken}` },
+            headers: { 
+              Authorization: `Bearer ${token.accessToken}`,
+              'User-Agent': 'ClippexBot (https://clippex-campaign-manager.vercel.app, 1.0)',
+            },
             signal: controller.signal,
           });
           clearTimeout(timer)
@@ -94,6 +135,20 @@ export const authOptions: NextAuthOptions = {
         session.user.image = token.picture
       }
       return session
+    },
+  },
+  logger: {
+    error(code, metadata) {
+      // @ts-ignore
+      const msg = metadata?.error?.message || metadata?.message || (typeof metadata === 'string' ? metadata : JSON.stringify(metadata))
+      lastAuthError = `${code}: ${msg}`
+      console.error("[NextAuth Error]", code, metadata)
+    },
+    warn(code) {
+      console.warn("[NextAuth Warn]", code)
+    },
+    debug(code, metadata) {
+      console.log("[NextAuth Debug]", code, metadata)
     },
   },
   pages: {

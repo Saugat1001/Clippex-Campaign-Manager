@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react"
 import { motion } from "framer-motion"
 import { Lock } from "lucide-react"
 
-export default function LoginClient({ error, userId }: { error?: string, userId?: string }) {
+export default function LoginClient({ error, userId, errorDetails }: { error?: string, userId?: string, errorDetails?: string }) {
   let errorMessage: string | null = null
   if (error) {
     if (error === 'unauthorized' || error === 'no-admin-guilds') {
@@ -12,13 +12,15 @@ export default function LoginClient({ error, userId }: { error?: string, userId?
     } else if (error === 'no-campaigns') {
       errorMessage = "No active campaigns found in database. Make sure the bot is configured via /setup."
     } else if (error === 'OAuthCallback') {
-      errorMessage = "Authentication callback failed. Please click below to try again."
+      errorMessage = errorDetails 
+        ? `Authentication callback failed: ${errorDetails}` 
+        : "Authentication callback failed. Please click below to try again."
     } else if (error === 'Configuration') {
       errorMessage = "Server configuration error. Check NEXTAUTH_SECRET and NEXTAUTH_URL in Vercel."
     } else if (error === 'AccessDenied') {
       errorMessage = "Access denied by Discord OAuth."
     } else {
-      errorMessage = `Access error: ${error}`
+      errorMessage = `Access error: ${error}${errorDetails ? ` (${errorDetails})` : ''}`
     }
   }
 
