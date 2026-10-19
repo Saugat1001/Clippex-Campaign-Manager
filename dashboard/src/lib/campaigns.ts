@@ -31,20 +31,21 @@ export async function getAuthorizedCampaigns(
   }
 
   // @ts-ignore
-  const userId = session.user.id as string | undefined
-  const isSuperAdmin = Boolean(userId && SUPER_ADMIN_IDS.has(userId))
+  const userId = (session.user.id || session.user.sub) as string | undefined
+  const isSuperAdmin = Boolean(userId && SUPER_ADMIN_IDS.has(userId.trim()))
 
   // @ts-ignore
-  let userAdminGuilds: { id: string; name: string; icon: string }[] = session.user.adminGuilds || []
-  if (userAdminGuilds.length > 0 && typeof userAdminGuilds[0] === 'string') {
-    // @ts-ignore
-    userAdminGuilds = userAdminGuilds.map((id: string) => ({ id, name: "Server", icon: "" }))
-  }
+  let userAdminGuilds: (string | { id: string; name?: string; icon?: string })[] = session.user.adminGuilds || []
 
   // Fetch all configured campaigns from the database
-  const allGuildSettings = await prisma.guild_settings.findMany({
-    orderBy: { created_at: 'desc' }
-  })
+  let allGuildSettings: Awaited<ReturnType<typeof prisma.guild_settings.findMany>> = []
+  try {
+    allGuildSettings = await prisma.guild_settings.findMany({
+      orderBy: { created_at: 'desc' }
+    })
+  } catch (dbErr) {
+    console.error("Database connection error fetching campaigns:", dbErr)
+  }
 
   if (allGuildSettings.length === 0) {
     return { activeCampaigns: [], currentCampaign: null, activeGuildId: null, error: 'no-campaigns' }
@@ -52,7 +53,11 @@ export async function getAuthorizedCampaigns(
 
   const adminGuildMap = new Map<string, { id: string; name: string; icon: string }>()
   for (const ug of userAdminGuilds) {
-    adminGuildMap.set(ug.id, ug)
+    if (typeof ug === 'string') {
+      adminGuildMap.set(ug, { id: ug, name: "Server", icon: "" })
+    } else if (ug && ug.id) {
+      adminGuildMap.set(ug.id, { id: ug.id, name: ug.name || "Server", icon: ug.icon || "" })
+    }
   }
 
   const authorizedList: Campaign[] = []

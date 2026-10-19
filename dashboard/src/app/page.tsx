@@ -8,19 +8,22 @@ import { getAuthorizedCampaigns } from '@/lib/campaigns'
 export const dynamic = 'force-dynamic'
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
+  const params = await searchParams;
+
   // 1. Authenticate User
   const session = await getServerSession(authOptions)
   
   if (!session || !session.user) {
-    return <LoginClient />
+    return <LoginClient error={params.error} />
   }
 
   // 2. Authorize Admin and Resolve Campaigns
-  const params = await searchParams;
   const { activeCampaigns, currentCampaign, activeGuildId, error } = await getAuthorizedCampaigns(session, params.guild)
 
   if (error || !currentCampaign || !activeGuildId) {
-    return <LoginClient error={error || "unauthorized"} userId="No Active Bot Campaign Found" />
+    // @ts-ignore
+    const userIdentifier = session.user.id || session.user.name || "Unknown Admin"
+    return <LoginClient error={error || "unauthorized"} userId={userIdentifier} />
   }
 
   // Fetch current season and threshold for this campaign

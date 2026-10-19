@@ -9,19 +9,22 @@ import { getAuthorizedCampaigns } from '@/lib/campaigns'
 export const dynamic = 'force-dynamic'
 
 export default async function ClipperDetailPage({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<{ [key: string]: string | undefined }> }) {
+  const sp = await searchParams;
+
   // 1. Authenticate User
   const session = await getServerSession(authOptions)
   
   if (!session || !session.user) {
-    return <LoginClient />
+    return <LoginClient error={sp.error} />
   }
 
   // 2. Authorize Admin
-  const sp = await searchParams;
   const { activeCampaigns, currentCampaign, activeGuildId, error } = await getAuthorizedCampaigns(session, sp.guild)
 
   if (error || !currentCampaign || !activeGuildId) {
-    return <LoginClient error={error || "unauthorized"} />
+    // @ts-ignore
+    const userIdentifier = session.user.id || session.user.name || "Unknown Admin"
+    return <LoginClient error={error || "unauthorized"} userId={userIdentifier} />
   }
 
   // 3. Get clipper's Discord ID from URL
