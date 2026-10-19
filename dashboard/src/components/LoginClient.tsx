@@ -12,7 +12,7 @@ export default function LoginClient({ error, userId }: { error?: string, userId?
     } else if (error === 'no-campaigns') {
       errorMessage = "No active campaigns found in database. Make sure the bot is configured via /setup."
     } else if (error === 'OAuthCallback') {
-      errorMessage = "Discord login failed during callback. Check your Discord Client Secret in Vercel settings."
+      errorMessage = "Authentication callback failed. Please click below to try again."
     } else if (error === 'Configuration') {
       errorMessage = "Server configuration error. Check NEXTAUTH_SECRET and NEXTAUTH_URL in Vercel."
     } else if (error === 'AccessDenied') {
