@@ -1,12 +1,16 @@
 import { NextAuthOptions } from "next-auth"
 import DiscordProvider from "next-auth/providers/discord"
 
+const clientId = (process.env.DISCORD_CLIENT_ID || '1553928211052757103').trim().replace(/^["']|["']$/g, '')
+const clientSecret = (process.env.DISCORD_CLIENT_SECRET || '8g9hfiXwXBf8e77ab2fgHMXpBwl4f7ax').trim().replace(/^["']|["']$/g, '')
+const nextAuthSecret = (process.env.NEXTAUTH_SECRET || 'super-secret-clippex-key-123').trim().replace(/^["']|["']$/g, '')
+
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET || "super-secret-clippex-key-123",
+  secret: nextAuthSecret,
   providers: [
     DiscordProvider({
-      clientId: process.env.DISCORD_CLIENT_ID!,
-      clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+      clientId,
+      clientSecret,
       authorization: { params: { scope: 'identify guilds' } },
     }),
   ],
@@ -25,9 +29,13 @@ export const authOptions: NextAuthOptions = {
 
       if (shouldFetchGuilds) {
         try {
+          const controller = new AbortController()
+          const timer = setTimeout(() => controller.abort(), 3500)
           const res = await fetch('https://discord.com/api/users/@me/guilds', {
             headers: { Authorization: `Bearer ${token.accessToken}` },
+            signal: controller.signal,
           });
+          clearTimeout(timer)
           if (res.ok) {
             const guilds = await res.json();
             if (Array.isArray(guilds)) {
@@ -40,7 +48,8 @@ export const authOptions: NextAuthOptions = {
             }
           }
         } catch (e) {
-          console.error("Failed to fetch user guilds", e);
+          // Non-blocking: fail quietly so login flow never crashes or hangs
+          console.error("Non-fatal: failed or timed out fetching guilds in jwt", e);
         }
       }
       return token

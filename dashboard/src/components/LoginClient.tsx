@@ -22,6 +22,11 @@ export default function LoginClient({ error, userId }: { error?: string, userId?
     }
   }
 
+  const handleSignIn = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '/'
+    signIn('discord', { callbackUrl: origin })
+  }
+
   return (
     <div className="min-h-screen bg-[#09090b] flex items-center justify-center p-4">
       <motion.div 
@@ -46,7 +51,7 @@ export default function LoginClient({ error, userId }: { error?: string, userId?
         )}
 
         <button 
-          onClick={() => signIn('discord', { callbackUrl: '/' })}
+          onClick={handleSignIn}
           className="w-full py-3.5 px-4 bg-[#fafafa] hover:bg-white text-[#09090b] font-medium rounded-xl transition-all duration-300 flex items-center justify-center space-x-2 cursor-pointer shadow-lg hover:shadow-xl active:scale-[0.98]"
         >
           <svg width="20" height="20" viewBox="0 0 127.14 96.36" fill="currentColor">
