@@ -1,5 +1,7 @@
+import os
 import discord
 from discord.ext import commands
+from aiohttp import web
 import logging
 import traceback
 from bot.config import DISCORD_TOKEN, DEV_GUILD_ID, ERROR_WEBHOOK_URL
@@ -16,8 +18,35 @@ class ClippexBot(commands.Bot):
         intents.presences = True
         intents.members = True
         super().__init__(command_prefix="!", intents=intents)
+        self.web_runner = None
+
+    async def _start_health_server(self):
+        """Starts a lightweight web server for platforms requiring open ports (Hugging Face Spaces, Koyeb, Render)."""
+        try:
+            app = web.Application()
+            async def health_handler(request):
+                return web.json_response({
+                    "status": "online",
+                    "bot": str(self.user) if self.user else "starting",
+                    "guilds": len(self.guilds) if self.is_ready() else 0
+                })
+
+            app.router.add_get("/", health_handler)
+            app.router.add_get("/health", health_handler)
+
+            self.web_runner = web.AppRunner(app)
+            await self.web_runner.setup()
+            port = int(os.environ.get("PORT", 7860))
+            site = web.TCPSite(self.web_runner, "0.0.0.0", port)
+            await site.start()
+            log.info(f"Healthcheck web server started on 0.0.0.0:{port}")
+        except Exception as e:
+            log.warning(f"Could not start healthcheck web server: {e}")
 
     async def setup_hook(self):
+        # Start keep-alive healthcheck server
+        await self._start_health_server()
+
         # Connect to DB and run migrations
         await db.connect()
         await db.run_migrations()
@@ -37,6 +66,11 @@ class ClippexBot(commands.Bot):
         log.info(f"Synced {len(synced)} slash commands globally")
 
     async def close(self):
+        if self.web_runner:
+            try:
+                await self.web_runner.cleanup()
+            except Exception as e:
+                log.warning(f"Error cleaning up web runner: {e}")
         await db.close()
         await super().close()
 

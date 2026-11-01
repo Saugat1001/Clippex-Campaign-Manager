@@ -1,3 +1,12 @@
+---
+title: Clippex Campaign Manager
+emoji: 🎬
+colorFrom: indigo
+colorTo: blue
+sdk: docker
+app_port: 7860
+---
+
 # Clippex Campaign Manager
 
 A complete, production-ready Discord bot for managing video clip submissions across multiple servers. Features persistent review queues, analytics, deduplication, and automated background jobs.
