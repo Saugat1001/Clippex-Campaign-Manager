@@ -53,15 +53,15 @@ async def check_clipper(interaction: discord.Interaction) -> bool:
         if configured_role.name.lower().strip() in user_role_names:
             is_clipper = True
 
-    # Fallback: Check if user has any role named 'clipper', 'clippers', or a leveling rank role
+    # Fallback: Check if user has any role containing 'clipper' / 'clippers', or a leveling rank role
     if not is_clipper:
         rank_names = {"grandmaster", "diamond clipper", "platinum clipper", "gold clipper", "silver clipper", "bronze clipper"}
-        if "clipper" in user_role_names or "clippers" in user_role_names or bool(user_role_names & rank_names):
+        if any("clipper" in name for name in user_role_names) or bool(user_role_names & rank_names):
             is_clipper = True
 
     # If still not found and configured role is deleted/missing in guild, try to self-heal
     if not is_clipper and not configured_role and interaction.guild:
-        found_role = discord.utils.find(lambda r: r.name.lower().strip() in ["clipper", "clippers"], interaction.guild.roles)
+        found_role = discord.utils.find(lambda r: "clipper" in r.name.lower(), interaction.guild.roles)
         if found_role:
             configured_role = found_role
             if found_role.id in user_role_ids:
