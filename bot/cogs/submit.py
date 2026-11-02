@@ -24,7 +24,10 @@ async def check_clipper(interaction: discord.Interaction) -> bool:
             await interaction.followup.send(msg, ephemeral=True)
         return False
     
+    # 1. Super admins and server administrators always have permission
     if interaction.user.id in SUPER_ADMIN_IDS:
+        return True
+    if getattr(getattr(interaction.user, 'guild_permissions', None), 'administrator', False):
         return True
     
     if not settings.get('submissions_enabled', True):
@@ -35,8 +38,47 @@ async def check_clipper(interaction: discord.Interaction) -> bool:
             await interaction.followup.send(msg, ephemeral=True)
         return False
     
-    if settings['clipper_role_id'] not in [r.id for r in interaction.user.roles]:
-        msg = "You do not have the Clipper role."
+    user_roles = getattr(interaction.user, 'roles', [])
+    user_role_ids = {r.id for r in user_roles}
+    user_role_names = {r.name.lower().strip() for r in user_roles}
+    
+    clipper_role_id = settings.get('clipper_role_id')
+    configured_role = interaction.guild.get_role(clipper_role_id) if (clipper_role_id and interaction.guild) else None
+    
+    # Direct role ID match
+    is_clipper = bool(clipper_role_id and clipper_role_id in user_role_ids)
+
+    # If the configured role was deleted or recreated in Discord, check by role name
+    if not is_clipper and configured_role:
+        if configured_role.name.lower().strip() in user_role_names:
+            is_clipper = True
+
+    # Fallback: Check if user has any role named 'clipper', 'clippers', or a leveling rank role
+    if not is_clipper:
+        rank_names = {"grandmaster", "diamond clipper", "platinum clipper", "gold clipper", "silver clipper", "bronze clipper"}
+        if "clipper" in user_role_names or "clippers" in user_role_names or bool(user_role_names & rank_names):
+            is_clipper = True
+
+    # If still not found and configured role is deleted/missing in guild, try to self-heal
+    if not is_clipper and not configured_role and interaction.guild:
+        found_role = discord.utils.find(lambda r: r.name.lower().strip() in ["clipper", "clippers"], interaction.guild.roles)
+        if found_role:
+            configured_role = found_role
+            if found_role.id in user_role_ids:
+                is_clipper = True
+            # Update database with the valid role ID
+            try:
+                async with db.pool.acquire() as conn:
+                    await conn.execute("UPDATE guild_settings SET clipper_role_id = $1 WHERE guild_id = $2", found_role.id, interaction.guild_id)
+            except Exception as e:
+                log.warning(f"Failed to auto-update clipper_role_id: {e}")
+
+    if not is_clipper:
+        role_mention = configured_role.mention if configured_role else (f"<@&{clipper_role_id}>" if clipper_role_id else "Clipper")
+        msg = (
+            f"❌ You do not have the required Clipper role ({role_mention}).\n"
+            f"💡 *If an admin recently changed, deleted, or re-created the role, ask them to re-run `/setup`.*"
+        )
         if not interaction.response.is_done():
             await interaction.response.send_message(msg, ephemeral=True)
         else:
