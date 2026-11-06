@@ -17,35 +17,16 @@ async function scrapeTiktokVideoStats(videoUrl) {
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
         '--disable-gpu',
-        '--no-zygote',
-        '--single-process',
-        '--disable-extensions',
-        '--disable-background-networking',
-        '--disable-default-apps',
-        '--disable-sync',
-        '--mute-audio',
-        '--no-first-run',
-        '--disable-accelerated-2d-canvas',
         '--disable-infobars',
         '--window-position=0,0',
         '--ignore-certificate-errors',
         '--ignore-certificate-errors-spki-list',
-        '--js-flags=--max-old-space-size=128'
+        '--disable-accelerated-2d-canvas',
+        '--no-first-run',
       ]
     });
 
     const page = await browser.newPage();
-    
-    // Abort media, images, stylesheets, and fonts to save memory (<50MB RAM) and speed up execution
-    await page.setRequestInterception(true);
-    page.on('request', (req) => {
-      const type = req.resourceType();
-      if (['image', 'media', 'font', 'stylesheet'].includes(type)) {
-        req.abort();
-      } else {
-        req.continue();
-      }
-    });
     
     // Set common headers to mimic a real user
     await page.setExtraHTTPHeaders({
@@ -176,9 +157,16 @@ async function scrapeTiktokVideoStats(videoUrl) {
   } finally {
     if (browser) {
       try {
-        await browser.close();
+        await Promise.race([
+          browser.close(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Browser close timeout')), 4000))
+        ]);
       } catch (e) {
-        // ignore errors on close
+        try {
+          if (browser.process() && !browser.process().killed) {
+            browser.process().kill('SIGKILL');
+          }
+        } catch (_) {}
       }
     }
   }

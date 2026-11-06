@@ -24,20 +24,12 @@ async function initBrowser(options = {}) {
     '--disable-setuid-sandbox',
     '--disable-dev-shm-usage',
     '--disable-gpu',
-    '--no-zygote',
-    '--single-process',
-    '--disable-extensions',
-    '--disable-background-networking',
-    '--disable-default-apps',
-    '--disable-sync',
-    '--mute-audio',
-    '--no-first-run',
     '--disable-infobars',
     '--window-position=0,0',
     '--ignore-certificate-errors',
     '--ignore-certificate-errors-spki-list',
     '--disable-accelerated-2d-canvas',
-    '--js-flags=--max-old-space-size=128',
+    '--no-first-run',
     `--window-size=${cfg.defaultViewport.width},${cfg.defaultViewport.height}`,
   ];
 
@@ -147,9 +139,16 @@ async function createPage(browser, options = {}) {
 async function closeBrowser(browser) {
   if (browser) {
     try {
-      await browser.close();
+      await Promise.race([
+        browser.close(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Browser close timeout')), 4000))
+      ]);
     } catch (err) {
-      logger.debug(`Error while closing browser: ${err.message}`);
+      try {
+        if (browser.process() && !browser.process().killed) {
+          browser.process().kill('SIGKILL');
+        }
+      } catch (_) {}
     }
   }
 }

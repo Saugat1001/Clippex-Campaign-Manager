@@ -25,7 +25,20 @@ class InstagramViewFetcher(ViewFetcher):
                     stderr=asyncio.subprocess.PIPE,
                     cwd=self.cwd
                 )
-                stdout, stderr = await process.communicate()
+                try:
+                    stdout, stderr = await process.communicate()
+                except (asyncio.CancelledError, asyncio.TimeoutError):
+                    try:
+                        process.kill()
+                    except Exception:
+                        pass
+                    raise
+                finally:
+                    if process.returncode is None:
+                        try:
+                            process.kill()
+                        except Exception:
+                            pass
             
             if process.returncode != 0:
                 raise ViewUnavailable(f"Scraper failed: {stderr.decode()}")

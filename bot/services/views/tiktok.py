@@ -27,12 +27,18 @@ class TikTokViewFetcher(ViewFetcher):
                 )
                 try:
                     stdout, stderr = await process.communicate()
-                except asyncio.CancelledError:
+                except (asyncio.CancelledError, asyncio.TimeoutError):
                     try:
-                        process.terminate()
-                    except ProcessLookupError:
+                        process.kill()
+                    except Exception:
                         pass
                     raise
+                finally:
+                    if process.returncode is None:
+                        try:
+                            process.kill()
+                        except Exception:
+                            pass
             
             
             if process.returncode != 0:

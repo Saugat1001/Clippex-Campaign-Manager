@@ -49,6 +49,7 @@ class ViewsJobCog(commands.Cog):
                 
             for row in other_rows:
                 await self._process_single(conn, row)
+                await asyncio.sleep(2.0)
                 
     async def _process_single(self, conn, row):
         sub_id = row['id']
