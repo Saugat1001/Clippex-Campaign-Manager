@@ -389,12 +389,41 @@ async function scrapeReelStats(reelUrlOrShortcode, options = {}) {
     if (extractedData.views === null) {
       try {
         const creator = await page.evaluate(() => {
+          // 1. Check direct profile links in the DOM (e.g. /username/reels/)
+          const links = Array.from(document.querySelectorAll('a[href*="/reels/"]'));
+          for (const a of links) {
+            const m = a.getAttribute('href')?.match(/\/([A-Za-z0-9_.]+)\/reels\/?/i);
+            if (m && !['audio', 'reels', 'explore', 'direct', 'p'].includes(m[1].toLowerCase())) {
+              return m[1].trim();
+            }
+          }
+
+          // 2. Check author header or link to user's profile
+          const authorEl = document.querySelector('header a[role="link"], header a[href^="/"]');
+          if (authorEl) {
+            const href = authorEl.getAttribute('href') || '';
+            const matchHref = href.match(/^\/([A-Za-z0-9_.]+)/);
+            if (matchHref && !['p', 'reel', 'reels', 'explore', 'direct'].includes(matchHref[1].toLowerCase())) {
+              return matchHref[1].trim();
+            }
+          }
+
+          // 3. Fallback meta description
           const meta = document.querySelector('meta[property="og:description"]')?.getAttribute('content') ||
                        document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
-          const match = meta.match(/-\s*([A-Za-z0-9_.]+)\s+on\s+/i);
-          if (match) return match[1].trim();
-          const authorEl = document.querySelector('header a[role="link"], header a[href^="/"]');
-          return authorEl?.getAttribute('href')?.replace(/\//g, '').trim() || null;
+          const match = meta.match(/-\s*([A-Za-z0-9_.]+)\s+on\s+/i) || meta.match(/[-\s]+([A-Za-z0-9_.]+)$/i);
+          if (match && !['p', 'reel', 'reels', 'explore', 'direct'].includes(match[1].toLowerCase())) {
+            return match[1].trim();
+          }
+
+          // 4. Fallback og:title
+          const ogTitle = document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '';
+          const titleMatch = ogTitle.match(/^([A-Za-z0-9_.]+)\s+on\s+Instagram/i);
+          if (titleMatch && !['p', 'reel', 'reels', 'explore', 'direct'].includes(titleMatch[1].toLowerCase())) {
+            return titleMatch[1].trim();
+          }
+
+          return null;
         });
 
         if (creator && creator !== 'p' && creator !== 'reel') {
@@ -402,7 +431,7 @@ async function scrapeReelStats(reelUrlOrShortcode, options = {}) {
           await page.goto(`https://www.instagram.com/${creator}/reels/`, { waitUntil: 'domcontentloaded' });
           await page.waitForSelector('a[href*="/reel/"]', { timeout: 3500 }).catch(() => {});
 
-          const gridItem = await page.evaluate((code) => {
+          let gridItem = await page.evaluate((code) => {
             const links = Array.from(document.querySelectorAll('a[href*="/reel/"]'));
             for (const link of links) {
               if (link.getAttribute('href')?.includes(code)) {
@@ -414,6 +443,27 @@ async function scrapeReelStats(reelUrlOrShortcode, options = {}) {
             }
             return null;
           }, shortcode);
+
+          // If not in the initial 12 reels, scroll down to load older reels
+          if (!gridItem) {
+            for (let scroll = 0; scroll < 4; scroll++) {
+              await page.evaluate(() => window.scrollBy(0, 1800));
+              await new Promise(r => setTimeout(r, 1200));
+              gridItem = await page.evaluate((code) => {
+                const links = Array.from(document.querySelectorAll('a[href*="/reel/"]'));
+                for (const link of links) {
+                  if (link.getAttribute('href')?.includes(code)) {
+                    return {
+                      rawViews: link.innerText?.trim(),
+                      spans: Array.from(link.querySelectorAll('span')).map((s) => s.innerText.trim()),
+                    };
+                  }
+                }
+                return null;
+              }, shortcode);
+              if (gridItem) break;
+            }
+          }
 
           if (gridItem?.rawViews) {
             const parsedViews = parseCount(gridItem.rawViews);

@@ -41,8 +41,11 @@ async function initBrowser(options = {}) {
 
   logger.debug(`Launching browser (headless: ${cfg.headless})...`);
 
+  const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH || (process.platform === 'linux' ? '/usr/bin/chromium' : undefined);
+
   const browser = await puppeteer.launch({
     headless: cfg.headless ? 'new' : false,
+    executablePath,
     args,
     defaultViewport: cfg.defaultViewport,
   });

@@ -9,9 +9,12 @@ puppeteer.use(StealthPlugin());
  */
 async function scrapeTiktokVideoStats(videoUrl) {
   let browser = null;
+  const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH || (process.platform === 'linux' ? '/usr/bin/chromium' : undefined);
+
   try {
     browser = await puppeteer.launch({
       headless: 'new', // new headless mode
+      executablePath,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
