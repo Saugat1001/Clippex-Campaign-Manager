@@ -2,7 +2,7 @@ import os
 import asyncio
 import re
 from typing import Optional
-from .base import ViewFetcher, ViewResult, ViewNotFound, ViewUnavailable
+from .base import ViewFetcher, ViewResult, ViewNotFound, ViewUnavailable, SCRAPER_SEMAPHORE
 
 class InstagramViewFetcher(ViewFetcher):
     def __init__(self):
@@ -17,14 +17,15 @@ class InstagramViewFetcher(ViewFetcher):
             raise ViewUnavailable("Instagram scraper script not found.")
 
         try:
-            # Run the node scraper script independently
-            process = await asyncio.create_subprocess_exec(
-                "node", "test.js", url,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                cwd=self.cwd
-            )
-            stdout, stderr = await process.communicate()
+            # Enforce single Chromium concurrency to keep memory well under 512MB
+            async with SCRAPER_SEMAPHORE:
+                process = await asyncio.create_subprocess_exec(
+                    "node", "test.js", url,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                    cwd=self.cwd
+                )
+                stdout, stderr = await process.communicate()
             
             if process.returncode != 0:
                 raise ViewUnavailable(f"Scraper failed: {stderr.decode()}")

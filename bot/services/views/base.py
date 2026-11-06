@@ -1,5 +1,10 @@
+import asyncio
 from dataclasses import dataclass
 from typing import Protocol, Optional
+
+# Global concurrency lock: Ensures at most ONE headless Chromium scraper runs at any time,
+# preventing memory spikes from exceeding Render's 512MB RAM ceiling.
+SCRAPER_SEMAPHORE = asyncio.Semaphore(1)
 
 class ViewNotFound(Exception):
     """Video is deleted, private, or region-locked. Do not retry soon."""

@@ -15,14 +15,37 @@ async function scrapeTiktokVideoStats(videoUrl) {
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--no-zygote',
+        '--single-process',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-default-apps',
+        '--disable-sync',
+        '--mute-audio',
+        '--no-first-run',
+        '--disable-accelerated-2d-canvas',
         '--disable-infobars',
         '--window-position=0,0',
-        '--ignore-certifcate-errors',
-        '--ignore-certifcate-errors-spki-list',
+        '--ignore-certificate-errors',
+        '--ignore-certificate-errors-spki-list',
+        '--js-flags=--max-old-space-size=128'
       ]
     });
 
     const page = await browser.newPage();
+    
+    // Abort media, images, stylesheets, and fonts to save memory (<50MB RAM) and speed up execution
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      const type = req.resourceType();
+      if (['image', 'media', 'font', 'stylesheet'].includes(type)) {
+        req.abort();
+      } else {
+        req.continue();
+      }
+    });
     
     // Set common headers to mimic a real user
     await page.setExtraHTTPHeaders({

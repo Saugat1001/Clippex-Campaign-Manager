@@ -2,7 +2,7 @@ import os
 import asyncio
 import re
 from typing import Optional
-from .base import ViewFetcher, ViewResult, ViewNotFound, ViewUnavailable
+from .base import ViewFetcher, ViewResult, ViewNotFound, ViewUnavailable, SCRAPER_SEMAPHORE
 
 class TikTokViewFetcher(ViewFetcher):
     def __init__(self):
@@ -17,21 +17,22 @@ class TikTokViewFetcher(ViewFetcher):
             raise ViewUnavailable("TikTok scraper script not found.")
 
         try:
-            # Run the node scraper script independently
-            process = await asyncio.create_subprocess_exec(
-                "node", "test.js", url,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                cwd=self.cwd
-            )
-            try:
-                stdout, stderr = await process.communicate()
-            except asyncio.CancelledError:
+            # Enforce single Chromium concurrency to keep memory well under 512MB
+            async with SCRAPER_SEMAPHORE:
+                process = await asyncio.create_subprocess_exec(
+                    "node", "test.js", url,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                    cwd=self.cwd
+                )
                 try:
-                    process.terminate()
-                except ProcessLookupError:
-                    pass
-                raise
+                    stdout, stderr = await process.communicate()
+                except asyncio.CancelledError:
+                    try:
+                        process.terminate()
+                    except ProcessLookupError:
+                        pass
+                    raise
             
             
             if process.returncode != 0:
