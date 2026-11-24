@@ -27,6 +27,7 @@ export const authOptions: NextAuthOptions = {
     DiscordProvider({
       clientId,
       clientSecret,
+      issuer: "https://discord.com",
       authorization: { params: { scope: 'identify guilds' } },
       client: {
         token_endpoint_auth_method: 'client_secret_post',
