@@ -251,9 +251,17 @@ class AdminCog(commands.Cog):
     @app_commands.describe(
         status="Filter by status (accepted, pending, rejected)",
         format="Export file format (CSV, XLSX, PDF)",
-        min_views="Only export clips with at least this many views (e.g. 10000)"
+        min_views="Only export clips with at least this many views (e.g. 10000)",
+        season="Season number to export (e.g. 1, 2). Leave empty for all seasons."
     )
-    async def export(self, interaction: discord.Interaction, status: str = None, format: app_commands.Choice[str] = None, min_views: int = None):
+    async def export(
+        self, 
+        interaction: discord.Interaction, 
+        status: str = None, 
+        format: app_commands.Choice[str] = None, 
+        min_views: int = None,
+        season: int = None
+    ):
         await interaction.response.defer(ephemeral=True)
         
         format_val = format.value if format else "csv"
@@ -268,21 +276,32 @@ class AdminCog(commands.Cog):
             conds.append(f"current_views >= ${len(args)}")
             
         async with db.pool.acquire() as conn:
+            if season is not None:
+                gs = await conn.fetchrow("SELECT current_season FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+                current_season = gs['current_season'] if gs and gs['current_season'] else 1
+                if season < 1 or season > current_season:
+                    await interaction.followup.send(f"❌ Invalid season. Please enter a season between 1 and {current_season}.")
+                    return
+                args.append(season)
+                conds.append(f"COALESCE(season, 1) = ${len(args)}")
+                
             rows = await conn.fetch(f"SELECT * FROM submissions WHERE {' AND '.join(conds)} ORDER BY created_at DESC", *args)
             
         if not rows:
-            await interaction.followup.send("No data to export.")
+            msg = f"No data to export for Season {season}." if season is not None else "No data to export."
+            await interaction.followup.send(msg)
             return
             
+        season_str = f"_season{season}" if season is not None else ""
+        date_str = datetime.now().strftime('%Y%m%d')
+        filename = f"export_{interaction.guild_id}{season_str}_{date_str}.{format_val}"
+        
         if format_val == 'csv':
             file_data = generate_csv(rows)
-            filename = f"export_{interaction.guild_id}_{datetime.now().strftime('%Y%m%d')}.csv"
         elif format_val == 'xlsx':
             file_data = generate_xlsx(rows)
-            filename = f"export_{interaction.guild_id}_{datetime.now().strftime('%Y%m%d')}.xlsx"
         else:
             file_data = generate_pdf(rows)
-            filename = f"export_{interaction.guild_id}_{datetime.now().strftime('%Y%m%d')}.pdf"
             
         file = discord.File(fp=file_data, filename=filename)
         await interaction.followup.send(file=file)

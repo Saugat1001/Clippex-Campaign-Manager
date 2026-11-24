@@ -4,10 +4,11 @@ import csv
 def generate_csv(records: list) -> io.BytesIO:
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "Submitted At", "Clipper ID", "Clipper Name", "Platform", "URL", "Status", "Reviewed By", "Reviewed At", "Reject Reason", "Views at Submit", "Views at Accept", "Current Views", "Views Updated At", "Views Status"])
+    writer.writerow(["ID", "Season", "Submitted At", "Clipper ID", "Clipper Name", "Platform", "URL", "Status", "Reviewed By", "Reviewed At", "Reject Reason", "Views at Submit", "Views at Accept", "Current Views", "Views Updated At", "Views Status"])
     for r in records:
         writer.writerow([
             r['id'],
+            r.get('season') or 1,
             r['created_at'].isoformat() if r['created_at'] else '',
             r['user_id'],
             r['user_name'] or '',
@@ -31,12 +32,13 @@ def generate_xlsx(records: list) -> io.BytesIO:
     ws = wb.active
     ws.title = "Submissions"
     
-    headers = ["ID", "Submitted At", "Clipper ID", "Clipper Name", "Platform", "URL", "Status", "Reviewed By", "Reviewed At", "Reject Reason", "Views at Submit", "Views at Accept", "Current Views", "Views Updated At", "Views Status"]
+    headers = ["ID", "Season", "Submitted At", "Clipper ID", "Clipper Name", "Platform", "URL", "Status", "Reviewed By", "Reviewed At", "Reject Reason", "Views at Submit", "Views at Accept", "Current Views", "Views Updated At", "Views Status"]
     ws.append(headers)
     
     for r in records:
         ws.append([
             r['id'],
+            r.get('season') or 1,
             r['created_at'].replace(tzinfo=None) if r['created_at'] else None,
             str(r['user_id']),
             r['user_name'] or '',
@@ -66,7 +68,7 @@ def generate_pdf(records: list) -> io.BytesIO:
     output = io.BytesIO()
     doc = SimpleDocTemplate(output, pagesize=landscape(letter))
     
-    headers = ["ID", "Date", "Clipper", "Platform", "URL", "Status", "Views", "Reason"]
+    headers = ["ID", "Season", "Date", "Clipper", "Platform", "URL", "Status", "Views", "Reason"]
     data = [headers]
     
     for r in records:
@@ -78,6 +80,7 @@ def generate_pdf(records: list) -> io.BytesIO:
             
         data.append([
             str(r['id']),
+            f"S{r.get('season') or 1}",
             r['created_at'].strftime('%Y-%m-%d') if r['created_at'] else '',
             (r['user_name'] or str(r['user_id']))[:15],
             r['platform'],
