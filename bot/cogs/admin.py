@@ -416,6 +416,188 @@ class AdminCog(commands.Cog):
                     return
             await interaction.followup.send(f"❌ Could not DM <@{sub['user_id']}>. They may have DMs disabled.", ephemeral=True)
 
+    async def _sync_budget_channel(self, guild: discord.Guild):
+        """Silently sync and refresh the budget voice channel if configured."""
+        try:
+            async with db.pool.acquire() as conn:
+                gs = await conn.fetchrow("""
+                    SELECT budget_limit, budget_cpm, budget_currency, budget_channel_id, budget_finished, current_season, min_views_threshold
+                    FROM guild_settings WHERE guild_id = $1
+                """, guild.id)
+                if not gs or not gs['budget_channel_id'] or not gs['budget_limit'] or not gs['budget_cpm']:
+                    return
+
+                season = gs['current_season'] or 1
+                threshold = gs['min_views_threshold'] or 0
+                row = await conn.fetchrow("""
+                    SELECT SUM(current_views) as total_views 
+                    FROM submissions 
+                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
+                      AND ($3 <= 0 OR current_views >= $3)
+                """, guild.id, season, threshold)
+                total_views = float(row['total_views']) if row and row['total_views'] else 0.0
+
+                limit = float(gs['budget_limit'])
+                cpm = float(gs['budget_cpm'])
+                curr = gs['budget_currency'] or "$"
+                spent = (total_views / 1000.0) * cpm
+
+                if spent < limit:
+                    if gs.get('budget_finished', False):
+                        await conn.execute("UPDATE guild_settings SET budget_finished = false WHERE guild_id = $1", guild.id)
+                else:
+                    spent = limit
+
+            channel = guild.get_channel(gs['budget_channel_id'])
+            if not channel:
+                try:
+                    channel = await self.bot.fetch_channel(gs['budget_channel_id'])
+                except Exception:
+                    channel = None
+
+            if channel:
+                new_name = f"💰 Budget ({curr}) : {spent:,.0f} / {limit:,.0f}"
+                try:
+                    await channel.edit(name=new_name)
+                except Exception as e:
+                    log.warning(f"Failed to update budget channel in {guild.name}: {e}")
+        except Exception as e:
+            log.warning(f"Error in _sync_budget_channel for guild {guild.id}: {e}")
+
+    @app_commands.command(name="reject_clip", description="[Admin] Reject an accepted or pending clip and deduct its views from campaign.")
+    @app_commands.describe(
+        submission_id="The ID of the submission to reject",
+        reason="Reason for rejecting the clip",
+        notify="Whether to send a DM notification to the clipper (default: True)"
+    )
+    @app_commands.default_permissions(manage_guild=True)
+    async def reject_clip(self, interaction: discord.Interaction, submission_id: int, reason: str = "Rejected by admin", notify: bool = True):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
+            return
+
+        async with db.pool.acquire() as conn:
+            sub = await conn.fetchrow(
+                "SELECT id, user_id, user_name, url, platform, status, current_views FROM submissions WHERE id = $1 AND guild_id = $2",
+                submission_id, interaction.guild_id
+            )
+            if not sub:
+                await interaction.followup.send(f"❌ Submission #{submission_id} not found in this server.", ephemeral=True)
+                return
+
+            prev_status = sub['status']
+            if prev_status == 'rejected':
+                await interaction.followup.send(f"⚠️ Submission #{submission_id} is already marked as rejected.", ephemeral=True)
+                return
+
+            await conn.execute("""
+                UPDATE submissions 
+                SET status = 'rejected', reject_reason = $1, reviewed_by = $2, reviewed_at = now(), updated_at = now()
+                WHERE id = $3 AND guild_id = $4
+            """, reason, interaction.user.id, submission_id, interaction.guild_id)
+
+            await conn.execute("""
+                INSERT INTO audit_log (guild_id, actor_id, action, submission_id, details)
+                VALUES ($1, $2, 'rejected', $3, $4)
+            """, interaction.guild_id, interaction.user.id, submission_id, f'{{"reason": "{reason}", "previous_status": "{prev_status}"}}')
+
+        # Recalculate budget if it was previously accepted
+        if prev_status == 'accepted':
+            await self._sync_budget_channel(interaction.guild)
+
+        # Notify clipper
+        dm_status = "Not notified"
+        if notify:
+            try:
+                clipper = await interaction.client.fetch_user(sub['user_id'])
+                await clipper.send(
+                    f"❌ Your {sub['platform'].title()} clip submission (#{submission_id}) in **{interaction.guild.name}** was rejected by an admin.\n\n"
+                    f"**Reason:** {reason}\n"
+                    f"**Clip:** {sub['url']}"
+                )
+                dm_status = "Clipper notified via DM"
+            except discord.Forbidden:
+                # Try sending to stats_channel if DMs are closed
+                async with db.pool.acquire() as conn:
+                    gs = await conn.fetchrow("SELECT stats_channel_id FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+                if gs and gs['stats_channel_id']:
+                    stats_ch = interaction.guild.get_channel(gs['stats_channel_id'])
+                    if stats_ch:
+                        embed_notify = discord.Embed(
+                            title="❌ Clip Submission Rejected",
+                            description=f"<@{sub['user_id']}> your clip submission (#{submission_id}) was rejected by an admin.\n\n**Reason:** {reason}\n**Link:** {sub['url']}",
+                            color=discord.Color.red()
+                        )
+                        try:
+                            await stats_ch.send(content=f"<@{sub['user_id']}>", embed=embed_notify)
+                            dm_status = f"DMs closed; posted to {stats_ch.mention}"
+                        except Exception:
+                            dm_status = "Failed to deliver (DMs closed)"
+                else:
+                    dm_status = "Failed to deliver (DMs closed)"
+            except Exception:
+                dm_status = "Failed to deliver notification"
+
+        views_info = f"{sub['current_views']:,} views" if sub.get('current_views') is not None else "0 views"
+        await interaction.followup.send(
+            f"✅ **Submission #{submission_id} Rejected**\n"
+            f"• **Platform**: {sub['platform'].title()}\n"
+            f"• **Clipper**: <@{sub['user_id']}> ({sub['user_name']})\n"
+            f"• **Previous Status**: `{prev_status}`\n"
+            f"• **Reason**: {reason}\n"
+            f"• **Impact**: {views_info} excluded from budget & view updates.\n"
+            f"• **Notification**: {dm_status}",
+            ephemeral=True
+        )
+
+    @app_commands.command(name="reset_clip_to_pending", description="[Admin] Reset a submission back to pending status for re-review.")
+    @app_commands.describe(submission_id="The ID of the submission to reset to pending")
+    @app_commands.default_permissions(manage_guild=True)
+    async def reset_clip_to_pending(self, interaction: discord.Interaction, submission_id: int):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
+            return
+
+        async with db.pool.acquire() as conn:
+            sub = await conn.fetchrow(
+                "SELECT id, user_id, user_name, url, platform, status, current_views FROM submissions WHERE id = $1 AND guild_id = $2",
+                submission_id, interaction.guild_id
+            )
+            if not sub:
+                await interaction.followup.send(f"❌ Submission #{submission_id} not found in this server.", ephemeral=True)
+                return
+
+            prev_status = sub['status']
+            if prev_status == 'pending':
+                await interaction.followup.send(f"⚠️ Submission #{submission_id} is already pending.", ephemeral=True)
+                return
+
+            await conn.execute("""
+                UPDATE submissions 
+                SET status = 'pending', reject_reason = NULL, reviewed_by = NULL, reviewed_at = NULL, updated_at = now()
+                WHERE id = $1 AND guild_id = $2
+            """, submission_id, interaction.guild_id)
+
+            await conn.execute("""
+                INSERT INTO audit_log (guild_id, actor_id, action, submission_id, details)
+                VALUES ($1, $2, 'reset_to_pending', $3, $4)
+            """, interaction.guild_id, interaction.user.id, submission_id, f'{{"previous_status": "{prev_status}"}}')
+
+        # If it was accepted before, deduct views from budget tracker
+        if prev_status == 'accepted':
+            await self._sync_budget_channel(interaction.guild)
+
+        await interaction.followup.send(
+            f"✅ **Submission #{submission_id} Reset to Pending**\n"
+            f"• **Platform**: {sub['platform'].title()}\n"
+            f"• **Clipper**: <@{sub['user_id']}> ({sub['user_name']})\n"
+            f"• **Previous Status**: `{prev_status}`\n"
+            f"• **Now**: Marked as `pending` (can be reviewed with `/review` or admin commands).",
+            ephemeral=True
+        )
+
     @app_commands.command(name="review", description="Review all pending submissions for a specific user.")
     @app_commands.describe(user="The user whose submissions to review")
     async def review_user(self, interaction: discord.Interaction, user: discord.Member):
