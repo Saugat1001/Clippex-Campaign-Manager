@@ -5,6 +5,7 @@ from bot.db import db
 from bot.config import SUPER_ADMIN_IDS
 from bot.views.pagination import PaginationView
 from bot.services.export import generate_csv, generate_xlsx, generate_pdf
+from bot.views.manage_videos_view import ManageVideosView
 import logging
 import re
 from datetime import datetime, timezone
@@ -597,6 +598,74 @@ class AdminCog(commands.Cog):
             f"• **Now**: Marked as `pending` (can be reviewed with `/review` or admin commands).",
             ephemeral=True
         )
+
+    @app_commands.command(name="videos", description="[Admin] Interactive video manager: browse clips and Accept, Reject, or Set Pending.")
+    @app_commands.describe(
+        user="Filter videos by a specific clipper (optional)",
+        status="Filter by status (all, accepted, pending, rejected)",
+        season="Filter by season number (optional)"
+    )
+    @app_commands.choices(
+        status=[
+            app_commands.Choice(name="All Statuses", value="all"),
+            app_commands.Choice(name="Pending", value="pending"),
+            app_commands.Choice(name="Accepted", value="accepted"),
+            app_commands.Choice(name="Rejected", value="rejected"),
+        ]
+    )
+    @app_commands.default_permissions(manage_guild=True)
+    async def videos(
+        self, 
+        interaction: discord.Interaction, 
+        user: discord.Member = None, 
+        status: app_commands.Choice[str] = None,
+        season: int = None
+    ):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can manage clips.", ephemeral=True)
+            return
+
+        conds = ["guild_id = $1"]
+        args = [interaction.guild_id]
+
+        if user:
+            args.append(user.id)
+            conds.append(f"user_id = ${len(args)}")
+
+        status_val = status.value if status else "all"
+        if status_val != "all":
+            args.append(status_val)
+            conds.append(f"status = ${len(args)}")
+
+        if season is not None:
+            if season < 1:
+                await interaction.followup.send("❌ Season must be 1 or higher.", ephemeral=True)
+                return
+            args.append(season)
+            conds.append(f"COALESCE(season, 1) = ${len(args)}")
+
+        async with db.pool.acquire() as conn:
+            rows = await conn.fetch(f"""
+                SELECT id, user_id, user_name, platform, url, status, 
+                       current_views, views_at_submit, views_at_accept, 
+                       season, reject_reason, reviewed_by, reviewed_at, created_at
+                FROM submissions 
+                WHERE {' AND '.join(conds)}
+                ORDER BY id DESC
+                LIMIT 300
+            """, *args)
+
+        if not rows:
+            filter_msg = f" for **{user.display_name}**" if user else ""
+            if status_val != "all":
+                filter_msg += f" with status `{status_val}`"
+            await interaction.followup.send(f"❌ No submissions found{filter_msg}.", ephemeral=True)
+            return
+
+        view = ManageVideosView(rows, self)
+        embed = view.get_current_embed()
+        await interaction.followup.send(embed=embed, view=view, ephemeral=True)
 
     @app_commands.command(name="review", description="Review all pending submissions for a specific user.")
     @app_commands.describe(user="The user whose submissions to review")
