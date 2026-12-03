@@ -20,6 +20,7 @@ export async function syncGuildBudget(guildId: bigint) {
         budget_finished: true,
         current_season: true,
         min_views_threshold: true,
+        min_total_views_threshold: true,
       }
     });
 
@@ -29,14 +30,23 @@ export async function syncGuildBudget(guildId: bigint) {
 
     const currentSeason = gs.current_season ?? 1;
     const threshold = Number(gs.min_views_threshold ?? 0);
+    const totalThreshold = Number(gs.min_total_views_threshold ?? 0);
 
     const rows = await prisma.$queryRaw<Array<{ total_views: bigint | null }>>`
-      SELECT SUM(current_views) as total_views
-      FROM submissions
-      WHERE guild_id = ${guildId}
-        AND status = 'accepted'
-        AND COALESCE(season, 1) = ${currentSeason}
-        AND (${threshold} <= 0 OR current_views >= ${threshold})
+      WITH per_clipper AS (
+        SELECT
+          user_id,
+          COALESCE(SUM(CASE WHEN ${threshold} <= 0 OR current_views >= ${threshold} THEN current_views ELSE 0 END), 0) AS clip_eligible_views
+        FROM submissions
+        WHERE guild_id = ${guildId}
+          AND status = 'accepted'
+          AND COALESCE(season, 1) = ${currentSeason}
+        GROUP BY user_id
+      )
+      SELECT COALESCE(SUM(clip_eligible_views), 0)::bigint AS total_views
+      FROM per_clipper
+      WHERE clip_eligible_views > 0
+        AND (${totalThreshold} <= 0 OR clip_eligible_views >= ${totalThreshold})
     `;
 
     const totalViews = Number(rows[0]?.total_views || 0);

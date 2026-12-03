@@ -28,8 +28,9 @@ model guild_settings {
   budget_currency      String?   @default("$")
   budget_channel_id    BigInt?
   budget_finished      Boolean?  @default(false)
-  current_season       Int       @default(1)
-  min_views_threshold  BigInt?   @default(0)
+  current_season            Int       @default(1)
+  min_views_threshold       BigInt?   @default(0)
+  min_total_views_threshold BigInt?   @default(0)
 }
 
 model submissions {

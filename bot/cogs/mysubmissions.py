@@ -192,7 +192,7 @@ class MySubmissionsCog(commands.Cog):
             return
         
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT current_season, min_views_threshold, min_total_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             current_season = gs['current_season'] if gs and gs['current_season'] else 1
             if season is not None:
                 if season < 1 or season > current_season:
@@ -203,46 +203,42 @@ class MySubmissionsCog(commands.Cog):
                 target_season = current_season
 
             threshold = gs['min_views_threshold'] or 0 if gs else 0
+            total_threshold = gs.get('min_total_views_threshold') or 0 if gs else 0
 
-            if threshold > 0:
-                rows = await conn.fetch("""
-                    SELECT 
-                        user_id,
-                        MAX(user_name) as display_name,
-                        COUNT(CASE WHEN current_views >= $3 THEN 1 END) as qualifying_clips,
-                        COUNT(*) as total_clips,
-                        SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) as qualifying_views,
-                        SUM(current_views) as total_views
-                    FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
-                    GROUP BY user_id
-                    HAVING SUM(CASE WHEN current_views >= $3 THEN current_views ELSE 0 END) > 0
-                    ORDER BY qualifying_views DESC NULLS LAST
-                    LIMIT 10
-                """, interaction.guild_id, target_season, threshold)
-            else:
-                rows = await conn.fetch("""
-                    SELECT 
-                        user_id,
-                        MAX(user_name) as display_name,
-                        COUNT(*) as total_clips,
-                        SUM(current_views) as total_views
-                    FROM submissions
-                    WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
-                    GROUP BY user_id
-                    ORDER BY total_views DESC NULLS LAST
-                    LIMIT 10
-                """, interaction.guild_id, target_season)
+            rows = await conn.fetch("""
+                SELECT 
+                    user_id,
+                    MAX(user_name) as display_name,
+                    COUNT(CASE WHEN $3 <= 0 OR current_views >= $3 THEN 1 END) as qualifying_clips,
+                    COUNT(*) as total_clips,
+                    COALESCE(SUM(CASE WHEN $3 <= 0 OR current_views >= $3 THEN current_views ELSE 0 END), 0) as qualifying_views,
+                    COALESCE(SUM(current_views), 0) as total_views
+                FROM submissions
+                WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
+                GROUP BY user_id
+                HAVING ($3 <= 0 OR COALESCE(SUM(CASE WHEN $3 <= 0 OR current_views >= $3 THEN current_views ELSE 0 END), 0) > 0)
+                   AND ($4 <= 0 OR COALESCE(SUM(CASE WHEN $3 <= 0 OR current_views >= $3 THEN current_views ELSE 0 END), 0) >= $4)
+                ORDER BY qualifying_views DESC NULLS LAST
+                LIMIT 10
+            """, interaction.guild_id, target_season, threshold, total_threshold)
             
         if not rows:
-            if threshold > 0:
+            if total_threshold > 0 and threshold > 0:
+                await interaction.followup.send(f"No clippers have reached **{threshold:,}+ views/clip** and **{total_threshold:,}+ total views** for Season {target_season} yet! 🚀")
+            elif total_threshold > 0:
+                await interaction.followup.send(f"No clippers have reached **{total_threshold:,}+ total views** for Season {target_season} yet! 🚀")
+            elif threshold > 0:
                 await interaction.followup.send(f"No clippers have reached the **{threshold:,}+ views** threshold for Season {target_season} yet! 🚀")
             else:
                 await interaction.followup.send(f"No accepted clips found for Season {target_season}! 🚀")
             return
             
         title = f"🏆 View Leaderboard (Season {target_season}) 🏆"
-        if threshold > 0:
+        if threshold > 0 and total_threshold > 0:
+            desc = f"Top 10 clippers with **≥ {total_threshold:,} total views** (from clips ≥ {threshold:,} views)!"
+        elif total_threshold > 0:
+            desc = f"Top 10 clippers who have reached **≥ {total_threshold:,} total views** in Season {target_season}!"
+        elif threshold > 0:
             desc = f"Top 10 clippers ranked strictly by qualifying views (**≥ {threshold:,} views** per clip)!"
         else:
             desc = f"The top 10 clippers with the most views in Season {target_season}!"
@@ -280,7 +276,7 @@ class MySubmissionsCog(commands.Cog):
         await interaction.response.defer(ephemeral=True)
 
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT current_season, min_views_threshold, min_total_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             current_season = gs['current_season'] if gs and gs['current_season'] else 1
             if season is not None:
                 if season < 1 or season > current_season:
@@ -291,20 +287,22 @@ class MySubmissionsCog(commands.Cog):
                 target_season = current_season
 
             threshold = gs['min_views_threshold'] or 0 if gs else 0
+            total_threshold = gs.get('min_total_views_threshold') or 0 if gs else 0
 
             row = await conn.fetchrow("""
                 WITH user_stats AS (
                     SELECT 
                         user_id,
                         MAX(user_name) as display_name,
-                        SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END) as score,
-                        SUM(current_views) as total_views,
+                        COALESCE(SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END), 0) as score,
+                        COALESCE(SUM(current_views), 0) as total_views,
                         COUNT(CASE WHEN $4 <= 0 OR current_views >= $4 THEN 1 END) as qualifying_clips,
                         COUNT(*) as total_clips
                     FROM submissions
                     WHERE guild_id = $1 AND status = 'accepted' AND COALESCE(season, 1) = $2
                     GROUP BY user_id
-                    HAVING SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END) > 0 OR $4 <= 0
+                    HAVING (COALESCE(SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END), 0) > 0 OR $4 <= 0)
+                       AND ($5 <= 0 OR COALESCE(SUM(CASE WHEN $4 <= 0 OR current_views >= $4 THEN current_views ELSE 0 END), 0) >= $5)
                 ),
                 ranked_users AS (
                     SELECT 
@@ -318,10 +316,12 @@ class MySubmissionsCog(commands.Cog):
                     FROM user_stats
                 )
                 SELECT * FROM ranked_users WHERE user_id = $3
-            """, interaction.guild_id, target_season, interaction.user.id, threshold)
+            """, interaction.guild_id, target_season, interaction.user.id, threshold, total_threshold)
 
         if not row:
-            if threshold > 0:
+            if total_threshold > 0:
+                await interaction.followup.send(f"You haven't reached the **{total_threshold:,}+ total qualifying views** requirement in Season {target_season} yet! Use `/myearnings` to track your progress! 🎬")
+            elif threshold > 0:
                 await interaction.followup.send(f"You don't have any accepted clips reaching the **{threshold:,}+ views** threshold in Season {target_season} yet! Keep clipping! 🎬")
             else:
                 await interaction.followup.send(f"You don't have any accepted clips in Season {target_season} yet! Keep clipping! 🎬")
@@ -357,7 +357,7 @@ class MySubmissionsCog(commands.Cog):
 
         async with db.pool.acquire() as conn:
             gs = await conn.fetchrow("""
-                SELECT budget_cpm, budget_currency, current_season, min_views_threshold, budget_limit
+                SELECT budget_cpm, budget_currency, current_season, min_views_threshold, min_total_views_threshold, budget_limit
                 FROM guild_settings WHERE guild_id = $1
             """, interaction.guild_id)
             
@@ -371,6 +371,7 @@ class MySubmissionsCog(commands.Cog):
                 target_season = current_season
 
             threshold = gs['min_views_threshold'] or 0 if gs else 0
+            total_threshold = gs.get('min_total_views_threshold') or 0 if gs else 0
             cpm = float(gs['budget_cpm'] or 0) if gs else 0.0
             curr = gs['budget_currency'] or "$" if gs else "$"
 
@@ -403,7 +404,8 @@ class MySubmissionsCog(commands.Cog):
 
         qualifying_views = sum((c['current_views'] or 0) for c in qualifying_clips)
         total_accepted_views = sum((c['current_views'] or 0) for c in accepted_clips)
-        earnings = (qualifying_views / 1000.0) * cpm if cpm > 0 else 0.0
+        meets_total_req = (total_threshold <= 0 or qualifying_views >= total_threshold)
+        earnings = (qualifying_views / 1000.0) * cpm if (cpm > 0 and meets_total_req) else 0.0
 
         embed = discord.Embed(
             title=f"💰 Your Campaign Earnings (Season {target_season})",
@@ -412,15 +414,31 @@ class MySubmissionsCog(commands.Cog):
 
         # Estimated Payout
         if cpm > 0:
-            embed.add_field(
-                name="💵 Total Estimated Payout",
-                value=(
-                    f"**{curr}{earnings:,.2f}**\n"
-                    f"• **{qualifying_views:,}** qualifying views @ {curr}{cpm:,.2f}/1K CPM\n"
-                    f"• **{len(qualifying_clips)}** of {len(accepted_clips)} accepted clips qualify"
-                ),
-                inline=False
-            )
+            if meets_total_req:
+                embed.add_field(
+                    name="💵 Total Estimated Payout",
+                    value=(
+                        f"**{curr}{earnings:,.2f}**\n"
+                        f"• **{qualifying_views:,}** qualifying views @ {curr}{cpm:,.2f}/1K CPM\n"
+                        f"• **{len(qualifying_clips)}** of {len(accepted_clips)} accepted clips qualify"
+                    ),
+                    inline=False
+                )
+            else:
+                potential = (qualifying_views / 1000.0) * cpm
+                needed_total = total_threshold - qualifying_views
+                pct_total = min(100.0, (qualifying_views / total_threshold) * 100) if total_threshold > 0 else 0
+                filled_t = int(pct_total / 10)
+                bar_t = f"[{'█' * filled_t}{'░' * (10 - filled_t)}]"
+                embed.add_field(
+                    name="🔒 Payout Locked Until Minimum Total Views Reached",
+                    value=(
+                        f"**Eligible Payout Right Now:** `{curr}0.00` *(would unlock {curr}{potential:,.2f})*\n"
+                        f"• `{bar_t}` **{qualifying_views:,} / {total_threshold:,}** qualifying views\n"
+                        f"• Need **{needed_total:,}** more views to unlock campaign payout!"
+                    ),
+                    inline=False
+                )
         else:
             embed.add_field(
                 name="👀 Qualifying Views",

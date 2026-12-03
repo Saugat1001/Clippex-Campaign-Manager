@@ -70,6 +70,7 @@ class HelpCog(commands.Cog):
             admin_cmds2 = (
                 "**/set_budget** - Set a campaign budget & live tracker channel.\n"
                 "**/set_min_views** - Set minimum view threshold for video payout.\n"
+                "**/set_min_total_view** - Set min total views per clipper for payout & budget.\n"
                 "**/filter_views** - Breakdown views, budget & clippers by view threshold.\n"
                 "**/update_budget** - Manually recalculate the budget channel.\n"
                 "**/stop_budget** - Declare the budget finished and stop counting views.\n"
@@ -77,7 +78,11 @@ class HelpCog(commands.Cog):
                 "**/payouts** - Export campaign payroll spreadsheet with earnings & payment accounts.\n"
                 "**/payment list** - List all users' payment methods (masked).\n"
                 "**/payment view** - View a specific user's full unmasked payment details.\n"
-                "**/payment export** - Export all payment methods to Excel via DM.\n"
+                "**/payment export** - Export all payment methods to Excel via DM."
+            )
+            embed.add_field(name="💰 Admin Commands (Budget & Payouts)", value=admin_cmds2, inline=False)
+
+            admin_cmds3 = (
                 "**/send** - Send a message to a channel as the bot.\n"
                 "**/stop** - Stop users from chatting in a specific channel.\n"
                 "**/allow** - Allow users to chat in a restricted channel again.\n"
@@ -87,7 +92,7 @@ class HelpCog(commands.Cog):
                 "**/impersonate** - Secretly send a message stealing someone's identity.\n"
                 "**/stalk** - Join VC and announce what a user is currently playing/doing."
             )
-            embed.add_field(name="🪄 Admin Commands (Fun & Utility)", value=admin_cmds2, inline=False)
+            embed.add_field(name="🪄 Admin Commands (Fun & Utility)", value=admin_cmds3, inline=False)
 
         embed.set_footer(text="Clippex Campaign Manager")
         await interaction.followup.send(embed=embed)

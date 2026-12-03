@@ -27,13 +27,14 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     return <LoginClient error={error || "unauthorized"} userId={userIdentifier} />
   }
 
-  // Fetch current season and threshold
+  // Fetch current season and thresholds
   const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
-    select: { current_season: true, min_views_threshold: true }
+    select: { current_season: true, min_views_threshold: true, min_total_views_threshold: true }
   })
   const currentSeason = guildSetting?.current_season || 1
   const minViewsThreshold = Number(guildSetting?.min_views_threshold || 0)
+  const minTotalViewsThreshold = Number(guildSetting?.min_total_views_threshold || 0)
   const isAllSeasons = params.season === 'all'
   const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
   const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
@@ -75,8 +76,11 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     }
   }
 
-  // Convert to array and sort strictly by score (qualifying threshold views)
-  const formattedClippers = Array.from(userStats.values()).sort((a, b) => b.score - a.score || b.rawViews - a.rawViews).slice(0, 50)
+  // Convert to array, filter by minTotalViewsThreshold if configured, and sort strictly by score
+  const formattedClippers = Array.from(userStats.values())
+    .filter(c => minTotalViewsThreshold <= 0 || c.score >= minTotalViewsThreshold)
+    .sort((a, b) => b.score - a.score || b.rawViews - a.rawViews)
+    .slice(0, 50)
 
   // Fetch Discord avatars for all clippers
   const clipperIds = formattedClippers.map(c => c.discordId)
@@ -91,5 +95,6 @@ export default async function ClippersPage({ searchParams }: { searchParams: Pro
     selectedSeason={selectedSeason}
     availableSeasons={availableSeasons}
     minViewsThreshold={minViewsThreshold}
+    minTotalViewsThreshold={minTotalViewsThreshold}
   />
 }

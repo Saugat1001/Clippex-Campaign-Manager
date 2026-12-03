@@ -91,9 +91,10 @@ class LevelingCog(commands.Cog):
 
         # Fetch stats
         async with db.pool.acquire() as conn:
-            gs = await conn.fetchrow("SELECT current_season, min_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
+            gs = await conn.fetchrow("SELECT current_season, min_views_threshold, min_total_views_threshold FROM guild_settings WHERE guild_id = $1", interaction.guild_id)
             season = gs['current_season'] if gs and gs['current_season'] else 1
             threshold = gs['min_views_threshold'] or 0 if gs else 0
+            total_threshold = gs.get('min_total_views_threshold') or 0 if gs else 0
 
             season_row = await conn.fetchrow("""
                 SELECT 
@@ -141,6 +142,15 @@ class LevelingCog(commands.Cog):
         else:
             embed.add_field(name=f"Season {season} Views", value=f"**{season_views:,}** ({season_clips} clips)", inline=True)
             embed.add_field(name="All-Time Views", value=f"{all_time_views:,} ({all_time_clips} clips)", inline=True)
+
+        if total_threshold > 0:
+            q_check = qualifying_views >= total_threshold
+            status_txt = "✅ Qualified for payout" if q_check else f"⏳ Need {total_threshold - qualifying_views:,} more qualifying views"
+            embed.add_field(
+                name=f"🏆 Campaign Minimum Total ({total_threshold:,} views)",
+                value=f"**{qualifying_views:,} / {total_threshold:,}** — {status_txt}",
+                inline=False,
+            )
         
         # Text progress bar
         filled = int((percentage / 100) * 15)
@@ -159,13 +169,14 @@ class LevelingCog(commands.Cog):
         """Periodically syncs rank roles for all clippers across all guilds."""
         async with db.pool.acquire() as conn:
             rows = await conn.fetch("""
-                SELECT s.guild_id, s.user_id, SUM(s.current_views) as total_views
+                SELECT s.guild_id, s.user_id, SUM(s.current_views) as total_views,
+                       COALESCE(gs.min_total_views_threshold, 0) as min_total_views_threshold
                 FROM submissions s
                 JOIN guild_settings gs ON s.guild_id = gs.guild_id
                 WHERE s.status = 'accepted' 
                   AND COALESCE(s.season, 1) = COALESCE(gs.current_season, 1)
                   AND (gs.min_views_threshold IS NULL OR gs.min_views_threshold <= 0 OR s.current_views >= gs.min_views_threshold)
-                GROUP BY s.guild_id, s.user_id
+                GROUP BY s.guild_id, s.user_id, gs.min_total_views_threshold
             """)
             
             guild_settings = await conn.fetch("""
@@ -182,10 +193,12 @@ class LevelingCog(commands.Cog):
         for row in rows:
             guild_id = row['guild_id']
             views = row['total_views'] or 0
+            min_total = row['min_total_views_threshold'] or 0
             
             if guild_id not in guild_totals:
                 guild_totals[guild_id] = 0
-            guild_totals[guild_id] += views
+            if min_total <= 0 or views >= min_total:
+                guild_totals[guild_id] += views
             
             guild = self.bot.get_guild(guild_id)
             if not guild:

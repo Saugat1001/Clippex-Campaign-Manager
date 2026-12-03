@@ -30,6 +30,7 @@ export interface DashboardProps {
   selectedSeason?: number | 'all';
   availableSeasons?: number[];
   minViewsThreshold?: number;
+  minTotalViewsThreshold?: number;
 }
 
 export default function DashboardClient({ 
@@ -44,7 +45,8 @@ export default function DashboardClient({
   currentSeason = 1,
   selectedSeason = 1,
   availableSeasons = [1],
-  minViewsThreshold = 0
+  minViewsThreshold = 0,
+  minTotalViewsThreshold = 0
 }: DashboardProps) {
   const router = useRouter();
   const [rejectModal, setRejectModal] = React.useState<{ isOpen: boolean; clipId: string | null }>({ isOpen: false, clipId: null });
@@ -297,17 +299,29 @@ export default function DashboardClient({
                 </span>
               </div>
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-1 gap-2 flex-wrap">
                   <h3 className="text-[#a1a1aa] text-sm font-medium tracking-wide">Total Campaign Views</h3>
-                  {minViewsThreshold > 0 && (
-                    <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold} Views
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {minViewsThreshold > 0 && (
+                      <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold}/clip
+                      </span>
+                    )}
+                    {minTotalViewsThreshold > 0 && (
+                      <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        ≥ {minTotalViewsThreshold >= 1000 ? `${(minTotalViewsThreshold / 1000).toFixed(0)}k` : minTotalViewsThreshold} total
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <p className="text-[2.75rem] font-semibold tracking-tight text-[#fafafa] leading-none">{totalCampaignViews}</p>
-                {minViewsThreshold > 0 && (
-                  <p className="text-xs text-[#71717a] mt-2">Only counting payout-eligible videos (≥ {minViewsThreshold.toLocaleString()} views)</p>
+                {(minViewsThreshold > 0 || minTotalViewsThreshold > 0) && (
+                  <p className="text-xs text-[#71717a] mt-2">
+                    {[
+                      minViewsThreshold > 0 ? `clips ≥ ${minViewsThreshold.toLocaleString()} views` : '',
+                      minTotalViewsThreshold > 0 ? `clippers ≥ ${minTotalViewsThreshold.toLocaleString()} total views` : ''
+                    ].filter(Boolean).join(' • ')}
+                  </p>
                 )}
               </div>
             </motion.div>

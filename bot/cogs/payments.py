@@ -281,13 +281,14 @@ class PaymentsCog(commands.GroupCog, group_name="payment"):
 async def generate_payout_manifest_file(guild_id: int, target_season: int):
     async with db.pool.acquire() as conn:
         gs = await conn.fetchrow("""
-            SELECT budget_cpm, budget_currency, current_season, min_views_threshold, guild_name
+            SELECT budget_cpm, budget_currency, current_season, min_views_threshold, min_total_views_threshold, guild_name
             FROM guild_settings WHERE guild_id = $1
         """, guild_id)
         
         cpm = float(gs['budget_cpm'] or 0) if gs else 0.0
         curr = gs['budget_currency'] or "$" if gs else "$"
         threshold = gs['min_views_threshold'] or 0 if gs else 0
+        total_threshold = gs.get('min_total_views_threshold') or 0 if gs else 0
         guild_name = gs['guild_name'] or "Campaign" if gs else "Campaign"
 
         rows = await conn.fetch("""
@@ -303,8 +304,14 @@ async def generate_payout_manifest_file(guild_id: int, target_season: int):
                 FROM submissions s
                 WHERE s.guild_id = $1 AND COALESCE(s.season, 1) = $2
                 GROUP BY s.user_id
-                HAVING COALESCE(SUM(CASE WHEN s.status = 'accepted' AND ($3 <= 0 OR s.current_views >= $3) THEN s.current_views ELSE 0 END), 0) > 0
-                   OR COALESCE(SUM(CASE WHEN s.status = 'accepted' THEN s.current_views ELSE 0 END), 0) > 0
+                HAVING (
+                    $4 > 0 AND COALESCE(SUM(CASE WHEN s.status = 'accepted' AND ($3 <= 0 OR s.current_views >= $3) THEN s.current_views ELSE 0 END), 0) >= $4
+                ) OR (
+                    $4 <= 0 AND (
+                        COALESCE(SUM(CASE WHEN s.status = 'accepted' AND ($3 <= 0 OR s.current_views >= $3) THEN s.current_views ELSE 0 END), 0) > 0
+                        OR COALESCE(SUM(CASE WHEN s.status = 'accepted' THEN s.current_views ELSE 0 END), 0) > 0
+                    )
+                )
             )
             SELECT 
                 cs.*,
@@ -322,7 +329,7 @@ async def generate_payout_manifest_file(guild_id: int, target_season: int):
                 LIMIT 1
             ) pm ON true
             ORDER BY cs.qualifying_views DESC, cs.accepted_clips DESC
-        """, guild_id, target_season, threshold)
+        """, guild_id, target_season, threshold, total_threshold)
 
     if not rows:
         return None, None, f"No accepted clippers found for Season {target_season}."
@@ -429,8 +436,13 @@ async def generate_payout_manifest_file(guild_id: int, target_season: int):
         value=f"• ✅ **{has_payment}** clippers have payment info configured\n• ⚠️ **{missing_payment}** clippers missing payment method",
         inline=False
     )
+    footer_parts = []
     if threshold > 0:
-        embed.set_footer(text=f"Calculated strictly for videos ≥ {threshold:,} views threshold.")
+        footer_parts.append(f"videos ≥ {threshold:,} views")
+    if total_threshold > 0:
+        footer_parts.append(f"clipper total ≥ {total_threshold:,} views")
+    if footer_parts:
+        embed.set_footer(text=f"Calculated strictly for {', '.join(footer_parts)}.")
 
     return output, embed, filename
 

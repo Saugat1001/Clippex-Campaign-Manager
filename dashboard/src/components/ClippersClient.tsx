@@ -25,6 +25,7 @@ export interface ClippersProps {
   selectedSeason?: number | 'all';
   availableSeasons?: number[];
   minViewsThreshold?: number;
+  minTotalViewsThreshold?: number;
 }
 
 export default function ClippersClient({ 
@@ -35,7 +36,8 @@ export default function ClippersClient({
   currentSeason = 1,
   selectedSeason = 1,
   availableSeasons = [1],
-  minViewsThreshold = 0
+  minViewsThreshold = 0,
+  minTotalViewsThreshold = 0
 }: ClippersProps) {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   return (
@@ -165,12 +167,18 @@ export default function ClippersClient({
                   ? '🟢 Active Season Leaderboard' 
                   : `📁 Archived Season ${selectedSeason} Leaderboard`}
             </p>
-            {minViewsThreshold > 0 && (
-              <div className="flex items-center space-x-2 mt-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  🎯 Payout Threshold: ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold} views
-                </span>
-                <span className="text-xs text-[#71717a]">Rankings strictly count videos meeting threshold</span>
+            {(minViewsThreshold > 0 || minTotalViewsThreshold > 0) && (
+              <div className="flex items-center flex-wrap gap-2 mt-2">
+                {minViewsThreshold > 0 && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    🎯 Per-Clip: ≥ {minViewsThreshold >= 1000 ? `${(minViewsThreshold / 1000).toFixed(0)}k` : minViewsThreshold} views
+                  </span>
+                )}
+                {minTotalViewsThreshold > 0 && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    🏆 Clipper Total: ≥ {minTotalViewsThreshold >= 1000 ? `${(minTotalViewsThreshold / 1000).toFixed(0)}k` : minTotalViewsThreshold} views
+                  </span>
+                )}
               </div>
             )}
           </div>

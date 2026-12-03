@@ -26,13 +26,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     return <LoginClient error={error || "unauthorized"} userId={userIdentifier} />
   }
 
-  // Fetch current season and threshold for this campaign
+  // Fetch current season and thresholds for this campaign
   const guildSetting = await prisma.guild_settings.findUnique({
     where: { guild_id: activeGuildId },
-    select: { current_season: true, min_views_threshold: true }
+    select: { current_season: true, min_views_threshold: true, min_total_views_threshold: true }
   })
   const currentSeason = guildSetting?.current_season || 1
   const minViewsThreshold = Number(guildSetting?.min_views_threshold || 0)
+  const minTotalViewsThreshold = Number(guildSetting?.min_total_views_threshold || 0)
   const isAllSeasons = params.season === 'all'
   const selectedSeasonNum = params.season && !isAllSeasons ? parseInt(params.season) : currentSeason
   const selectedSeason: number | 'all' = isAllSeasons ? 'all' : (isNaN(selectedSeasonNum) ? currentSeason : selectedSeasonNum)
@@ -50,22 +51,35 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     where: { status: 'pending', guild_id: activeGuildId, ...seasonCondition }
   })
 
-  // Calculate total campaign views and views over time for selected season (filtered by threshold if set)
+  // Calculate total campaign views and views over time for selected season (filtered by per-clip and per-clipper thresholds)
   const acceptedClips = await prisma.submissions.findMany({
     where: { status: 'accepted', guild_id: activeGuildId, ...seasonCondition },
-    select: { current_views: true, created_at: true }
+    select: { user_id: true, current_views: true, created_at: true }
   })
   
+  const perClipperTotals = new Map<string, bigint>()
+  const perClipperClips = new Map<string, Array<{ views: bigint; createdAt: Date | null }>>()
+
+  for (const clip of acceptedClips) {
+    if (!clip.current_views) continue
+    if (minViewsThreshold <= 0 || clip.current_views >= BigInt(minViewsThreshold)) {
+      const uid = clip.user_id.toString()
+      perClipperTotals.set(uid, (perClipperTotals.get(uid) ?? BigInt(0)) + clip.current_views)
+      const list = perClipperClips.get(uid) ?? []
+      list.push({ views: clip.current_views, createdAt: clip.created_at })
+      perClipperClips.set(uid, list)
+    }
+  }
+
   const dateViews: Record<string, number> = {}
   let totalViews = BigInt(0)
-  for (const clip of acceptedClips) {
-    if (clip.current_views) {
-      if (minViewsThreshold <= 0 || clip.current_views >= BigInt(minViewsThreshold)) {
-        totalViews += clip.current_views
-        if (clip.created_at) {
-          // Group by YYYY-MM-DD for correct sorting
-          const dateStr = clip.created_at.toISOString().split('T')[0]
-          dateViews[dateStr] = (dateViews[dateStr] || 0) + Number(clip.current_views)
+  for (const [uid, userTotal] of perClipperTotals.entries()) {
+    if (minTotalViewsThreshold <= 0 || userTotal >= BigInt(minTotalViewsThreshold)) {
+      totalViews += userTotal
+      for (const item of perClipperClips.get(uid) ?? []) {
+        if (item.createdAt) {
+          const dateStr = item.createdAt.toISOString().split('T')[0]
+          dateViews[dateStr] = (dateViews[dateStr] || 0) + Number(item.views)
         }
       }
     }
@@ -130,6 +144,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       selectedSeason={selectedSeason}
       availableSeasons={availableSeasons}
       minViewsThreshold={minViewsThreshold}
+      minTotalViewsThreshold={minTotalViewsThreshold}
     />
   )
 }
