@@ -5,7 +5,9 @@ from bot.db import db
 from bot.config import SUPER_ADMIN_IDS
 from bot.views.pagination import PaginationView
 from bot.services.export import generate_csv, generate_xlsx, generate_pdf
+from bot.services.profile import collect_removable_roles, fetch_clipper_profile_summary, wipe_clipper_profile
 from bot.views.manage_videos_view import ManageVideosView
+from bot.cogs.leveling import RANK_ROLES
 import logging
 import re
 from datetime import datetime, timezone
@@ -375,6 +377,105 @@ class AdminCog(commands.Cog):
             view=confirm_view,
             ephemeral=True
         )
+
+    @app_commands.command(name="reset_profile", description="[Admin] Completely reset a clipper's profile and delete all their details.")
+    @app_commands.describe(
+        user="The clipper whose profile will be completely deleted (mention or user ID)",
+        delete_payments="Also delete all saved payment methods for this clipper (default: True)",
+        remove_clipper_role="Also remove the server's Clipper role from this user (default: False)",
+        notify="Notify the clipper via DM that their profile was reset (default: False)"
+    )
+    @app_commands.default_permissions(manage_guild=True)
+    async def reset_profile(
+        self,
+        interaction: discord.Interaction,
+        user: discord.User,
+        delete_payments: bool = True,
+        remove_clipper_role: bool = False,
+        notify: bool = False
+    ):
+        await interaction.response.defer(ephemeral=True)
+        if not await is_admin(interaction):
+            await interaction.followup.send("❌ Only admins can use this command.", ephemeral=True)
+            return
+
+        async with db.pool.acquire() as conn:
+            summary = await fetch_clipper_profile_summary(conn, interaction.guild_id, user.id)
+
+        member = interaction.guild.get_member(user.id)
+        if not member:
+            try:
+                member = await interaction.guild.fetch_member(user.id)
+            except (discord.NotFound, discord.HTTPException):
+                member = None
+
+        rank_role_names = [r["name"] for r in RANK_ROLES]
+        roles_to_remove = collect_removable_roles(
+            member,
+            rank_role_names,
+            clipper_role_id=summary["clipper_role_id"],
+            remove_clipper_role=remove_clipper_role,
+        )
+
+        has_any_data = (
+            summary["total_submissions"] > 0
+            or (delete_payments and summary["payment_count"] > 0)
+            or summary["audit_count"] > 0
+            or len(roles_to_remove) > 0
+        )
+        if not has_any_data:
+            await interaction.followup.send(
+                f"ℹ️ Nothing matching your reset options was found for **{user.display_name}** (`{user.id}`).",
+                ephemeral=True
+            )
+            return
+
+        embed = discord.Embed(
+            title=f"⚠️ Confirm Full Profile Reset: {user.display_name}",
+            description=(
+                f"You are about to permanently wipe all stored details for <@{user.id}> (`{user.id}`).\n"
+                f"**This action cannot be undone.**"
+            ),
+            color=discord.Color.red()
+        )
+        embed.set_thumbnail(url=user.display_avatar.url)
+        embed.add_field(
+            name="🎬 Submissions & Stats",
+            value=(
+                f"• **Total Clips:** {summary['total_submissions']} "
+                f"(✅ {summary['accepted_count']} | ⏳ {summary['pending_count']} | ❌ {summary['rejected_count']})\n"
+                f"• **Tracked Views:** {summary['total_views']:,} views *(resets level to 1)*"
+            ),
+            inline=False
+        )
+        if delete_payments:
+            pay_text = f"• **{summary['payment_count']}** saved payment method(s) will be deleted *(global across Clippex)*"
+        else:
+            pay_text = f"• **Kept** ({summary['payment_count']} saved payment method(s) will NOT be deleted)"
+        embed.add_field(name="💳 Payment Details", value=pay_text, inline=False)
+
+        role_text = ", ".join(r.mention for r in roles_to_remove) if roles_to_remove else ("None to remove" if member else "User not in server (DB wipe only)")
+        embed.add_field(name="🏅 Discord Roles to Remove", value=role_text, inline=False)
+        embed.add_field(
+            name="🧹 Other Cleanup",
+            value=(
+                f"• **Audit Log Entries:** {summary['audit_count']} clip/payment record(s)\n"
+                f"• **DM Notification:** {'Yes' if notify else 'No'}"
+            ),
+            inline=False
+        )
+
+        confirm_view = ConfirmResetProfileView(
+            guild_id=interaction.guild_id,
+            requester_id=interaction.user.id,
+            target_user=user,
+            admin_cog=self,
+            delete_payments=delete_payments,
+            remove_clipper_role=remove_clipper_role,
+            notify=notify,
+            summary=summary,
+        )
+        await interaction.followup.send(embed=embed, view=confirm_view, ephemeral=True)
 
     @app_commands.command(name="feedback", description="Send a feedback note to a clipper about their submission.")
     @app_commands.describe(submission_id="The submission ID", message="Your feedback message")
@@ -1825,6 +1926,142 @@ class ConfirmDeleteView(discord.ui.View):
     async def cancel(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.stop()
         await interaction.response.edit_message(content="❌ Cancelled.", view=None)
+
+class ConfirmResetProfileView(discord.ui.View):
+    def __init__(
+        self,
+        guild_id: int,
+        requester_id: int,
+        target_user: discord.User,
+        admin_cog,
+        delete_payments: bool = True,
+        remove_clipper_role: bool = False,
+        notify: bool = False,
+        summary: dict = None,
+    ):
+        super().__init__(timeout=60)
+        self.guild_id = guild_id
+        self.requester_id = requester_id
+        self.target_user = target_user
+        self.admin_cog = admin_cog
+        self.delete_payments = delete_payments
+        self.remove_clipper_role = remove_clipper_role
+        self.notify = notify
+        self.summary = summary or {}
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.requester_id and not await is_admin(interaction):
+            await interaction.response.send_message("❌ Only the requesting admin can confirm this reset.", ephemeral=True)
+            return False
+        return True
+
+    @discord.ui.button(label="Yes, Reset Entire Profile", style=discord.ButtonStyle.danger, emoji="🗑️")
+    async def confirm(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.defer(ephemeral=True)
+
+        # Resolve member and remove rank roles (and optional base clipper role)
+        member = interaction.guild.get_member(self.target_user.id)
+        if not member:
+            try:
+                member = await interaction.guild.fetch_member(self.target_user.id)
+            except (discord.NotFound, discord.HTTPException):
+                member = None
+
+        rank_role_names = [r["name"] for r in RANK_ROLES]
+        roles_to_remove = collect_removable_roles(
+            member,
+            rank_role_names,
+            clipper_role_id=self.summary.get("clipper_role_id"),
+            remove_clipper_role=self.remove_clipper_role,
+        )
+
+        removed_role_names = []
+        role_note = "None"
+        if roles_to_remove and member:
+            try:
+                await member.remove_roles(*roles_to_remove, reason=f"Profile reset by {interaction.user}")
+                removed_role_names = [r.name for r in roles_to_remove]
+                role_note = ", ".join(removed_role_names)
+            except (discord.Forbidden, discord.HTTPException) as e:
+                log.warning(f"Failed removing roles during profile reset for {self.target_user.id}: {e}")
+                role_note = "Failed (missing Manage Roles permission or role hierarchy)"
+        elif not member:
+            role_note = "Skipped (user not in server)"
+
+        async with db.pool.acquire() as conn:
+            result = await wipe_clipper_profile(
+                conn=conn,
+                guild_id=self.guild_id,
+                target_user_id=self.target_user.id,
+                target_user_name=self.target_user.name,
+                actor_id=interaction.user.id,
+                delete_payments=self.delete_payments,
+                removed_role_names=removed_role_names,
+            )
+
+        # Clean up orphaned pending review embeds in admin_channel_id
+        deleted_review_msgs = 0
+        admin_channel_id = self.summary.get("admin_channel_id")
+        if admin_channel_id and result["pending_admin_msg_ids"]:
+            admin_ch = interaction.guild.get_channel(admin_channel_id)
+            if admin_ch:
+                for msg_id in result["pending_admin_msg_ids"]:
+                    try:
+                        msg = await admin_ch.fetch_message(msg_id)
+                        await msg.delete()
+                        deleted_review_msgs += 1
+                    except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                        pass
+
+        # Refresh budget tracker voice channel immediately if accepted clips were deleted
+        if result["had_accepted"] and self.admin_cog:
+            await self.admin_cog._sync_budget_channel(interaction.guild)
+
+        # Notify clipper via DM if requested
+        dm_note = "Not sent"
+        if self.notify:
+            try:
+                await self.target_user.send(
+                    f"📢 Your clipper profile in **{interaction.guild.name}** has been reset by an administrator. "
+                    f"Your submitted clips and campaign stats have been cleared."
+                )
+                dm_note = "Sent via DM"
+            except (discord.Forbidden, discord.NotFound, discord.HTTPException):
+                dm_note = "Failed (DMs closed)"
+
+        self.stop()
+
+        done_embed = discord.Embed(
+            title=f"✅ Profile Reset Complete: {self.target_user.display_name}",
+            description=f"All selected data for <@{self.target_user.id}> (`{self.target_user.id}`) has been deleted.",
+            color=discord.Color.green()
+        )
+        done_embed.add_field(
+            name="Deleted Records",
+            value=(
+                f"• **Submissions Deleted:** {result['deleted_submissions']}\n"
+                f"• **Payment Methods Deleted:** {result['deleted_payment_methods']}"
+                + (" *(kept)*" if not self.delete_payments else "") + "\n"
+                f"• **Audit Log Records Cleared:** {result['deleted_audit_logs']}\n"
+                f"• **Pending Review Cards Removed:** {deleted_review_msgs}"
+            ),
+            inline=False
+        )
+        done_embed.add_field(
+            name="Status & Roles",
+            value=(
+                f"• **Roles Removed:** {role_note}\n"
+                f"• **Budget Channel:** {'Recalculated' if result['had_accepted'] else 'No change needed'}\n"
+                f"• **Notification:** {dm_note}"
+            ),
+            inline=False
+        )
+        await interaction.edit_original_response(embed=done_embed, view=None)
+
+    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    async def cancel(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stop()
+        await interaction.response.edit_message(content="❌ Profile reset cancelled.", embed=None, view=None)
 
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))
